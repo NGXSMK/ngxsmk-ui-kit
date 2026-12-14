@@ -92,7 +92,7 @@
     "@angular/compiler-cli": "^22.2.5",
     "@changesets/cli": "^2.31.1",
     "@commitlint/cli": "^19.8.1",
-    "@commitlint/config-conventional": "^19.8.1",
+    "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.0",
     "@vitest/coverage-v8": "^5.1.0",
