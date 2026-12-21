@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ngxsmkUniqueId } from '@ngxsmk/core/util';
-import { loadMotion, normalizeEase, prefersReducedMotion } from '@ngxsmk/core/animation';
+import { loadMotion, normalizeEase, prefersReducedMotion } from '@ngxsmk/core/animation-core';
 
 /**
  * Expandable section container.
@@ -37,6 +37,11 @@ import { loadMotion, normalizeEase, prefersReducedMotion } from '@ngxsmk/core/an
       border-radius: var(--ngxsmk-accordion-radius, var(--ngxsmk-radius-lg));
       background: var(--ngxsmk-accordion-bg, var(--ngxsmk-color-surface));
       overflow: hidden;
+    }
+    :host([aria-disabled='true']),
+    :is(button, input, select, textarea):disabled {
+      opacity: var(--ngxsmk-opacity-disabled, 0.5);
+      cursor: not-allowed;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -113,6 +118,7 @@ export class NgxsmkAccordion {
       class="ngxsmk-accordion-item__region"
       role="region"
       [id]="panelId"
+      [attr.inert]="expanded() ? null : ''"
       [attr.aria-labelledby]="triggerId"
     >
       <div class="ngxsmk-accordion-item__content"><ng-content /></div>
@@ -152,10 +158,17 @@ export class NgxsmkAccordion {
       font-weight: var(--ngxsmk-font-weight-medium, 500);
       line-height: var(--ngxsmk-text-body-md-line);
       text-align: start;
+      overflow-wrap: anywhere;
+      transition: background-color var(--ngxsmk-duration-fast);
       cursor: pointer;
     }
 
-    .ngxsmk-accordion-item__trigger:hover {
+    .ngxsmk-accordion-item__trigger[aria-expanded='true'] {
+      font-weight: var(--ngxsmk-font-weight-semibold);
+      color: var(--ngxsmk-color-primary);
+    }
+
+    .ngxsmk-accordion-item__trigger:enabled:hover {
       background: var(--ngxsmk-color-surface-hover);
     }
 
@@ -165,8 +178,8 @@ export class NgxsmkAccordion {
     }
 
     .ngxsmk-accordion-item__trigger:focus-visible {
-      outline: none;
-      box-shadow: var(--ngxsmk-focus-ring);
+      outline: var(--ngxsmk-space-0-5) solid var(--ngxsmk-color-ring);
+      outline-offset: calc(-1 * var(--ngxsmk-space-0-5));
     }
 
     .ngxsmk-accordion-item__chevron {

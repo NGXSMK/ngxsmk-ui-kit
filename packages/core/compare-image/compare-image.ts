@@ -1,8 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   computed,
+  inject,
   input,
   model,
   signal,
@@ -107,7 +109,7 @@ import {
       background: rgba(9, 9, 11, 0.65);
       backdrop-filter: blur(4px);
       color: #ffffff;
-      font-size: 0.7rem;
+      font-size: var(--ngxsmk-text-label-sm-size, 0.7rem);
       font-weight: 600;
       letter-spacing: 0.02em;
       pointer-events: none;
@@ -153,6 +155,14 @@ import {
 })
 export class NgxsmkCompareImage {
   private readonly containerRef = viewChild.required<ElementRef<HTMLDivElement>>('container');
+  private readonly destroyRef = inject(DestroyRef);
+  private dragCleanup: (() => void) | null = null;
+  private rafId: number | null = null;
+  private pendingClientX: number | null = null;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.stopDragging());
+  }
 
   /** Source URL for before/original image. */
   readonly before = input<string>('');
@@ -177,44 +187,70 @@ export class NgxsmkCompareImage {
   });
 
   protected onDragStart(event: MouseEvent): void {
+    this.stopDragging();
     this.isDragging.set(true);
     this.updatePosition(event.clientX);
 
     const onMouseMove = (e: MouseEvent) => {
       if (this.isDragging()) {
-        this.updatePosition(e.clientX);
+        this.scheduleUpdate(e.clientX);
       }
     };
 
-    const onMouseUp = () => {
-      this.isDragging.set(false);
+    const onMouseUp = () => this.stopDragging();
+
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('mouseup', onMouseUp, { passive: true });
+    this.dragCleanup = () => {
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
     };
-
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('mouseup', onMouseUp);
   }
 
   protected onTouchStart(event: TouchEvent): void {
     if (!event.touches.length) return;
+    this.stopDragging();
     this.isDragging.set(true);
     this.updatePosition(event.touches[0].clientX);
 
     const onTouchMove = (e: TouchEvent) => {
       if (this.isDragging() && e.touches.length) {
-        this.updatePosition(e.touches[0].clientX);
+        this.scheduleUpdate(e.touches[0].clientX);
       }
     };
 
-    const onTouchEnd = () => {
-      this.isDragging.set(false);
+    const onTouchEnd = () => this.stopDragging();
+
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    this.dragCleanup = () => {
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onTouchEnd);
     };
+  }
 
-    window.addEventListener('touchmove', onTouchMove);
-    window.addEventListener('touchend', onTouchEnd);
+  private scheduleUpdate(clientX: number): void {
+    this.pendingClientX = clientX;
+    if (this.rafId !== null) return;
+    this.rafId = requestAnimationFrame(() => {
+      this.rafId = null;
+      if (this.pendingClientX !== null) {
+        const x = this.pendingClientX;
+        this.pendingClientX = null;
+        this.updatePosition(x);
+      }
+    });
+  }
+
+  private stopDragging(): void {
+    this.isDragging.set(false);
+    this.dragCleanup?.();
+    this.dragCleanup = null;
+    if (this.rafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this.pendingClientX = null;
   }
 
   private updatePosition(clientX: number): void {

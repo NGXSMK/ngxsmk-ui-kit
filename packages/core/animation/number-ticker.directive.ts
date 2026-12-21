@@ -1,13 +1,19 @@
 import {
   Directive,
   ElementRef,
+  Injector,
   afterNextRender,
   effect,
   inject,
   input,
   untracked,
 } from '@angular/core';
-import { animateValue, loadMotion, normalizeEase, prefersReducedMotion } from './animate';
+import {
+  animateValue,
+  loadMotion,
+  normalizeEase,
+  prefersReducedMotion,
+} from '@ngxsmk/core/animation-core';
 
 /**
  * Animates the host element's text content from a start number to a target
@@ -82,8 +88,9 @@ export class NgxsmkNumberTicker {
   private animationFrame: number | null = null;
 
   constructor() {
+    const injector = inject(Injector);
     afterNextRender(() => {
-      effect(() => {
+      effect((onCleanup) => {
         const to = this.ngxsmkNumberTicker();
         const from = this.numberTickerFrom();
         const format = this.numberTickerFormat();
@@ -91,10 +98,10 @@ export class NgxsmkNumberTicker {
         const suffix = this.numberTickerSuffix();
 
         untracked(() => {
-          this.cancelAnimation();
           this.animateNumber(from, to, format, prefix, suffix);
         });
-      });
+        onCleanup(() => this.cancelAnimation());
+      }, { injector });
     });
   }
 

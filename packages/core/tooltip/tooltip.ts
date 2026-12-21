@@ -9,7 +9,7 @@ import {
   PLATFORM_ID,
 } from '@angular/core';
 import { ngxsmkUniqueId } from '@ngxsmk/core/util';
-import { NgxsmkMotionState, playEnter, playExit } from '@ngxsmk/core/animation';
+import { NgxsmkMotionState, playEnter, playExit } from '@ngxsmk/core/animation-core';
 
 export type NgxsmkTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
 

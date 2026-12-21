@@ -8,7 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { loadMotion, prefersReducedMotion } from './animate';
+import { loadMotion, prefersReducedMotion } from '@ngxsmk/core/animation-core';
 
 /**
  * Enables drag gestures on the host element using `motion`'s drag system.

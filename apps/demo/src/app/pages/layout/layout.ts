@@ -1,3 +1,7 @@
+import { NgxsmkText } from '@ngxsmk/core/text';
+import { NgxsmkCode } from '@ngxsmk/core/code';
+import { NgxsmkFieldLabel } from '@ngxsmk/core/field-label';
+import { NgxsmkInputDirective } from '@ngxsmk/core/input';
 import { NgxsmkVStack, NgxsmkHStack, NgxsmkStackItem } from '@ngxsmk/core/h-stack';
 import {
   NgxsmkLayoutHeader,
@@ -20,8 +24,10 @@ import { NgxsmkAppShell } from '@ngxsmk/core/app-shell';
 import { NgxsmkFormLayout } from '@ngxsmk/core/form-layout';
 import { NgxsmkResizeHandle } from '@ngxsmk/core/resize-handle';
 import { NgxsmkCenter } from '@ngxsmk/core/center';
-import { Component, signal } from '@angular/core';
+import { NgxsmkMasonryGrid } from '@ngxsmk/core/masonry-grid';
+import { viewChildren, Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { CategoryHeading } from '../../showcase/category-heading';
 import { ShowcaseExample } from '../../showcase/showcase-example';
 
 /**
@@ -32,9 +38,15 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
  * get visible placeholder children so their effect is obvious at a glance.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'layout-page',
   standalone: true,
   imports: [
+    NgxsmkText,
+    NgxsmkCode,
+    NgxsmkFieldLabel,
+    NgxsmkInputDirective,
+    CategoryHeading,
     ShowcaseExample,
     NgxsmkCenter,
     NgxsmkSection,
@@ -58,20 +70,22 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
     NgxsmkLayoutContent,
     NgxsmkLayoutFooter,
     NgxsmkLayoutPanel,
+    NgxsmkMasonryGrid,
     TranslatePipe,
   ],
   template: `
-    <header class="category-intro">
+    <demo-category-heading [examples]="examples()">
       <h1 class="ngxsmk-page-title">{{ 'category.layout' | translate }}</h1>
-      <p class="ngxsmk-page-desc">
+      <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-page-desc">
         {{ 'layout.desc' | translate }}
-      </p>
-    </header>
+      </ngxsmk-text>
+    </demo-category-heading>
 
     <showcase-example
       [title]="'layout.center' | translate"
       [description]="'layout.centerDesc' | translate"
       [code]="codeCenter"
+      [component]="NgxsmkCenter"
     >
       <ngxsmk-center
         style="width:100%;height:160px;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
@@ -93,9 +107,9 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
         [title]="'layout.projectOverview' | translate"
         style="width:100%;background:var(--ngxsmk-color-surface-variant);border-radius:8px;padding:1rem;"
       >
-        <p style="margin:0;">
+        <ngxsmk-text variant="inherit" color="inherit" style="margin:0;">
           {{ 'layout.sectionsKeepScannable' | translate }}
-        </p>
+        </ngxsmk-text>
       </ngxsmk-section>
     </showcase-example>
 
@@ -110,9 +124,10 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
         size="md"
         style="background:var(--ngxsmk-color-surface-variant);border-radius:8px;padding:1rem;"
       >
-        <p style="margin:0;">
-          This container is capped at the <code>md</code> max-width and centered within its parent.
-        </p>
+        <ngxsmk-text variant="inherit" color="inherit" style="margin:0;">
+          This container is capped at the <code ngxsmk-code>md</code> max-width and centered within
+          its parent.
+        </ngxsmk-text>
       </ngxsmk-container>
     </showcase-example>
 
@@ -173,54 +188,60 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [component]="NgxsmkHStack"
     >
       <div style="width:100%;">
-        <ngxsmk-h-stack gap="0.5rem">
-          <span
-            ngxsmkStackItem
-            style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
-            >A</span
-          >
-          <span
-            ngxsmkStackItem
-            style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
-            >B</span
-          >
-          <span
-            ngxsmkStackItem
-            style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
-            >C</span
-          >
-        </ngxsmk-h-stack>
+        <div id="hstack">
+          <ngxsmk-h-stack gap="0.5rem">
+            <span
+              ngxsmkStackItem
+              style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
+              >A</span
+            >
+            <span
+              ngxsmkStackItem
+              style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
+              >B</span
+            >
+            <span
+              ngxsmkStackItem
+              style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
+              >C</span
+            >
+          </ngxsmk-h-stack>
+        </div>
 
-        <ngxsmk-v-stack gap="0.5rem" style="margin-top:0.75rem;">
-          <span
-            ngxsmkStackItem
-            style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
-            >{{ 'layout.row' | translate: { n: 1 } }}</span
-          >
-          <span
-            ngxsmkStackItem
-            style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
-            >{{ 'layout.row' | translate: { n: 2 } }}</span
-          >
-          <span
-            ngxsmkStackItem
-            style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
-            >{{ 'layout.row' | translate: { n: 3 } }}</span
-          >
-        </ngxsmk-v-stack>
+        <div id="vstack">
+          <ngxsmk-v-stack gap="0.5rem" style="margin-top:0.75rem;">
+            <span
+              ngxsmkStackItem
+              style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
+              >{{ 'layout.row' | translate: { n: 1 } }}</span
+            >
+            <span
+              ngxsmkStackItem
+              style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
+              >{{ 'layout.row' | translate: { n: 2 } }}</span
+            >
+            <span
+              ngxsmkStackItem
+              style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
+              >{{ 'layout.row' | translate: { n: 3 } }}</span
+            >
+          </ngxsmk-v-stack>
+        </div>
 
-        <ngxsmk-stack direction="horizontal" gap="0.5rem" style="margin-top:0.75rem;">
-          <span
-            ngxsmkStackItem
-            style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
-            >{{ 'layout.stackItem' | translate: { name: 'X' } }}</span
-          >
-          <span
-            ngxsmkStackItem
-            style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
-            >{{ 'layout.stackItem' | translate: { name: 'Y' } }}</span
-          >
-        </ngxsmk-stack>
+        <div id="stack">
+          <ngxsmk-stack direction="horizontal" gap="0.5rem" style="margin-top:0.75rem;">
+            <span
+              ngxsmkStackItem
+              style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
+              >{{ 'layout.stackItem' | translate: { name: 'X' } }}</span
+            >
+            <span
+              ngxsmkStackItem
+              style="padding:0.75rem 1rem;background:var(--ngxsmk-color-surface-variant);border-radius:8px;"
+              >{{ 'layout.stackItem' | translate: { name: 'Y' } }}</span
+            >
+          </ngxsmk-stack>
+        </div>
       </div>
     </showcase-example>
 
@@ -232,9 +253,13 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [customize]="customizeNgxsmkDivider"
     >
       <div style="width:100%;">
-        <p style="margin:0;">{{ 'layout.contentAbove' | translate }}</p>
+        <ngxsmk-text variant="inherit" color="inherit" style="margin:0;">{{
+          'layout.contentAbove' | translate
+        }}</ngxsmk-text>
         <ngxsmk-divider />
-        <p style="margin:0;">{{ 'layout.contentBelow' | translate }}</p>
+        <ngxsmk-text variant="inherit" color="inherit" style="margin:0;">{{
+          'layout.contentBelow' | translate
+        }}</ngxsmk-text>
 
         <ngxsmk-h-stack gap="0.75rem" style="margin-top:1rem;align-items:center;">
           <span>{{ 'layout.left' | translate }}</span>
@@ -293,9 +318,9 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
         [open]="true"
         style="width:100%;"
       >
-        <p style="margin:0;">
+        <ngxsmk-text variant="inherit" color="inherit" style="margin:0;">
           {{ 'layout.hiddenDetails' | translate }}
-        </p>
+        </ngxsmk-text>
       </ngxsmk-collapsible>
     </showcase-example>
 
@@ -329,7 +354,9 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
           <div topbar class="ngxsmk-demo-bar">{{ 'layout.topBar' | translate }}</div>
           <div sidebar class="ngxsmk-demo-side">{{ 'layout.sidebar' | translate }}</div>
           <div class="ngxsmk-demo-content">
-            <p>{{ 'layout.mainContentArea' | translate }}</p>
+            <ngxsmk-text variant="inherit" color="inherit">{{
+              'layout.mainContentArea' | translate
+            }}</ngxsmk-text>
           </div>
           <div footer class="ngxsmk-demo-bar">{{ 'layout.footer' | translate }}</div>
         </ngxsmk-app-shell>
@@ -347,21 +374,21 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
         style="width:100%;height:360px;position:relative;overflow:auto;background:var(--ngxsmk-color-surface-variant);border-radius:8px;padding:1rem;"
       >
         <ngxsmk-form-layout [columns]="2">
-          <label class="ngxsmk-demo-field"
-            >{{ 'layout.formName' | translate }}<input class="ngxsmk-demo-input"
+          <label ngxsmkFieldLabel class="ngxsmk-demo-field"
+            >{{ 'layout.formName' | translate }}<input ngxsmkInput class="ngxsmk-demo-input"
           /></label>
-          <label class="ngxsmk-demo-field"
-            >{{ 'layout.formEmail' | translate }}<input class="ngxsmk-demo-input"
+          <label ngxsmkFieldLabel class="ngxsmk-demo-field"
+            >{{ 'layout.formEmail' | translate }}<input ngxsmkInput class="ngxsmk-demo-input"
           /></label>
-          <label class="ngxsmk-demo-field"
-            >{{ 'layout.formCompany' | translate }}<input class="ngxsmk-demo-input"
+          <label ngxsmkFieldLabel class="ngxsmk-demo-field"
+            >{{ 'layout.formCompany' | translate }}<input ngxsmkInput class="ngxsmk-demo-input"
           /></label>
-          <label class="ngxsmk-demo-field"
-            >{{ 'layout.formRole' | translate }}<input class="ngxsmk-demo-input"
+          <label ngxsmkFieldLabel class="ngxsmk-demo-field"
+            >{{ 'layout.formRole' | translate }}<input ngxsmkInput class="ngxsmk-demo-input"
           /></label>
-          <label class="ngxsmk-demo-field" style="grid-column:1 / -1;"
+          <label ngxsmkFieldLabel class="ngxsmk-demo-field" style="grid-column:1 / -1;"
             >{{ 'layout.formBio' | translate
-            }}<textarea class="ngxsmk-demo-input" rows="3"></textarea>
+            }}<textarea ngxsmkInput class="ngxsmk-demo-input" rows="3"></textarea>
           </label>
         </ngxsmk-form-layout>
       </div>
@@ -414,6 +441,27 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
         </ngxsmk-layout>
       </div>
     </showcase-example>
+
+    <showcase-example
+      title="Masonry Grid"
+      description="Multi-column waterfall layout that distributes variable-height cards cleanly across columns."
+      [code]="codeMasonryGrid"
+      [component]="NgxsmkMasonryGrid"
+    >
+      <div style="width: 100%;">
+        <ngxsmk-masonry-grid [items]="masonryItems" [columns]="3" [gap]="12">
+          <ng-template #item let-card>
+            <div
+              [style.minHeight.px]="card.height"
+              style="padding:0.85rem;border-radius:8px;background:var(--ngxsmk-color-surface-variant);border:1px solid var(--ngxsmk-color-outline);display:flex;flex-direction:column;justify-content:space-between;"
+            >
+              <strong>{{ card.title }}</strong>
+              <small style="opacity:0.7;">{{ card.meta }}</small>
+            </div>
+          </ng-template>
+        </ngxsmk-masonry-grid>
+      </div>
+    </showcase-example>
   `,
   styles: `
     :host {
@@ -458,6 +506,7 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
   `,
 })
 export class LayoutPage {
+  protected readonly examples = viewChildren(ShowcaseExample);
   protected readonly NgxsmkCenter = NgxsmkCenter;
   protected readonly NgxsmkSection = NgxsmkSection;
   protected readonly customizeNgxsmkSection = `/* Theme <ngxsmk-section> via design tokens */
@@ -520,6 +569,18 @@ ngxsmk-resize-handle {
   --ngxsmk-radius-full: ;
 }`;
   protected readonly NgxsmkLayout = NgxsmkLayout;
+  protected readonly NgxsmkMasonryGrid = NgxsmkMasonryGrid;
+
+  protected readonly masonryItems = [
+    { id: 1, title: 'Design Tokens', meta: '120px card', height: 120 },
+    { id: 2, title: 'Zoneless Core', meta: '84px card', height: 84 },
+    { id: 3, title: 'Accessibility', meta: '148px card', height: 148 },
+    { id: 4, title: 'Dark Mode', meta: '96px card', height: 96 },
+    { id: 5, title: 'RTL Ready', meta: '132px card', height: 132 },
+    { id: 6, title: 'Tree Shakeable', meta: '88px card', height: 88 },
+  ];
+
+  protected readonly codeMasonryGrid = `<ngxsmk-masonry-grid [items]="cards" [columns]="3" [gap]="12">\n  <ng-template #item let-card>\n    <div>{{ card.title }}</div>\n  </ng-template>\n</ngxsmk-masonry-grid>`;
 
   protected readonly codeCenter = `<ngxsmk-center>\n  <div>Perfectly centered</div>\n</ngxsmk-center>`;
 

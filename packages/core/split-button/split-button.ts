@@ -94,7 +94,7 @@ import { NgxsmkButton } from '@ngxsmk/core/button';
       position: absolute;
       top: calc(100% + var(--ngxsmk-space-1));
       right: 0;
-      z-index: var(--ngxsmk-z-dropdown, 1000);
+      z-index: var(--ngxsmk-z-dropdown, 1200);
       min-width: 10rem;
       padding: var(--ngxsmk-space-1);
       border: 1px solid var(--ngxsmk-color-outline);

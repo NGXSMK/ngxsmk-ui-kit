@@ -15,9 +15,9 @@ import {
   viewChild,
   PLATFORM_ID,
 } from '@angular/core';
-import { NgxsmkScrollLock } from '@ngxsmk/cdk';
+import { NgxsmkScrollLock } from '@ngxsmk/cdk/scroll-lock';
 import { ngxsmkUniqueId } from '@ngxsmk/core/util';
-import { NgxsmkAnimate, NgxsmkMotionState, playExit } from '@ngxsmk/core/animation';
+import { NgxsmkAnimate, NgxsmkMotionState, playExit } from '@ngxsmk/core/animation-core';
 
 /** Marks content projected into the dialog's footer action row. */
 @Directive({

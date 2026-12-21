@@ -113,29 +113,6 @@ Outputs:
 - `(confirmed)`: emits `void`
 - `(cancelled)`: emits `void`
 
-## NgxsmkAnimate
-
-- Selector: `[ngxsmkAnimate]`
-- Import from: `@ngxsmk/core/animation`
-- Plays an enter animation on the host element once it is rendered. Supports two APIs: 1. **State API** — pass a full `NgxsmkMotionState` via `ngxsmkAnimate`. 2. **Param API** — pass individual signal inputs (`animateDuration`, `animateType`, etc.). These compose into a `NgxsmkMotionState` internally. When both are provided the state object takes precedence.
-
-Inputs:
-- `[ngxsmkAnimate]`: NgxsmkMotionState
-- `[animateInitial]`: Record<string, string | number>
-- `[animateTarget]`: Record<string, string | number>
-- `[animateExit]`: Record<string, string | number>
-- `[animateType]`: 'tween' | 'spring' | 'inertia' (default: `'tween'`)
-- `[animateDuration]`: number (default: `0.3`)
-- `[animateDelay]`: number (default: `0`)
-- `[animateEase]`: string | number[] (default: `'ease-out'`)
-- `[animateStiffness]`: number
-- `[animateDamping]`: number
-- `[animateMass]`: number
-- `[animateBounce]`: number
-- `[animateVisualDuration]`: number
-- `[animatePower]`: number
-- `[animateTimeConstant]`: number
-
 ## NgxsmkDrag
 
 - Selector: `[ngxsmkDrag]`
@@ -218,33 +195,6 @@ Inputs:
 - `[numberTickerFormat]`: Intl.NumberFormatOptions (default: `{}`)
 - `[numberTickerPrefix]`: string (default: `''`)
 - `[numberTickerSuffix]`: string (default: `''`)
-
-## NgxsmkPresence
-
-- Selector: `[ngxsmkPresence]`
-- Import from: `@ngxsmk/core/animation`
-- Structural directive that mounts its template and plays an enter animation, then plays an exit animation before detaching when the `show` input flips to `false`. Mirrors the host's presence so leave animations can complete. Supports two APIs: 1. **State API** — pass a full `NgxsmkMotionState` via `motion`. 2. **Param API** — pass individual signal inputs (`presenceDuration`, etc.).
-
-Inputs:
-- `[show]`: boolean (default: `false`)
-- `[motion]`: NgxsmkMotionState
-- `[presenceInitial]`: Record<string, string | number>
-- `[presenceAnimate]`: Record<string, string | number>
-- `[presenceExit]`: Record<string, string | number>
-- `[presenceType]`: 'tween' | 'spring' | 'inertia' (default: `'tween'`)
-- `[presenceDuration]`: number (default: `0.2`)
-- `[presenceDelay]`: number (default: `0`)
-- `[presenceEase]`: string | number[] (default: `'ease-out'`)
-- `[presenceStiffness]`: number
-- `[presenceDamping]`: number
-- `[presenceMass]`: number
-- `[presenceBounce]`: number
-- `[presenceVisualDuration]`: number
-- `[presencePower]`: number
-- `[presenceTimeConstant]`: number
-
-Outputs:
-- `(afterLeave)`: emits `void`
 
 ## NgxsmkPress
 
@@ -353,6 +303,56 @@ Inputs:
 - `[tiltCardStiffness]`: number
 - `[tiltCardDamping]`: number
 - `[tiltCardMass]`: number
+
+## NgxsmkAnimate
+
+- Selector: `[ngxsmkAnimate]`
+- Import from: `@ngxsmk/core/animation-core`
+- Plays an enter animation on the host element once it is rendered. Supports two APIs: 1. **State API** — pass a full `NgxsmkMotionState` via `ngxsmkAnimate`. 2. **Param API** — pass individual signal inputs (`animateDuration`, `animateType`, etc.). These compose into a `NgxsmkMotionState` internally. When both are provided the state object takes precedence.
+
+Inputs:
+- `[ngxsmkAnimate]`: NgxsmkMotionState
+- `[animateInitial]`: Record<string, string | number>
+- `[animateTarget]`: Record<string, string | number>
+- `[animateExit]`: Record<string, string | number>
+- `[animateType]`: 'tween' | 'spring' | 'inertia' (default: `'tween'`)
+- `[animateDuration]`: number (default: `0.3`)
+- `[animateDelay]`: number (default: `0`)
+- `[animateEase]`: string | number[] (default: `'ease-out'`)
+- `[animateStiffness]`: number
+- `[animateDamping]`: number
+- `[animateMass]`: number
+- `[animateBounce]`: number
+- `[animateVisualDuration]`: number
+- `[animatePower]`: number
+- `[animateTimeConstant]`: number
+
+## NgxsmkPresence
+
+- Selector: `[ngxsmkPresence]`
+- Import from: `@ngxsmk/core/animation-core`
+- Structural directive that mounts its template and plays an enter animation, then plays an exit animation before detaching when the `show` input flips to `false`. Mirrors the host's presence so leave animations can complete. Supports two APIs: 1. **State API** — pass a full `NgxsmkMotionState` via `motion`. 2. **Param API** — pass individual signal inputs (`presenceDuration`, etc.).
+
+Inputs:
+- `[show]`: boolean (default: `false`)
+- `[motion]`: NgxsmkMotionState
+- `[presenceInitial]`: Record<string, string | number>
+- `[presenceAnimate]`: Record<string, string | number>
+- `[presenceExit]`: Record<string, string | number>
+- `[presenceType]`: 'tween' | 'spring' | 'inertia' (default: `'tween'`)
+- `[presenceDuration]`: number (default: `0.2`)
+- `[presenceDelay]`: number (default: `0`)
+- `[presenceEase]`: string | number[] (default: `'ease-out'`)
+- `[presenceStiffness]`: number
+- `[presenceDamping]`: number
+- `[presenceMass]`: number
+- `[presenceBounce]`: number
+- `[presenceVisualDuration]`: number
+- `[presencePower]`: number
+- `[presenceTimeConstant]`: number
+
+Outputs:
+- `(afterLeave)`: emits `void`
 
 ## NgxsmkAppShell
 

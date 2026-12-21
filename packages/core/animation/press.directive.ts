@@ -16,7 +16,7 @@ import {
   loadMotion,
   normalizeEase,
   prefersReducedMotion,
-} from './animate';
+} from '@ngxsmk/core/animation-core';
 
 /**
  * Animates the host element on press (pointer down) using `motion.press()`.

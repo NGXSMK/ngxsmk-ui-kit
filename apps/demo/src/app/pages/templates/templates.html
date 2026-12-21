@@ -1,42 +1,14 @@
 <app-nav />
-<div class="ngxsmk-page-container">
+<main id="main-content" tabindex="-1" class="ngxsmk-page-container">
   <div class="ngxsmk-page">
     <!-- ═══════════════ HERO ═══════════════ -->
-    <header class="tpl-hero">
-      <div class="tpl-hero__inner">
-        <div class="version-badge">
-          <span class="pulse-dot"></span>
-          <span class="badge-tag">v{{ appVersion }}</span>
-          <span class="badge-divider">·</span>
-          <span class="badge-text">Production Layouts</span>
-        </div>
-        <h1 class="tpl-hero__title">
-          Production-Ready <span class="highlight">Application Templates</span>
-        </h1>
-        <p class="tpl-hero__sub">
-          Architectural blueprints and responsive layouts built with 100% signal-native Angular
-          primitives. Inspect, interact, and copy production source code.
-        </p>
-        <div class="tpl-hero__stats">
-          <div class="tpl-hero__stat">
-            <span class="tpl-hero__stat-val">{{ templatesList.length }}</span>
-            <span class="tpl-hero__stat-label">Templates</span>
-          </div>
-          <div class="tpl-hero__stat">
-            <span class="tpl-hero__stat-val">{{ categories.length - 1 }}</span>
-            <span class="tpl-hero__stat-label">Categories</span>
-          </div>
-          <div class="tpl-hero__stat">
-            <span class="tpl-hero__stat-val">100%</span>
-            <span class="tpl-hero__stat-label">Signals</span>
-          </div>
-          <div class="tpl-hero__stat">
-            <span class="tpl-hero__stat-val">v{{ appVersion }}</span>
-            <span class="tpl-hero__stat-label">Version</span>
-          </div>
-        </div>
-      </div>
-    </header>
+    <demo-page-heading
+      icon="templates"
+      heading="Application templates"
+      eyebrow="{{ templatesList.length }} templates &middot; {{ categories.length - 1 }} categories"
+      >Explore responsive Angular layouts, try the live previews, and copy the code into your
+      app.</demo-page-heading
+    >
 
     <!-- ═══════════════ TOOLBAR & SEARCH ═══════════════ -->
     <div class="ngxsmk-templates-toolbar">
@@ -44,7 +16,11 @@
         <div class="ngxsmk-templates-categories">
           @for (cat of categories; track cat) {
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               class="ngxsmk-category-chip"
+              [attr.aria-pressed]="activeCategory() === cat"
               [class.active]="activeCategory() === cat"
               (click)="activeCategory.set(cat)"
             >
@@ -71,14 +47,24 @@
             <path d="m21 21-4.35-4.35" />
           </svg>
           <input
+            ngxsmkInput
             class="ngxsmk-search-input"
+            [attr.aria-label]="'templates.searchPlaceholder' | translate"
             type="text"
             [attr.placeholder]="'templates.searchPlaceholder' | translate"
             [ngModel]="searchQuery()"
             (ngModelChange)="searchQuery.set($event)"
           />
           @if (searchQuery()) {
-            <button class="search-clear" (click)="searchQuery.set('')" aria-label="Clear search">
+            <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
+              iconOnly
+              class="search-clear"
+              (click)="searchQuery.set('')"
+              aria-label="Clear search"
+            >
               <svg
                 viewBox="0 0 24 24"
                 width="14"
@@ -107,7 +93,7 @@
 
     <!-- Empty State -->
     @if (filteredTemplates().length === 0) {
-      <div class="ngxsmk-templates-empty">
+      <ngxsmk-empty-state class="ngxsmk-templates-empty" [title]="'templates.empty' | translate">
         <svg
           viewBox="0 0 24 24"
           width="48"
@@ -122,8 +108,7 @@
           <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
           <polyline points="14 2 14 8 20 8" />
         </svg>
-        <ngxsmk-text variant="body">{{ 'templates.empty' | translate }}</ngxsmk-text>
-      </div>
+      </ngxsmk-empty-state>
     }
 
     <!-- ═══════════════ REGISTER LAYOUT ═══════════════ -->
@@ -133,7 +118,7 @@
         <span class="tpl-index__label">// TEMPLATES REGISTER</span>
         <nav class="tpl-index__list">
           @for (tpl of filteredTemplates(); track tpl.id; let i = $index) {
-            <a class="tpl-index__item" [routerLink]="[]" [fragment]="'tpl-' + tpl.id">
+            <a ngxsmk-link class="tpl-index__item" [routerLink]="[]" [fragment]="'tpl-' + tpl.id">
               <span class="tpl-index__code">NGX-{{ pad(i + 1) }}</span>
               <span class="tpl-index__dot" [attr.data-cat]="tpl.category"></span>
               <span class="tpl-index__name">{{ tpl.title | translate }}</span>
@@ -146,31 +131,31 @@
       <div class="tpl-grid">
         @for (tpl of filteredTemplates(); track tpl.id; let i = $index) {
           <article class="tpl-card" [id]="'tpl-' + tpl.id">
-            <div
-              class="tpl-card__preview"
-              role="button"
-              tabindex="0"
-              [attr.aria-label]="
-                'templates.previewAria' | translate: { title: tpl.title | translate }
-              "
-              (click)="openPreview(tpl)"
-              (keydown.enter)="openPreview(tpl)"
-            >
+            <div class="tpl-card__preview">
               <!-- Luminous Accent Line -->
               <div
                 class="tpl-card__gradient-strip"
                 [style.background]="tpl.gradient"
                 aria-hidden="true"
               ></div>
-              <div class="tpl-card__frame" aria-hidden="true">
+              <div class="tpl-card__frame" inert aria-hidden="true">
                 <ng-container
                   [ngTemplateOutlet]="miniPreview"
                   [ngTemplateOutletContext]="{ id: tpl.id }"
                 />
               </div>
               <div class="tpl-card__fade" aria-hidden="true"></div>
-              <div class="tpl-card__hover">
-                <span class="tpl-card__hover-pill">
+              <button
+                ngxsmk-button
+                variant="ghost"
+                type="button"
+                class="tpl-card__hover"
+                [attr.aria-label]="
+                  'templates.previewAria' | translate: { title: tpl.title | translate }
+                "
+                (click)="openPreview(tpl)"
+              >
+                <ngxsmk-badge variant="secondary" class="tpl-card__hover-pill">
                   <svg
                     viewBox="0 0 24 24"
                     width="15"
@@ -185,8 +170,8 @@
                     <circle cx="12" cy="12" r="3" />
                   </svg>
                   {{ 'templates.livePreview' | translate }}
-                </span>
-              </div>
+                </ngxsmk-badge>
+              </button>
             </div>
             <div class="tpl-card__body">
               <div class="tpl-card__block" [attr.data-cat]="tpl.category">
@@ -274,7 +259,7 @@
           <span>https://ngxsmk.design/templates/{{ id }}</span>
         </div>
         <div class="ngxsmk-mock-window-meta">
-          <span class="window-live-badge">Live Preview</span>
+          <ngxsmk-badge variant="success" class="window-live-badge">Live Preview</ngxsmk-badge>
         </div>
       </div>
 
@@ -289,7 +274,7 @@
               <div style="flex-grow: 1"></div>
               <ngxsmk-badge variant="info">v{{ appVersion }}</ngxsmk-badge>
               <div class="admin-user-pill">
-                <span class="user-avatar-sm">AL</span>
+                <ngxsmk-avatar size="sm" name="Ada Lovelace" class="user-avatar-sm" />
                 <span class="user-name-text">Ada Lovelace</span>
               </div>
             </div>
@@ -298,6 +283,9 @@
               <div class="ngxsmk-mock-sidebar">
                 @for (item of adminNav; track item.id) {
                   <button
+                    ngxsmk-button
+                    variant="ghost"
+                    size="sm"
                     type="button"
                     class="ngxsmk-mock-side-item"
                     [class.active]="adminView() === item.id"
@@ -450,9 +438,12 @@
                     <div class="admin-user-list">
                       @for (u of usersList; track u.email) {
                         <div class="admin-user-row">
-                          <span class="admin-avatar" [style.background]="u.color">{{
-                            u.initials
-                          }}</span>
+                          <ngxsmk-avatar
+                            class="admin-avatar"
+                            [style.background]="u.color"
+                            [name]="u.name"
+                            size="sm"
+                          />
                           <div class="admin-user-info">
                             <span class="admin-user-name">{{ u.name }}</span>
                             <span class="admin-user-email">{{ u.email }}</span>
@@ -519,7 +510,9 @@
                 }}</ngxsmk-heading>
                 <ngxsmk-badge variant="info">Gemini 2.5 Flash</ngxsmk-badge>
               </div>
-              <span class="chat-status-pill">{{ 'templates.mock.online' | translate }}</span>
+              <ngxsmk-badge variant="success" class="chat-status-pill">{{
+                'templates.mock.online' | translate
+              }}</ngxsmk-badge>
             </div>
             <div class="ngxsmk-mock-chat-window-wrapper">
               <ngxsmk-chat-window [messages]="chatMessages()" />
@@ -552,14 +545,14 @@
                 <span class="crumb active">Autonomous SRE Copilot</span>
               </div>
               <div class="aiconsole-header-actions">
-                <span class="model-tag">
+                <ngxsmk-badge variant="secondary" class="model-tag">
                   <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
                     <path
                       d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
                     />
                   </svg>
                   gemini-2.5-flash
-                </span>
+                </ngxsmk-badge>
                 <ngxsmk-badge variant="success">64ms</ngxsmk-badge>
               </div>
             </div>
@@ -581,11 +574,13 @@
                 <div class="msg-bubble">
                   <div class="msg-meta">SRE Copilot · Reasoning Trace</div>
                   <div class="aiconsole-thought">
-                    <span class="thought-badge">REASONING TRACE</span>
-                    <p>
+                    <ngxsmk-badge variant="secondary" class="thought-badge"
+                      >REASONING TRACE</ngxsmk-badge
+                    >
+                    <ngxsmk-text variant="inherit" color="inherit">
                       14% HTTP 503 spike detected between 10:40-10:48 UTC. Root cause matches Redis
-                      connection pool exhaustion on <code>auth-redis-replica-02</code>.
-                    </p>
+                      connection pool exhaustion on <code ngxsmk-code>auth-redis-replica-02</code>.
+                    </ngxsmk-text>
                   </div>
                   <div class="aiconsole-tool-call">
                     <div class="tool-call-head">
@@ -597,8 +592,9 @@
                     ><code>&#123; "cluster": "us-east-1", "active_conns": 500, "limit": 500, "waiting_queue": 84 &#125;</code></pre>
                   </div>
                   <div class="msg-text">
-                    <strong>Recommendation:</strong> Scale <code>max_connections</code> from 500 to
-                    1,000 or scale Redis replicas from 2 to 4 in <code>us-east-1</code>.
+                    <strong>Recommendation:</strong> Scale
+                    <code ngxsmk-code>max_connections</code> from 500 to 1,000 or scale Redis
+                    replicas from 2 to 4 in <code ngxsmk-code>us-east-1</code>.
                   </div>
                 </div>
               </div>
@@ -628,6 +624,9 @@
             <div class="ngxsmk-mock-aiconsole-composer">
               <div class="aiconsole-chips">
                 <button
+                  ngxsmk-button
+                  variant="ghost"
+                  size="sm"
                   type="button"
                   class="aiconsole-chip"
                   (click)="runConsoleChip('Scale Redis Replicas')"
@@ -635,6 +634,9 @@
                   ⚡ Scale Redis Replicas
                 </button>
                 <button
+                  ngxsmk-button
+                  variant="ghost"
+                  size="sm"
                   type="button"
                   class="aiconsole-chip"
                   (click)="runConsoleChip('Inspect Queue')"
@@ -642,6 +644,9 @@
                   🔍 Inspect Queue
                 </button>
                 <button
+                  ngxsmk-button
+                  variant="ghost"
+                  size="sm"
                   type="button"
                   class="aiconsole-chip"
                   (click)="runConsoleChip('View Telemetry')"
@@ -722,27 +727,28 @@
                 <div
                   class="ops-grid-row"
                   [class.ops-grid-row--selected]="opsSelected().has(svc.name)"
-                  (click)="toggleOpsSelect(svc.name)"
-                  role="button"
-                  tabindex="0"
                 >
                   <div class="cell select-col" style="width: 2.5rem; text-align: center">
-                    <input
-                      type="checkbox"
+                    <ngxsmk-checkbox
                       [checked]="opsSelected().has(svc.name)"
-                      (click)="$event.stopPropagation(); toggleOpsSelect(svc.name)"
-                      tabindex="-1"
-                    />
+                      (changed)="toggleOpsSelect(svc.name)"
+                      ><span class="ops-row-target" aria-hidden="true"></span
+                      ><span ngxsmkVisuallyHidden>Select {{ svc.name }}</span></ngxsmk-checkbox
+                    >
                   </div>
                   <div class="cell name">
                     <span class="svc-icon">⚙</span>
                     <span class="svc-name">{{ svc.name }}</span>
                   </div>
                   <div class="cell cluster">
-                    <span class="cluster-tag">{{ svc.cluster }}</span>
+                    <ngxsmk-badge variant="secondary" class="cluster-tag">{{
+                      svc.cluster
+                    }}</ngxsmk-badge>
                   </div>
                   <div class="cell version">
-                    <span class="version-tag">{{ svc.version }}</span>
+                    <ngxsmk-badge variant="secondary" class="version-tag">{{
+                      svc.version
+                    }}</ngxsmk-badge>
                   </div>
                   <div class="cell metrics">
                     <span class="uptime-val">{{ svc.uptime }}</span>
@@ -888,7 +894,7 @@
             </div>
 
             <div class="ngxsmk-mock-landing-pricing">
-              <div class="ngxsmk-mock-price-card">
+              <ngxsmk-card class="ngxsmk-mock-price-card">
                 <ngxsmk-heading
                   level="h4"
                   style="font-size: var(--ngxsmk-text-body-md-size); font-weight: 600"
@@ -924,9 +930,9 @@
                 >
                   {{ 'templates.mock.signUp' | translate }}
                 </button>
-              </div>
+              </ngxsmk-card>
 
-              <div class="ngxsmk-mock-price-card highlighted">
+              <ngxsmk-card class="ngxsmk-mock-price-card highlighted">
                 <div class="ngxsmk-mock-price-badge">
                   {{ 'templates.mock.popular' | translate }}
                 </div>
@@ -966,7 +972,7 @@
                 >
                   {{ 'templates.mock.getPro' | translate }}
                 </button>
-              </div>
+              </ngxsmk-card>
             </div>
           </div>
         }
@@ -1116,30 +1122,39 @@
                     'templates.mock.color' | translate
                   }}</span>
                   <div class="product-color-selector">
-                    <span
+                    <button
+                      ngxsmk-button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
                       class="color-dot"
-                      [class.active]="selectedProductColor() === '#09090b'"
-                      style="background-color: #09090b; cursor: pointer"
+                      aria-label="Black"
+                      [attr.aria-pressed]="selectedProductColor() === '#09090b'"
+                      style="background-color: #09090b"
                       (click)="selectedProductColor.set('#09090b')"
-                      role="button"
-                      tabindex="0"
-                    ></span>
-                    <span
+                    ></button>
+                    <button
+                      ngxsmk-button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
                       class="color-dot"
-                      [class.active]="selectedProductColor() === '#7c3aed'"
-                      style="background-color: #7c3aed; cursor: pointer"
+                      aria-label="Violet"
+                      [attr.aria-pressed]="selectedProductColor() === '#7c3aed'"
+                      style="background-color: #7c3aed"
                       (click)="selectedProductColor.set('#7c3aed')"
-                      role="button"
-                      tabindex="0"
-                    ></span>
-                    <span
+                    ></button>
+                    <button
+                      ngxsmk-button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
                       class="color-dot"
-                      [class.active]="selectedProductColor() === '#10b981'"
-                      style="background-color: #10b981; cursor: pointer"
+                      aria-label="Emerald"
+                      [attr.aria-pressed]="selectedProductColor() === '#10b981'"
+                      style="background-color: #10b981"
                       (click)="selectedProductColor.set('#10b981')"
-                      role="button"
-                      tabindex="0"
-                    ></span>
+                    ></button>
                   </div>
                 </div>
 
@@ -1166,7 +1181,7 @@
         <!-- 9. Credentials Auth Cards Template Preview -->
         @if (id === 'auth-cards') {
           <div class="ngxsmk-mock-auth">
-            <div class="ngxsmk-mock-auth-card">
+            <ngxsmk-card class="ngxsmk-mock-auth-card">
               <div class="ngxsmk-mock-auth-header">
                 <ngxsmk-heading
                   level="h3"
@@ -1238,6 +1253,7 @@
                     'templates.mock.keepSignedIn' | translate
                   }}</ngxsmk-switch>
                   <a
+                    ngxsmk-link
                     href="#"
                     style="
                       color: var(--ngxsmk-color-primary);
@@ -1263,7 +1279,7 @@
                   }
                 </button>
               </div>
-            </div>
+            </ngxsmk-card>
           </div>
         }
 
@@ -1315,7 +1331,10 @@
           <div class="ngxsmk-mock-workbench">
             <div class="ngxsmk-mock-workbench-header">
               <div class="ngxsmk-mock-workbench-brand">
-                <span class="workbench-status-dot"></span>
+                <ngxsmk-status-dot
+                  variant="online"
+                  class="workbench-status-dot"
+                ></ngxsmk-status-dot>
                 <span class="workbench-title">AI Agent Workbench</span>
               </div>
               <ngxsmk-badge variant="info"
@@ -1391,17 +1410,17 @@
               <ngxsmk-badge variant="info">API v3.2</ngxsmk-badge>
             </div>
             <div class="ngxsmk-mock-devportal-body">
-              <div class="devportal-endpoint-card">
-                <span class="method-badge get">GET</span>
+              <ngxsmk-card class="devportal-endpoint-card">
+                <ngxsmk-badge variant="secondary" class="method-badge get">GET</ngxsmk-badge>
                 <span class="endpoint-path">/v3/organizations/&#123;id&#125;/telemetry</span>
                 <span class="endpoint-status">200 OK · 14ms</span>
-              </div>
+              </ngxsmk-card>
               <div class="ngxsmk-mock-devportal-sig">
                 <div style="display: flex; justify-content: space-between; align-items: center">
                   <span class="devportal-section-label">Enterprise Contract Sign-off</span>
                   <ngxsmk-badge variant="warning">Signature Required</ngxsmk-badge>
                 </div>
-                <ngxsmk-signature-pad [width]="340" [height]="90" penColor="#6366f1" />
+                <ngxsmk-signature-pad [width]="340" [height]="90" penColor="#059669" />
               </div>
               <div class="ngxsmk-mock-devportal-log">
                 <span class="devportal-section-label"
@@ -1451,7 +1470,7 @@
               <span class="checkout-step-line"></span>
               <span class="checkout-step">Confirm</span>
             </div>
-            <div class="ngxsmk-mock-checkout-card">
+            <ngxsmk-card class="ngxsmk-mock-checkout-card">
               <div class="checkout-order-summary">
                 <span class="order-id">Order #NGX-9821</span>
                 <span class="order-total">$149.00 USD</span>
@@ -1510,11 +1529,15 @@
                 </button>
               }
               <div class="checkout-trust-row">
-                <span class="trust-badge">🔒 256-bit SSL</span>
-                <span class="trust-badge">⚡ Instant Dispatch</span>
-                <span class="trust-badge">✓ Money-back Guarantee</span>
+                <ngxsmk-badge variant="secondary" class="trust-badge">🔒 256-bit SSL</ngxsmk-badge>
+                <ngxsmk-badge variant="secondary" class="trust-badge"
+                  >⚡ Instant Dispatch</ngxsmk-badge
+                >
+                <ngxsmk-badge variant="secondary" class="trust-badge"
+                  >✓ Money-back Guarantee</ngxsmk-badge
+                >
               </div>
-            </div>
+            </ngxsmk-card>
           </div>
         }
       </div>
@@ -1537,6 +1560,9 @@
           <div class="preview-device-bar">
             <div class="device-switcher-group">
               <button
+                ngxsmk-button
+                variant="ghost"
+                size="sm"
                 type="button"
                 class="device-btn"
                 [class.active]="previewDevice() === 'desktop'"
@@ -1557,6 +1583,9 @@
                 Desktop
               </button>
               <button
+                ngxsmk-button
+                variant="ghost"
+                size="sm"
                 type="button"
                 class="device-btn"
                 [class.active]="previewDevice() === 'tablet'"
@@ -1576,6 +1605,9 @@
                 Tablet (768px)
               </button>
               <button
+                ngxsmk-button
+                variant="ghost"
+                size="sm"
                 type="button"
                 class="device-btn"
                 [class.active]="previewDevice() === 'mobile'"
@@ -1597,7 +1629,7 @@
             </div>
             <div class="preview-meta-group">
               <span class="preview-category-chip">{{ selectedTemplate()?.category }}</span>
-              <span class="preview-dimensions-tag">
+              <ngxsmk-badge variant="secondary" class="preview-dimensions-tag">
                 @if (previewDevice() === 'desktop') {
                   Full Viewport (100%)
                 }
@@ -1607,7 +1639,7 @@
                 @if (previewDevice() === 'mobile') {
                   iPhone / Mobile (390 × 844)
                 }
-              </span>
+              </ngxsmk-badge>
             </div>
           </div>
 
@@ -1663,4 +1695,5 @@
       </ngxsmk-tabs>
     }
   </ngxsmk-dialog>
-</div>
+</main>
+<demo-footer />

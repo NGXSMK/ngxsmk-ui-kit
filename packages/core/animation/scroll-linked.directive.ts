@@ -1,5 +1,5 @@
 import { DestroyRef, Directive, ElementRef, afterNextRender, inject, input } from '@angular/core';
-import { loadMotion, prefersReducedMotion } from './animate';
+import { loadMotion, prefersReducedMotion } from '@ngxsmk/core/animation-core';
 
 /**
  * Links animation progress to scroll position using `motion.scroll()`.

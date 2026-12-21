@@ -43,10 +43,6 @@
     "**/*.css"
   ],
   "exports": {
-    ".": {
-      "types": "./index.d.ts",
-      "default": "./index.js"
-    },
     "./tailwind": {
       "types": "./tailwind/index.d.ts",
       "default": "./tailwind/index.js"

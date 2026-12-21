@@ -104,6 +104,17 @@ import { NGXSMK_FORM_FIELD_CONTROL, NgxsmkFormFieldControl } from '@ngxsmk/core/
       opacity: var(--ngxsmk-opacity-disabled);
       cursor: not-allowed;
     }
+    :host([aria-disabled='true']),
+    :is(button, input, select, textarea):disabled {
+      opacity: var(--ngxsmk-opacity-disabled, 0.5);
+      cursor: not-allowed;
+    }
+    :host([aria-invalid='true']),
+    :host(.ng-invalid.ng-touched) {
+      --ngxsmk-color-outline-strong: var(--ngxsmk-color-error);
+      --ngxsmk-color-outline: var(--ngxsmk-color-error);
+      --ngxsmk-focus-ring: var(--ngxsmk-focus-ring-error);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

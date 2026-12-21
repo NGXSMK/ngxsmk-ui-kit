@@ -7,7 +7,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { NgxsmkScrollLock } from '@ngxsmk/cdk';
+import { NgxsmkScrollLock } from '@ngxsmk/cdk/scroll-lock';
 
 @Component({
   standalone: true,

@@ -160,6 +160,11 @@ import { ListboxKeyboard } from '@ngxsmk/cdk/listbox-keyboard';
       font-size: var(--ngxsmk-text-body-md-size);
       line-height: var(--ngxsmk-text-body-md-line);
     }
+    :host([aria-disabled='true']),
+    :is(button, input, select, textarea):disabled {
+      opacity: var(--ngxsmk-opacity-disabled, 0.5);
+      cursor: not-allowed;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -254,13 +259,17 @@ export class NgxsmkMultiSelector implements OnDestroy {
     this.kb.setHost({ nativeElement: node } as ElementRef<HTMLElement>);
     this.renderer.appendChild(this.document.body, node);
     this.position();
-    window.addEventListener('scroll', this.position, true);
-    window.addEventListener('resize', this.position);
+    window.addEventListener('scroll', this.schedulePosition, { capture: true, passive: true });
+    window.addEventListener('resize', this.schedulePosition, { passive: true });
   }
 
   private close(): void {
-    window.removeEventListener('scroll', this.position, true);
-    window.removeEventListener('resize', this.position);
+    window.removeEventListener('scroll', this.schedulePosition, true);
+    window.removeEventListener('resize', this.schedulePosition);
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
     if (this.dropdownView) {
       this.dropdownView.destroy();
       this.dropdownView = null;
@@ -269,6 +278,16 @@ export class NgxsmkMultiSelector implements OnDestroy {
     this.activeIndex.set(-1);
     if (this.isOpen()) this.isOpen.set(false);
   }
+
+  private rafId: number | null = null;
+
+  private readonly schedulePosition = (): void => {
+    if (this.rafId !== null) return;
+    this.rafId = requestAnimationFrame(() => {
+      this.rafId = null;
+      this.position();
+    });
+  };
 
   private readonly position = (): void => {
     if (!this.dropdownNode) return;

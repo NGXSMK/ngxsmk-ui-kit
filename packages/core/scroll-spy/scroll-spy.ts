@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from '@ngxsmk/core/animation';
+import { prefersReducedMotion } from '@ngxsmk/core/animation-core';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, input, model } from '@angular/core';
 
 export interface NgxsmkScrollSpyItem {
@@ -121,6 +121,10 @@ export interface NgxsmkScrollSpyItem {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -139,6 +143,8 @@ export class NgxsmkScrollSpy implements OnInit, OnDestroy {
 
   private observer?: IntersectionObserver;
   private scrollListener?: () => void;
+  private rafId: number | null = null;
+  private initTimerId: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
     if (typeof window === 'undefined') return;
@@ -149,6 +155,14 @@ export class NgxsmkScrollSpy implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.scrollListener && typeof window !== 'undefined') {
       window.removeEventListener('scroll', this.scrollListener);
+    }
+    if (this.rafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    if (this.initTimerId !== null) {
+      clearTimeout(this.initTimerId);
+      this.initTimerId = null;
     }
     this.observer?.disconnect();
   }
@@ -165,7 +179,8 @@ export class NgxsmkScrollSpy implements OnInit, OnDestroy {
   }
 
   private setupScrollListener(): void {
-    const handleScroll = () => {
+    const updateActive = () => {
+      this.rafId = null;
       const list = this.items();
       if (!list.length) return;
 
@@ -187,9 +202,14 @@ export class NgxsmkScrollSpy implements OnInit, OnDestroy {
       }
     };
 
+    const handleScroll = () => {
+      if (this.rafId !== null) return;
+      this.rafId = requestAnimationFrame(updateActive);
+    };
+
     this.scrollListener = handleScroll;
     window.addEventListener('scroll', handleScroll, { passive: true });
     // Run initial calculation
-    setTimeout(handleScroll, 100);
+    this.initTimerId = setTimeout(updateActive, 100);
   }
 }

@@ -110,6 +110,7 @@ export interface DateRange {
   styles: `
     :host {
       display: inline-block;
+      max-width: 100%;
       font-family: var(--ngxsmk-font-sans, system-ui, sans-serif);
       font-size: var(--ngxsmk-text-body-sm-size, 0.875rem);
     }
@@ -127,8 +128,18 @@ export interface DateRange {
 
     .ngxsmk-date-range-picker__inputs {
       display: flex;
+      flex-wrap: wrap;
       align-items: flex-end;
       gap: var(--ngxsmk-space-3, 0.75rem);
+    }
+
+    @media (max-width: 480px) {
+      .ngxsmk-date-range-picker__field {
+        flex: 1 1 100%;
+      }
+      .ngxsmk-date-range-picker__separator {
+        display: none;
+      }
     }
 
     .ngxsmk-date-range-picker__field {
@@ -197,6 +208,16 @@ export interface DateRange {
     :host(.ngxsmk-date-range-picker--disabled) {
       opacity: 0.5;
       pointer-events: none;
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
+    :host([aria-invalid='true']),
+    :host(.ng-invalid.ng-touched) {
+      --ngxsmk-color-outline-strong: var(--ngxsmk-color-error);
+      --ngxsmk-color-outline: var(--ngxsmk-color-error);
+      --ngxsmk-focus-ring: var(--ngxsmk-focus-ring-error);
     }
   `,
 })

@@ -7,7 +7,7 @@ import {
   input,
   untracked,
 } from '@angular/core';
-import { loadMotion, prefersReducedMotion } from './animate';
+import { loadMotion, prefersReducedMotion } from '@ngxsmk/core/animation-core';
 
 /**
  * Applies a 3D tilt transform to the host element based on the pointer

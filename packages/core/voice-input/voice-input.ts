@@ -91,6 +91,10 @@ import { ChangeDetectionStrategy, Component, output, signal } from '@angular/cor
         transform: scale(1.1);
       }
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

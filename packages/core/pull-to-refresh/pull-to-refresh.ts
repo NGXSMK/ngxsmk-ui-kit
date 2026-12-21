@@ -12,7 +12,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { createMachine } from '@ngxsmk/cdk';
+import { createMachine } from '@ngxsmk/cdk/state-machine';
 
 export type PullToRefreshStatus = 'idle' | 'pulling' | 'ready' | 'refreshing';
 
@@ -109,6 +109,11 @@ function resistedDistance(distance: number, maxPull: number): number {
       min-height: 100%;
       will-change: transform;
       transition: transform var(--ngxsmk-duration-normal, 200ms) cubic-bezier(0.2, 0, 0, 1);
+    }
+    :host([aria-disabled='true']),
+    :is(button, input, select, textarea):disabled {
+      opacity: var(--ngxsmk-opacity-disabled, 0.5);
+      cursor: not-allowed;
     }
   `,
   template: `

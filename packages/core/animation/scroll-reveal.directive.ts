@@ -8,6 +8,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { NgxsmkIntersectionObserverPool } from '@ngxsmk/cdk/intersection-observer';
 import {
   NgxsmkMotionState,
   NgxsmkTransition,
@@ -18,7 +19,7 @@ import {
   playEnter,
   playExit,
   prefersReducedMotion,
-} from './animate';
+} from '@ngxsmk/core/animation-core';
 
 /**
  * Animates an element when it enters the viewport.
@@ -49,6 +50,7 @@ import {
 export class NgxsmkScrollReveal {
   private readonly el = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly ioPool = inject(NgxsmkIntersectionObserverPool);
 
   // ---- State API ----------------------------------------------------------
 
@@ -214,27 +216,9 @@ export class NgxsmkScrollReveal {
    * Fallback: manual IntersectionObserver when motion is not installed.
    */
   private setupFallbackObserver(el: HTMLElement, state: NgxsmkMotionState): void {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          this.scrolled.emit(entry.isIntersecting);
-
-          if (entry.isIntersecting && !this.revealed) {
-            this.revealed = true;
-            void playEnter(el, state);
-            if (this.scrollRevealOnce()) {
-              io.disconnect();
-            }
-          } else if (
-            !entry.isIntersecting &&
-            this.revealed &&
-            this.scrollRevealDirection() === 'exit'
-          ) {
-            this.revealed = false;
-            void playExit(el, state);
-          }
-        }
-      },
+    let unobserve: (() => void) | null = null;
+    unobserve = this.ioPool.observe(
+      el,
       {
         rootMargin: this.scrollRevealMargin(),
         threshold:
@@ -244,9 +228,30 @@ export class NgxsmkScrollReveal {
               ? 1
               : (this.scrollRevealAmount() as number),
       },
+      (entry) => {
+        this.scrolled.emit(entry.isIntersecting);
+
+        if (entry.isIntersecting && !this.revealed) {
+          this.revealed = true;
+          void playEnter(el, state);
+          if (this.scrollRevealOnce()) {
+            unobserve?.();
+            unobserve = null;
+          }
+        } else if (
+          !entry.isIntersecting &&
+          this.revealed &&
+          this.scrollRevealDirection() === 'exit'
+        ) {
+          this.revealed = false;
+          void playExit(el, state);
+        }
+      },
     );
 
-    io.observe(el);
-    this.destroyRef.onDestroy(() => io.disconnect());
+    this.destroyRef.onDestroy(() => {
+      unobserve?.();
+      unobserve = null;
+    });
   }
 }

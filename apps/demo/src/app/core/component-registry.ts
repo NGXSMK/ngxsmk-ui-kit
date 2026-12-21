@@ -1,10 +1,15 @@
 import { Injectable, signal, computed, Type } from '@angular/core';
-import MiniSearch from 'minisearch';
-import {
-  COMPONENT_DATABASE,
-  type ComponentInput as McpInput,
-  type ComponentOutput as McpOutput,
+import type MiniSearch from 'minisearch';
+import type {
+  ComponentEntry as McpComponentEntry,
+  ComponentInput as McpInput,
+  ComponentOutput as McpOutput,
 } from '@ngxsmk/mcp/component-db';
+import {
+  resolveComponentShowcase,
+  type RegistryCategory,
+  type ShowcaseLinkTarget,
+} from './showcase-catalog';
 
 export interface ComponentInput {
   name: string;
@@ -47,6 +52,7 @@ export interface ComponentMetadata {
   name: string;
   selector: string;
   exportName: string;
+  entryPoint?: string;
   category: ComponentCategory;
   subcategory?: string;
   description: string;
@@ -71,19 +77,10 @@ export interface ComponentMetadata {
   };
 }
 
-export type ComponentCategory =
-  | 'form'
-  | 'layout'
-  | 'navigation'
-  | 'data-display'
-  | 'feedback'
-  | 'overlay'
-  | 'chart'
-  | 'ai'
-  | 'utility'
-  | 'other';
+export type ComponentCategory = RegistryCategory;
 
 export const CATEGORY_LABELS: Record<ComponentCategory, string> = {
+  'content-typography': 'Content & Typography',
   form: 'Form Controls',
   layout: 'Layout Primitives',
   navigation: 'Navigation',
@@ -92,11 +89,13 @@ export const CATEGORY_LABELS: Record<ComponentCategory, string> = {
   overlay: 'Overlays & Popovers',
   chart: 'Charts & Visualization',
   ai: 'AI Interface',
+  enterprise: 'Enterprise',
   utility: 'Utilities & Hooks',
   other: 'Other',
 };
 
 export const CATEGORY_ICONS: Record<ComponentCategory, string> = {
+  'content-typography': 'T',
   form: '📝',
   layout: '📐',
   navigation: '🧭',
@@ -105,208 +104,9 @@ export const CATEGORY_ICONS: Record<ComponentCategory, string> = {
   overlay: '🪟',
   chart: '📈',
   ai: '🤖',
+  enterprise: '🏢',
   utility: '🔧',
   other: '📦',
-};
-
-const COMPONENT_CATEGORIES: Record<string, ComponentCategory> = {
-  NgxsmkAccordion: 'overlay',
-  NgxsmkAccordionItem: 'overlay',
-  NgxsmkAgentCard: 'ai',
-  NgxsmkAiChat: 'ai',
-  NgxsmkAlert: 'feedback',
-  NgxsmkAlertDialog: 'overlay',
-  NgxsmkAppShell: 'layout',
-  NgxsmkAspectRatio: 'layout',
-  NgxsmkAudioPlayer: 'data-display',
-  NgxsmkAutocomplete: 'form',
-  NgxsmkAvatar: 'data-display',
-  NgxsmkAvatarGroupOverflow: 'data-display',
-  NgxsmkAvatarStatusDot: 'data-display',
-  NgxsmkBadge: 'data-display',
-  NgxsmkBanner: 'feedback',
-  NgxsmkBlockquote: 'data-display',
-  NgxsmkBreadcrumb: 'navigation',
-  NgxsmkBreadcrumbItem: 'navigation',
-  NgxsmkButton: 'form',
-  NgxsmkButtonGroup: 'form',
-  NgxsmkCard: 'data-display',
-  NgxsmkCarousel: 'overlay',
-  NgxsmkCenter: 'layout',
-  NgxsmkChartArea: 'chart',
-  NgxsmkChartBar: 'chart',
-  NgxsmkChartCandlestick: 'chart',
-  NgxsmkChartDashboard: 'chart',
-  NgxsmkChartHeatmap: 'chart',
-  NgxsmkChartLine: 'chart',
-  NgxsmkChartPie: 'chart',
-  NgxsmkChartScatter: 'chart',
-  NgxsmkChatComposerDrawer: 'ai',
-  NgxsmkChatComposerTokenElement: 'ai',
-  NgxsmkChatDictationButton: 'ai',
-  NgxsmkChatInput: 'ai',
-  NgxsmkChatLayout: 'ai',
-  NgxsmkChatLayoutScrollButton: 'ai',
-  NgxsmkChatMessage: 'ai',
-  NgxsmkChatMessageBubble: 'ai',
-  NgxsmkChatMessageMetadata: 'ai',
-  NgxsmkChatSendButton: 'ai',
-  NgxsmkChatSystemMessage: 'ai',
-  NgxsmkChatTokenizedText: 'ai',
-  NgxsmkChatWindow: 'ai',
-  NgxsmkCheckbox: 'form',
-  NgxsmkCheckboxList: 'form',
-  NgxsmkCheckboxListItem: 'form',
-  NgxsmkCitation: 'ai',
-  NgxsmkCitationViewer: 'ai',
-  NgxsmkClickOutside: 'utility',
-  NgxsmkCode: 'data-display',
-  NgxsmkCodeBlock: 'data-display',
-  NgxsmkCollapsible: 'overlay',
-  NgxsmkCombobox: 'form',
-  NgxsmkCommandPalette: 'overlay',
-  NgxsmkContainer: 'layout',
-  NgxsmkContextMenu: 'overlay',
-  NgxsmkConversationList: 'ai',
-  NgxsmkCopyToClipboard: 'utility',
-  NgxsmkDataTable: 'data-display',
-  NgxsmkDatePicker: 'form',
-  NgxsmkDatepicker: 'form',
-  NgxsmkDiagramBuilder: 'data-display',
-  NgxsmkDialog: 'overlay',
-  NgxsmkDiffViewer: 'data-display',
-  NgxsmkDivider: 'layout',
-  NgxsmkDropdownMenu: 'overlay',
-  NgxsmkEmptyState: 'feedback',
-  NgxsmkFab: 'form',
-  NgxsmkField: 'form',
-  NgxsmkFieldLabel: 'form',
-  NgxsmkFieldStatus: 'form',
-  NgxsmkFlex: 'layout',
-  NgxsmkFlowEditor: 'data-display',
-  NgxsmkFocusTrap: 'utility',
-  NgxsmkFormField: 'form',
-  NgxsmkFormLayout: 'form',
-  NgxsmkGrid: 'layout',
-  NgxsmkHStack: 'layout',
-  NgxsmkHeading: 'data-display',
-  NgxsmkHoverCard: 'overlay',
-  NgxsmkI18n: 'utility',
-  NgxsmkIcon: 'data-display',
-  NgxsmkImageViewer: 'data-display',
-  NgxsmkImperativeDialog: 'overlay',
-  NgxsmkInputDirective: 'form',
-  NgxsmkInputGroup: 'form',
-  NgxsmkInputGroupText: 'form',
-  NgxsmkInputMask: 'form',
-  NgxsmkIntersectionObserver: 'utility',
-  NgxsmkJsonViewer: 'data-display',
-  NgxsmkKanbanBoard: 'data-display',
-  NgxsmkKbd: 'data-display',
-  NgxsmkKeyboardShortcut: 'utility',
-  NgxsmkLayerProvider: 'utility',
-  NgxsmkLazyLoad: 'utility',
-  NgxsmkLet: 'utility',
-  NgxsmkLightbox: 'overlay',
-  NgxsmkLink: 'navigation',
-  NgxsmkLinkProvider: 'utility',
-  NgxsmkList: 'data-display',
-  NgxsmkListItem: 'data-display',
-  NgxsmkLiveDataTable: 'data-display',
-  NgxsmkLiveAnnouncer: 'utility',
-  NgxsmkMarkdown: 'data-display',
-  NgxsmkMarkdownViewer: 'data-display',
-  NgxsmkMediaQuery: 'utility',
-  NgxsmkMediaTheme: 'utility',
-  NgxsmkMemoryViewer: 'ai',
-  NgxsmkMenubar: 'navigation',
-  NgxsmkMetadataList: 'data-display',
-  NgxsmkMeter: 'data-display',
-  NgxsmkMobileNav: 'navigation',
-  NgxsmkMobileNavToggle: 'navigation',
-  NgxsmkMultiSelect: 'form',
-  NgxsmkMultiSelector: 'form',
-  NgxsmkNavHeadingMenu: 'navigation',
-  NgxsmkNavIcon: 'navigation',
-  NgxsmkNumberInput: 'form',
-  NgxsmkOrgChart: 'data-display',
-  NgxsmkOutline: 'data-display',
-  NgxsmkOverflowList: 'layout',
-  NgxsmkPagination: 'navigation',
-  NgxsmkPinInput: 'form',
-  NgxsmkPivotTable: 'data-display',
-  NgxsmkPopover: 'overlay',
-  NgxsmkPowerSearch: 'form',
-  NgxsmkProgress: 'feedback',
-  NgxsmkProgressCircle: 'feedback',
-  NgxsmkPromptCarousel: 'ai',
-  NgxsmkQrCode: 'data-display',
-  NgxsmkQueryBuilder: 'form',
-  NgxsmkRadio: 'form',
-  NgxsmkRadioGroup: 'form',
-  NgxsmkRating: 'form',
-  NgxsmkReasoningTimeline: 'ai',
-  NgxsmkResizable: 'layout',
-  NgxsmkResizeHandle: 'layout',
-  NgxsmkResizeObserver: 'utility',
-  NgxsmkRuleBuilder: 'form',
-  NgxsmkScheduler: 'data-display',
-  NgxsmkScrollLock: 'utility',
-  NgxsmkSection: 'layout',
-  NgxsmkSegmentedControl: 'form',
-  NgxsmkSelect: 'form',
-  NgxsmkSelector: 'form',
-  NgxsmkSeo: 'utility',
-  NgxsmkSheet: 'overlay',
-  NgxsmkSideNav: 'navigation',
-  NgxsmkSkeleton: 'feedback',
-  NgxsmkSlider: 'form',
-  NgxsmkSpacer: 'layout',
-  NgxsmkSpinner: 'feedback',
-  NgxsmkSplitButton: 'form',
-  NgxsmkSpreadsheet: 'data-display',
-  NgxsmkStack: 'layout',
-  NgxsmkStackItem: 'layout',
-  NgxsmkStat: 'data-display',
-  NgxsmkStatusDot: 'data-display',
-  NgxsmkStepper: 'navigation',
-  NgxsmkStreamingText: 'ai',
-  NgxsmkSwitch: 'form',
-  NgxsmkTabMenu: 'navigation',
-  NgxsmkTable: 'data-display',
-  NgxsmkTableCell: 'data-display',
-  NgxsmkTableHeaderCell: 'data-display',
-  NgxsmkTableRow: 'data-display',
-  NgxsmkTabs: 'navigation',
-  NgxsmkTag: 'data-display',
-  NgxsmkTelInput: 'form',
-  NgxsmkTerminal: 'data-display',
-  NgxsmkText: 'data-display',
-  NgxsmkThemeBuilder: 'utility',
-  NgxsmkThumbnail: 'data-display',
-  NgxsmkTimePicker: 'form',
-  NgxsmkTimelineGantt: 'data-display',
-  NgxsmkTimestamp: 'data-display',
-  NgxsmkToast: 'feedback',
-  NgxsmkToggleButton: 'form',
-  NgxsmkToggleButtonGroup: 'form',
-  NgxsmkToken: 'data-display',
-  NgxsmkTokenizer: 'form',
-  NgxsmkToolCallView: 'ai',
-  NgxsmkTooltip: 'overlay',
-  NgxsmkTopNav: 'navigation',
-  NgxsmkTopNavHeading: 'navigation',
-  NgxsmkTopNavMegaMenu: 'navigation',
-  NgxsmkTopNavMegaMenuFeaturedCard: 'navigation',
-  NgxsmkTopNavMegaMenuItem: 'navigation',
-  NgxsmkTopNavMenu: 'navigation',
-  NgxsmkTopNavItem: 'navigation',
-  NgxsmkTreeView: 'data-display',
-  NgxsmkTypeahead: 'form',
-  NgxsmkVisuallyHidden: 'utility',
-  NgxsmkVoiceInput: 'ai',
-  NgxsmkVStack: 'layout',
-  NgxsmkWorkflowBuilder: 'data-display',
 };
 
 function mcpInputToComponentInput(input: McpInput): ComponentInput {
@@ -351,6 +151,7 @@ export class ComponentRegistry {
   private readonly components = signal<ComponentMetadata[]>([]);
   private readonly searchIndex = signal<MiniSearch<ComponentMetadata> | null>(null);
   private readonly initialized = signal(false);
+  private initPromise: Promise<void> | null = null;
   private readonly recentSearches = signal<string[]>([]);
   private readonly favorites = signal<string[]>([]);
 
@@ -367,24 +168,38 @@ export class ComponentRegistry {
   readonly categories = computed(() => Array.from(this.byCategory().keys()));
   readonly totalCount = computed(() => this.components().length);
 
-  async initialize(): Promise<void> {
-    if (this.initialized()) return;
-
-    const components = this.buildFromMcpDatabase();
-    this.components.set(components);
-    this.buildSearchIndex(components);
-    this.initialized.set(true);
+  constructor() {
+    void this.initialize();
   }
 
-  private buildFromMcpDatabase(): ComponentMetadata[] {
+  async initialize(): Promise<void> {
+    if (this.initialized()) return;
+    if (this.initPromise) return this.initPromise;
+
+    this.initPromise = (async () => {
+      const [{ default: MiniSearchCtor }, { COMPONENT_DATABASE }] = await Promise.all([
+        import('minisearch'),
+        import('@ngxsmk/mcp/component-db'),
+      ]);
+      const components = this.buildFromMcpDatabase(COMPONENT_DATABASE);
+      this.components.set(components);
+      this.buildSearchIndex(MiniSearchCtor, components);
+      this.initialized.set(true);
+    })();
+
+    return this.initPromise;
+  }
+
+  private buildFromMcpDatabase(database: readonly McpComponentEntry[]): ComponentMetadata[] {
     const seen = new Set<string>();
     const components: ComponentMetadata[] = [];
 
-    for (const entry of COMPONENT_DATABASE) {
+    for (const entry of database) {
       if (seen.has(entry.name)) continue;
       seen.add(entry.name);
 
-      const category = COMPONENT_CATEGORIES[entry.name] ?? 'other';
+      const resolved = resolveComponentShowcase(entry.name, entry.entryPoint);
+      const category = resolved.category;
       const packageName = entryPointToPackage(entry.entryPoint);
       const tags = this.generateTags(entry.name, category);
 
@@ -392,6 +207,7 @@ export class ComponentRegistry {
         name: entry.name,
         selector: entry.selector,
         exportName: entry.name,
+        entryPoint: entry.entryPoint,
         category,
         description: entry.description,
         packageName,
@@ -437,8 +253,11 @@ export class ComponentRegistry {
     ];
   }
 
-  private buildSearchIndex(components: ComponentMetadata[]): void {
-    const index = new MiniSearch({
+  private buildSearchIndex(
+    MiniSearchCtor: typeof MiniSearch,
+    components: ComponentMetadata[],
+  ): void {
+    const index = new MiniSearchCtor<ComponentMetadata>({
       idField: 'name',
       fields: ['name', 'selector', 'description', 'category', 'tags'],
       storeFields: ['name', 'selector', 'description', 'category', 'packageName', 'tags'],
@@ -625,5 +444,9 @@ export class ComponentRegistry {
 
   getAllCategories(): ComponentCategory[] {
     return this.categories();
+  }
+
+  showcaseTarget(comp: Pick<ComponentMetadata, 'name' | 'entryPoint'>): ShowcaseLinkTarget {
+    return resolveComponentShowcase(comp.name, comp.entryPoint);
   }
 }

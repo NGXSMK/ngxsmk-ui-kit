@@ -276,95 +276,6 @@ export const COMPONENT_DATABASE: ComponentEntry[] = [
   },
   {
     "entryPoint": "@ngxsmk/core/animation",
-    "name": "NgxsmkAnimate",
-    "kind": "Directive",
-    "selector": "[ngxsmkAnimate]",
-    "description": "Plays an enter animation on the host element once it is rendered. Supports two APIs: 1. **State API** — pass a full `NgxsmkMotionState` via `ngxsmkAnimate`. 2. **Param API** — pass individual signal inputs (`animateDuration`, `animateType`, etc.). These compose into a `NgxsmkMotionState` internally. When both are provided the state object takes precedence.",
-    "inputs": [
-      {
-        "name": "ngxsmkAnimate",
-        "type": "NgxsmkMotionState",
-        "required": false
-      },
-      {
-        "name": "animateInitial",
-        "type": "Record<string, string | number>",
-        "required": false
-      },
-      {
-        "name": "animateTarget",
-        "type": "Record<string, string | number>",
-        "required": false
-      },
-      {
-        "name": "animateExit",
-        "type": "Record<string, string | number>",
-        "required": false
-      },
-      {
-        "name": "animateType",
-        "type": "'tween' | 'spring' | 'inertia'",
-        "required": false,
-        "default": "'tween'"
-      },
-      {
-        "name": "animateDuration",
-        "type": "number",
-        "required": false,
-        "default": "0.3"
-      },
-      {
-        "name": "animateDelay",
-        "type": "number",
-        "required": false,
-        "default": "0"
-      },
-      {
-        "name": "animateEase",
-        "type": "string | number[]",
-        "required": false,
-        "default": "'ease-out'"
-      },
-      {
-        "name": "animateStiffness",
-        "type": "number",
-        "required": false
-      },
-      {
-        "name": "animateDamping",
-        "type": "number",
-        "required": false
-      },
-      {
-        "name": "animateMass",
-        "type": "number",
-        "required": false
-      },
-      {
-        "name": "animateBounce",
-        "type": "number",
-        "required": false
-      },
-      {
-        "name": "animateVisualDuration",
-        "type": "number",
-        "required": false
-      },
-      {
-        "name": "animatePower",
-        "type": "number",
-        "required": false
-      },
-      {
-        "name": "animateTimeConstant",
-        "type": "number",
-        "required": false
-      }
-    ],
-    "outputs": []
-  },
-  {
-    "entryPoint": "@ngxsmk/core/animation",
     "name": "NgxsmkDrag",
     "kind": "Directive",
     "selector": "[ngxsmkDrag]",
@@ -637,106 +548,6 @@ export const COMPONENT_DATABASE: ComponentEntry[] = [
       }
     ],
     "outputs": []
-  },
-  {
-    "entryPoint": "@ngxsmk/core/animation",
-    "name": "NgxsmkPresence",
-    "kind": "Directive",
-    "selector": "[ngxsmkPresence]",
-    "description": "Structural directive that mounts its template and plays an enter animation, then plays an exit animation before detaching when the `show` input flips to `false`. Mirrors the host's presence so leave animations can complete. Supports two APIs: 1. **State API** — pass a full `NgxsmkMotionState` via `motion`. 2. **Param API** — pass individual signal inputs (`presenceDuration`, etc.).",
-    "inputs": [
-      {
-        "name": "show",
-        "type": "boolean",
-        "required": false,
-        "default": "false"
-      },
-      {
-        "name": "motion",
-        "type": "NgxsmkMotionState",
-        "required": false
-      },
-      {
-        "name": "presenceInitial",
-        "type": "Record<string, string | number>",
-        "required": false
-      },
-      {
-        "name": "presenceAnimate",
-        "type": "Record<string, string | number>",
-        "required": false
-      },
-      {
-        "name": "presenceExit",
-        "type": "Record<string, string | number>",
-        "required": false
-      },
-      {
-        "name": "presenceType",
-        "type": "'tween' | 'spring' | 'inertia'",
-        "required": false,
-        "default": "'tween'"
-      },
-      {
-        "name": "presenceDuration",
-        "type": "number",
-        "required": false,
-        "default": "0.2"
-      },
-      {
-        "name": "presenceDelay",
-        "type": "number",
-        "required": false,
-        "default": "0"
-      },
-      {
-        "name": "presenceEase",
-        "type": "string | number[]",
-        "required": false,
-        "default": "'ease-out'"
-      },
-      {
-        "name": "presenceStiffness",
-        "type": "number",
-        "required": false
-      },
-      {
-        "name": "presenceDamping",
-        "type": "number",
-        "required": false
-      },
-      {
-        "name": "presenceMass",
-        "type": "number",
-        "required": false
-      },
-      {
-        "name": "presenceBounce",
-        "type": "number",
-        "required": false
-      },
-      {
-        "name": "presenceVisualDuration",
-        "type": "number",
-        "required": false
-      },
-      {
-        "name": "presencePower",
-        "type": "number",
-        "required": false
-      },
-      {
-        "name": "presenceTimeConstant",
-        "type": "number",
-        "required": false
-      }
-    ],
-    "outputs": [
-      {
-        "name": "afterLeave",
-        "type": "void"
-      }
-    ]
   },
   {
     "entryPoint": "@ngxsmk/core/animation",
@@ -1077,6 +888,195 @@ export const COMPONENT_DATABASE: ComponentEntry[] = [
       }
     ],
     "outputs": []
+  },
+  {
+    "entryPoint": "@ngxsmk/core/animation-core",
+    "name": "NgxsmkAnimate",
+    "kind": "Directive",
+    "selector": "[ngxsmkAnimate]",
+    "description": "Plays an enter animation on the host element once it is rendered. Supports two APIs: 1. **State API** — pass a full `NgxsmkMotionState` via `ngxsmkAnimate`. 2. **Param API** — pass individual signal inputs (`animateDuration`, `animateType`, etc.). These compose into a `NgxsmkMotionState` internally. When both are provided the state object takes precedence.",
+    "inputs": [
+      {
+        "name": "ngxsmkAnimate",
+        "type": "NgxsmkMotionState",
+        "required": false
+      },
+      {
+        "name": "animateInitial",
+        "type": "Record<string, string | number>",
+        "required": false
+      },
+      {
+        "name": "animateTarget",
+        "type": "Record<string, string | number>",
+        "required": false
+      },
+      {
+        "name": "animateExit",
+        "type": "Record<string, string | number>",
+        "required": false
+      },
+      {
+        "name": "animateType",
+        "type": "'tween' | 'spring' | 'inertia'",
+        "required": false,
+        "default": "'tween'"
+      },
+      {
+        "name": "animateDuration",
+        "type": "number",
+        "required": false,
+        "default": "0.3"
+      },
+      {
+        "name": "animateDelay",
+        "type": "number",
+        "required": false,
+        "default": "0"
+      },
+      {
+        "name": "animateEase",
+        "type": "string | number[]",
+        "required": false,
+        "default": "'ease-out'"
+      },
+      {
+        "name": "animateStiffness",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "animateDamping",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "animateMass",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "animateBounce",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "animateVisualDuration",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "animatePower",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "animateTimeConstant",
+        "type": "number",
+        "required": false
+      }
+    ],
+    "outputs": []
+  },
+  {
+    "entryPoint": "@ngxsmk/core/animation-core",
+    "name": "NgxsmkPresence",
+    "kind": "Directive",
+    "selector": "[ngxsmkPresence]",
+    "description": "Structural directive that mounts its template and plays an enter animation, then plays an exit animation before detaching when the `show` input flips to `false`. Mirrors the host's presence so leave animations can complete. Supports two APIs: 1. **State API** — pass a full `NgxsmkMotionState` via `motion`. 2. **Param API** — pass individual signal inputs (`presenceDuration`, etc.).",
+    "inputs": [
+      {
+        "name": "show",
+        "type": "boolean",
+        "required": false,
+        "default": "false"
+      },
+      {
+        "name": "motion",
+        "type": "NgxsmkMotionState",
+        "required": false
+      },
+      {
+        "name": "presenceInitial",
+        "type": "Record<string, string | number>",
+        "required": false
+      },
+      {
+        "name": "presenceAnimate",
+        "type": "Record<string, string | number>",
+        "required": false
+      },
+      {
+        "name": "presenceExit",
+        "type": "Record<string, string | number>",
+        "required": false
+      },
+      {
+        "name": "presenceType",
+        "type": "'tween' | 'spring' | 'inertia'",
+        "required": false,
+        "default": "'tween'"
+      },
+      {
+        "name": "presenceDuration",
+        "type": "number",
+        "required": false,
+        "default": "0.2"
+      },
+      {
+        "name": "presenceDelay",
+        "type": "number",
+        "required": false,
+        "default": "0"
+      },
+      {
+        "name": "presenceEase",
+        "type": "string | number[]",
+        "required": false,
+        "default": "'ease-out'"
+      },
+      {
+        "name": "presenceStiffness",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "presenceDamping",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "presenceMass",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "presenceBounce",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "presenceVisualDuration",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "presencePower",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "presenceTimeConstant",
+        "type": "number",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "name": "afterLeave",
+        "type": "void"
+      }
+    ]
   },
   {
     "entryPoint": "@ngxsmk/core/app-shell",
@@ -4334,7 +4334,7 @@ export const COMPONENT_DATABASE: ComponentEntry[] = [
       },
       {
         "name": "itemDropped",
-        "type": "{\r\n    item: NgxsmkKanbanItem;\r\n    fromColumnId: string;\r\n    toColumnId: string;\r\n  }"
+        "type": "{\n    item: NgxsmkKanbanItem;\n    fromColumnId: string;\n    toColumnId: string;\n  }"
       }
     ]
   },
@@ -8431,7 +8431,7 @@ export const COMPONENT_DATABASE: ComponentEntry[] = [
     "outputs": [
       {
         "name": "transferChange",
-        "type": "{\r\n    targetKeys: string[];\r\n    direction: TransferDirection;\r\n    moveKeys: string[];\r\n  }"
+        "type": "{\n    targetKeys: string[];\n    direction: TransferDirection;\n    moveKeys: string[];\n  }"
       }
     ]
   },

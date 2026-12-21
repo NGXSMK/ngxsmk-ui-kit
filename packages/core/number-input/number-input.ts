@@ -147,6 +147,17 @@ import { CvaBase } from '@ngxsmk/cdk/cva-base';
       opacity: var(--ngxsmk-opacity-disabled);
       cursor: not-allowed;
     }
+    :host(:focus-visible),
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
+    :host([aria-invalid='true']),
+    :host(.ng-invalid.ng-touched) {
+      --ngxsmk-color-outline-strong: var(--ngxsmk-color-error);
+      --ngxsmk-color-outline: var(--ngxsmk-color-error);
+      --ngxsmk-focus-ring: var(--ngxsmk-focus-ring-error);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

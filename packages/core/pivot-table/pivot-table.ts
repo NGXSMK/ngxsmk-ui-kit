@@ -34,7 +34,7 @@ export interface PivotRow {
     }
     .ngxsmk-pivot-table__grid {
       display: grid;
-      grid-template-columns: auto repeat(auto-fill, minmax(6rem, 1fr));
+      grid-template-columns: auto repeat(auto-fill, minmax(min(100%, 6rem), 1fr));
     }
     .ngxsmk-pivot-table__header,
     .ngxsmk-pivot-table__row-label,

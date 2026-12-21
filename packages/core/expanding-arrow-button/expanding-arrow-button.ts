@@ -8,7 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { loadMotion, normalizeEase, prefersReducedMotion } from '@ngxsmk/core/animation';
+import { loadMotion, normalizeEase, prefersReducedMotion } from '@ngxsmk/core/animation-core';
 
 /**
  * An accent-tile button that expands into a dotted-arrow trail on hover
@@ -54,6 +54,7 @@ import { loadMotion, normalizeEase, prefersReducedMotion } from '@ngxsmk/core/an
     '[style.color]': 'accentColor()',
     '[class.ngxsmk-eab--expanded]': 'active()',
     '[class.ngxsmk-eab--disabled]': 'disabled()',
+    '[attr.aria-disabled]': 'disabled() ? "true" : null',
     '[attr.tabindex]': 'disabled() ? -1 : 0',
     '(mouseenter)': 'onHover(true)',
     '(mouseleave)': 'onHover(false)',
@@ -62,13 +63,21 @@ import { loadMotion, normalizeEase, prefersReducedMotion } from '@ngxsmk/core/an
   },
   styles: `
     :host {
-      transition: transform var(--ngxsmk-duration-normal, 180ms) cubic-bezier(0.2, 0, 0, 1);
+      min-height: var(--ngxsmk-control-height-md, 2.5rem);
+      transition:
+        transform var(--ngxsmk-duration-normal, 180ms) cubic-bezier(0.2, 0, 0, 1),
+        box-shadow var(--ngxsmk-duration-fast, 120ms) var(--ngxsmk-ease-standard, ease);
+    }
+    :host(:focus-visible) {
+      box-shadow: var(--ngxsmk-focus-ring);
     }
     :host:active:not(.ngxsmk-eab--disabled) {
-      transform: scale(0.97);
+      transform: var(--ngxsmk-press-scale, scale(0.97));
     }
-    :host.ngxsmk-eab--disabled {
+    :host.ngxsmk-eab--disabled,
+    :host([aria-disabled='true']) {
       opacity: 0.5;
+      cursor: not-allowed;
       pointer-events: none;
     }
 
@@ -78,7 +87,7 @@ import { loadMotion, normalizeEase, prefersReducedMotion } from '@ngxsmk/core/an
       left: 6px;
       z-index: 10;
       overflow: hidden;
-      border-radius: 16px;
+      border-radius: var(--ngxsmk-radius-xl, 16px);
       transition: width var(--ngxsmk-duration-slow, 320ms) cubic-bezier(0.36, 0, 0.66, -0.56);
     }
 

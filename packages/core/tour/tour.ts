@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from '@ngxsmk/core/animation';
+import { prefersReducedMotion } from '@ngxsmk/core/animation-core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -102,14 +102,14 @@ export interface NgxsmkTourStep {
     .ngxsmk-tour__backdrop {
       position: fixed;
       inset: 0;
-      z-index: 9990;
+      z-index: var(--ngxsmk-z-tour, 1800);
       background: rgba(9, 9, 11, 0.5);
       backdrop-filter: blur(2px);
     }
 
     .ngxsmk-tour__spotlight {
       position: fixed;
-      z-index: 9992;
+      z-index: calc(var(--ngxsmk-z-tour, 1800) + 1);
       border-radius: var(--ngxsmk-radius-md, 0.375rem);
       box-shadow:
         0 0 0 9999px rgba(9, 9, 11, 0.5),
@@ -121,8 +121,9 @@ export interface NgxsmkTourStep {
 
     .ngxsmk-tour__popover {
       position: fixed;
-      z-index: 9995;
-      width: 20rem;
+      z-index: calc(var(--ngxsmk-z-tour, 1800) + 2);
+      width: min(20rem, calc(100vw - 1.5rem));
+      max-width: calc(100vw - 1.5rem);
       padding: 1rem;
       border-radius: var(--ngxsmk-radius-lg, 0.5rem);
       background: var(--ngxsmk-color-surface);
@@ -139,7 +140,7 @@ export interface NgxsmkTourStep {
     }
 
     .ngxsmk-tour__counter {
-      font-size: 0.7rem;
+      font-size: var(--ngxsmk-text-label-sm-size, 0.7rem);
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -156,14 +157,14 @@ export interface NgxsmkTourStep {
 
     .ngxsmk-tour__title {
       margin: 0 0 0.25rem;
-      font-size: 0.95rem;
+      font-size: var(--ngxsmk-text-title-sm-size, 0.95rem);
       font-weight: 700;
       color: var(--ngxsmk-color-on-surface);
     }
 
     .ngxsmk-tour__desc {
       margin: 0 0 0.85rem;
-      font-size: 0.825rem;
+      font-size: var(--ngxsmk-text-body-sm-size, 0.825rem);
       line-height: 1.5;
       color: var(--ngxsmk-color-on-surface-variant);
     }
@@ -207,6 +208,11 @@ export interface NgxsmkTourStep {
       background: var(--ngxsmk-color-surface-variant);
       color: var(--ngxsmk-color-on-surface);
       border: 1px solid var(--ngxsmk-color-outline);
+    }
+    :host(:focus-visible),
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

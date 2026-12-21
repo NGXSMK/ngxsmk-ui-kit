@@ -114,8 +114,10 @@ export type FilterCondition = NgxsmkFilterCondition;
 
     .ngxsmk-filter-bldr__header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 0.5rem;
     }
 
     .ngxsmk-filter-bldr__title {
@@ -151,6 +153,7 @@ export type FilterCondition = NgxsmkFilterCondition;
 
     .ngxsmk-filter-bldr__row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 0.4rem;
     }
@@ -204,6 +207,10 @@ export type FilterCondition = NgxsmkFilterCondition;
 
     .ngxsmk-filter-bldr__remove-btn:hover {
       color: var(--ngxsmk-color-error);
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

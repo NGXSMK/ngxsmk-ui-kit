@@ -1,0 +1,29 @@
+Initial chunk files | Names                  |  Raw size | Estimated transfer size
+main-TN73MVQV.js    | main                   | 410.69 kB |               111.84 kB
+styles-CBDH6LQ4.css | styles                 |  59.29 kB |                 9.40 kB
+chunk-CnBQjK3H.js   | -                      | 777 bytes |               777 bytes
+
+                    | Initial total          | 470.76 kB |               122.02 kB
+
+Lazy chunk files    | Names                  |  Raw size | Estimated transfer size
+chunk-Cms7jTXB.js   | forms                  | 905.71 kB |               138.02 kB
+chunk-D9g_Zi2T.js   | index                  | 191.09 kB |                59.36 kB
+chunk-Cc5RFQw_.js   | enterprise             | 151.03 kB |                27.26 kB
+chunk-DS1j3DNr.js   | ai                     | 146.46 kB |                25.25 kB
+chunk-C3W62sMv.js   | data-display           | 131.61 kB |                29.04 kB
+chunk-CRilQell.js   | templates              | 131.29 kB |                23.45 kB
+chunk-DxrRUbtH.js   | component-db           | 117.19 kB |                16.19 kB
+chunk-B24BLIOV.js   | navigation             |  92.61 kB |                15.99 kB
+chunk-Hqo3VSCF.js   | overlay                |  85.11 kB |                17.10 kB
+chunk-D94TbsIN.js   | playground             |  68.16 kB |                14.20 kB
+chunk-COUArNZl.js   | -                      |  62.48 kB |                15.13 kB
+chunk-CWpMn32R.js   | utilities              |  50.72 kB |                11.48 kB
+chunk-dQwGgGXL.js   | feedback               |  47.71 kB |                10.83 kB
+chunk-Zh0wn-qW.js   | interactive-playground |  47.28 kB |                 9.98 kB
+chunk-cHd7FY72.js   | intlTelInput           |  45.28 kB |                13.08 kB
+...and 79 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [10.784 seconds] - 2026-12-15T09:28:31.703Z
+
+Output location: C:\Users\sachi\Documents\ngxsmk-ui-kit\dist\demo
+

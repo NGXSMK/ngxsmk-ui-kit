@@ -1,6 +1,8 @@
 ﻿import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  viewChildren,
   booleanAttribute,
   computed,
   input,
@@ -44,6 +46,7 @@ type StepView = NgxsmkStep & {
       @for (step of steps_(); track step.index) {
         <li class="ngxsmk-stepper__item" [attr.data-state]="step.state">
           <button
+            #trigger
             type="button"
             class="ngxsmk-stepper__trigger"
             [attr.tabindex]="step.index === activeIndex() ? 0 : -1"
@@ -95,6 +98,9 @@ type StepView = NgxsmkStep & {
   styles: `
     :host {
       display: block;
+      min-width: 0;
+      width: 100%;
+      container-type: inline-size;
       font-family: var(--ngxsmk-font-sans, sans-serif);
     }
     .ngxsmk-stepper__list {
@@ -131,6 +137,9 @@ type StepView = NgxsmkStep & {
       cursor: pointer;
       text-align: start;
     }
+    .ngxsmk-stepper__trigger:enabled:hover {
+      background: var(--ngxsmk-color-surface-hover);
+    }
     .ngxsmk-stepper__trigger:disabled {
       cursor: default;
     }
@@ -142,8 +151,8 @@ type StepView = NgxsmkStep & {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 1.75rem;
-      height: 1.75rem;
+      width: var(--ngxsmk-stepper-marker-size, 1.75rem);
+      height: var(--ngxsmk-stepper-marker-size, 1.75rem);
       flex-shrink: 0;
       font-size: var(--ngxsmk-text-body-sm-size);
       font-weight: var(--ngxsmk-font-weight-semibold, 600);
@@ -167,7 +176,8 @@ type StepView = NgxsmkStep & {
       font-size: var(--ngxsmk-text-body-md-size, 0.9375rem);
       font-weight: var(--ngxsmk-font-weight-medium, 500);
       color: var(--ngxsmk-color-on-surface);
-      white-space: nowrap;
+      flex-wrap: wrap;
+      overflow-wrap: anywhere;
     }
     .ngxsmk-stepper__optional {
       font-size: var(--ngxsmk-text-label-sm-size);
@@ -205,6 +215,23 @@ type StepView = NgxsmkStep & {
       background: var(--ngxsmk-color-primary);
     }
 
+    @container (max-width: 36rem) {
+      :host([data-orientation='horizontal']) .ngxsmk-stepper__list {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      :host([data-orientation='horizontal']) .ngxsmk-stepper__item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      :host([data-orientation='horizontal']) .ngxsmk-stepper__connector {
+        min-width: 0;
+        width: var(--ngxsmk-space-0-5);
+        height: var(--ngxsmk-space-4);
+        margin-inline-start: calc(var(--ngxsmk-space-2) + var(--ngxsmk-stepper-marker-size, 1.75rem) / 2);
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .ngxsmk-stepper__marker {
         transition: none;
@@ -221,6 +248,8 @@ export class NgxsmkStepper {
   readonly linear = input(false, { transform: booleanAttribute });
   readonly label = input('Progress');
   readonly stepChange = output<number>();
+
+  private readonly triggers = viewChildren<ElementRef<HTMLButtonElement>>('trigger');
 
   protected readonly steps_ = computed<StepView[]>(() => {
     const active = this.activeIndex();
@@ -270,9 +299,12 @@ export class NgxsmkStepper {
     event.preventDefault();
     const steps = this.steps_();
     let i = this.activeIndex() + delta;
-    while (i >= 0 && i < steps.length && !steps[i].reachable) i += delta;
+    while (i >= 0 && i < steps.length && (!steps[i].reachable || steps[i].disabled)) {
+      i += delta;
+    }
     if (i >= 0 && i < steps.length && steps[i].reachable) {
       this.select(i);
+      this.triggers()[i]?.nativeElement.focus();
     }
   }
 }

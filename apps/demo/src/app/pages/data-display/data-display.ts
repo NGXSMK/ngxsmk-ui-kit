@@ -1,3 +1,4 @@
+import { NgxsmkText } from '@ngxsmk/core/text';
 import {
   NgxsmkCardHeader,
   NgxsmkCardTitle,
@@ -27,14 +28,25 @@ import { NgxsmkTimelineStepper, type TimelineStep } from '@ngxsmk/core/timeline-
 import { NgxsmkCodeEditor } from '@ngxsmk/core/code-editor';
 import { NgxsmkStatTrendCard } from '@ngxsmk/core/stat-trend-card';
 import { NgxsmkFilterBuilder, type FilterCondition } from '@ngxsmk/core/filter-builder';
-import { Component, signal } from '@angular/core';
+import { NgxsmkCarousel, NgxsmkCarouselSlide } from '@ngxsmk/core/carousel';
+import { NgxsmkCompareImage } from '@ngxsmk/core/compare-image';
+import { NgxsmkImageCropper } from '@ngxsmk/core/image-cropper';
+import { NgxsmkQrCode } from '@ngxsmk/core/qr-code';
+import { NgxsmkTreeView, type NgxsmkTreeNode } from '@ngxsmk/core/tree-view';
+import { NgxsmkVirtualScroll } from '@ngxsmk/core/virtual-scroll';
+import { NgxsmkCalendarHeatmap, type HeatmapValue } from '@ngxsmk/core/calendar-heatmap';
+import { viewChildren, Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { CategoryHeading } from '../../showcase/category-heading';
 import { ShowcaseExample } from '../../showcase/showcase-example';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'data-display-page',
   standalone: true,
   imports: [
+    NgxsmkText,
+    CategoryHeading,
     ShowcaseExample,
     NgxsmkAvatar,
     NgxsmkAvatarGroupOverflow,
@@ -69,15 +81,23 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
     NgxsmkCodeEditor,
     NgxsmkStatTrendCard,
     NgxsmkFilterBuilder,
+    NgxsmkCarousel,
+    NgxsmkCarouselSlide,
+    NgxsmkCompareImage,
+    NgxsmkImageCropper,
+    NgxsmkQrCode,
+    NgxsmkTreeView,
+    NgxsmkVirtualScroll,
+    NgxsmkCalendarHeatmap,
     TranslatePipe,
   ],
   template: `
-    <header class="category-intro">
+    <demo-category-heading [examples]="examples()">
       <h1 class="ngxsmk-page-title">{{ 'category.data-display' | translate }}</h1>
-      <p class="ngxsmk-page-desc">
+      <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-page-desc">
         {{ 'dataDisplay.pageDesc' | translate }}
-      </p>
-    </header>
+      </ngxsmk-text>
+    </demo-category-heading>
 
     <showcase-example
       title="Tabs"
@@ -379,6 +399,7 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [description]="'dataDisplay.tableComposedDesc' | translate"
       [code]="codeTableComposed"
       [component]="NgxsmkTableRow"
+      apiSelector="tr[ngxsmkTableRow], ngxsmk-table-row"
     >
       <div class="ngxsmk-sc-wrap">
         <table class="ngxsmk-table" style="width:100%;max-width:32rem">
@@ -477,9 +498,178 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
         <ngxsmk-filter-builder [(conditions)]="filterConditions" />
       </div>
     </showcase-example>
+
+    <showcase-example
+      title="Carousel"
+      description="Accessible slide carousel with keyboard navigation, indicators, and loop support."
+      [code]="codeCarousel"
+      [component]="NgxsmkCarousel"
+    >
+      <div style="width: 100%; max-width: 540px;">
+        <ngxsmk-carousel label="Feature highlights" [loop]="true">
+          <ngxsmk-carousel-slide>
+            <div
+              style="padding:2rem 1.5rem;border-radius:10px;background:var(--ngxsmk-color-surface-variant);text-align:center;"
+            >
+              <strong>01 · Signals-Native Core</strong>
+              <ngxsmk-text
+                variant="inherit"
+                color="inherit"
+                style="margin:0.4rem 0 0;opacity:0.75;"
+              >
+                Zero zone.js overhead with fine-grained Angular signal updates.
+              </ngxsmk-text>
+            </div>
+          </ngxsmk-carousel-slide>
+          <ngxsmk-carousel-slide>
+            <div
+              style="padding:2rem 1.5rem;border-radius:10px;background:var(--ngxsmk-color-surface-variant);text-align:center;"
+            >
+              <strong>02 · Universal Design Tokens</strong>
+              <ngxsmk-text
+                variant="inherit"
+                color="inherit"
+                style="margin:0.4rem 0 0;opacity:0.75;"
+              >
+                Every surface, border, radius, and z-index layer driven by CSS custom properties.
+              </ngxsmk-text>
+            </div>
+          </ngxsmk-carousel-slide>
+          <ngxsmk-carousel-slide>
+            <div
+              style="padding:2rem 1.5rem;border-radius:10px;background:var(--ngxsmk-color-surface-variant);text-align:center;"
+            >
+              <strong>03 · Accessible by Default</strong>
+              <ngxsmk-text
+                variant="inherit"
+                color="inherit"
+                style="margin:0.4rem 0 0;opacity:0.75;"
+              >
+                Keyboard navigation, ARIA roles, and reduced-motion built into every primitive.
+              </ngxsmk-text>
+            </div>
+          </ngxsmk-carousel-slide>
+        </ngxsmk-carousel>
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Compare Image"
+      description="Interactive before/after image comparison slider with drag and keyboard support."
+      [code]="codeCompareImage"
+      [component]="NgxsmkCompareImage"
+    >
+      <div style="width: 100%; max-width: 480px;">
+        <ngxsmk-compare-image
+          [before]="compareBeforeSvg"
+          [after]="compareAfterSvg"
+          beforeLabel="Light"
+          afterLabel="Dark"
+          [(position)]="comparePos"
+        />
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Image Cropper"
+      description="Interactive image cropping canvas with zoom controls and cropped data URL output."
+      [code]="codeImageCropper"
+      [component]="NgxsmkImageCropper"
+    >
+      <div style="width: 100%; max-width: 440px;">
+        <ngxsmk-image-cropper [src]="compareAfterSvg" [aspectRatio]="16 / 9" [(zoom)]="cropZoom" />
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="QR Code"
+      description="Pure SVG QR code generator with configurable size and error-correction level."
+      [code]="codeQrCode"
+      [component]="NgxsmkQrCode"
+    >
+      <div style="display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center;">
+        <ngxsmk-qr-code value="https://ngxsmk.github.io/ngxsmk-ui-kit" [size]="140" level="M" />
+        <div style="display:flex;flex-direction:column;gap:0.25rem;">
+          <strong>NGXSMK UI Kit</strong>
+          <small style="opacity:0.7;">Scan to open docs & showcase</small>
+        </div>
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Tree View"
+      description="Hierarchical expandable tree view with single or multi-node selection."
+      [code]="codeTreeView"
+      [component]="NgxsmkTreeView"
+    >
+      <div style="width: 100%; max-width: 420px;">
+        <ngxsmk-tree-view
+          [nodes]="treeViewNodes"
+          selectable="single"
+          (nodeSelected)="selectedTreeNode.set($event.label)"
+        />
+        @if (selectedTreeNode()) {
+          <ngxsmk-text
+            variant="inherit"
+            color="inherit"
+            style="margin:0.5rem 0 0;font-size:0.8rem;opacity:0.75;"
+          >
+            Selected node: <strong>{{ selectedTreeNode() }}</strong>
+          </ngxsmk-text>
+        }
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Virtual Scroll"
+      description="High-performance virtualized list rendering thousands of rows smoothly."
+      [code]="codeVirtualScroll"
+      [component]="NgxsmkVirtualScroll"
+    >
+      <div style="width: 100%; max-width: 480px;">
+        <ngxsmk-virtual-scroll
+          [items]="virtualRows"
+          [itemHeight]="40"
+          style="display:block;height:220px;border:1px solid var(--ngxsmk-color-outline);border-radius:8px;"
+        >
+          <ng-template let-row let-i="index">
+            <div
+              style="height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 0.85rem;border-bottom:1px solid var(--ngxsmk-color-outline);font-size:0.85rem;"
+            >
+              <span>#{{ i + 1 }} · {{ row.name }}</span>
+              <span style="opacity:0.65;">{{ row.status }}</span>
+            </div>
+          </ng-template>
+        </ngxsmk-virtual-scroll>
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Calendar Heatmap"
+      description="GitHub-style daily contribution and activity intensity heatmap."
+      [code]="codeCalendarHeatmap"
+      [component]="NgxsmkCalendarHeatmap"
+    >
+      <div style="width: 100%; overflow-x: auto;">
+        <ngxsmk-calendar-heatmap
+          [values]="heatmapValues"
+          (cellClick)="selectedHeatmapCell.set($event)"
+        />
+        @if (selectedHeatmapCell(); as cell) {
+          <ngxsmk-text
+            variant="inherit"
+            color="inherit"
+            style="margin:0.5rem 0 0;font-size:0.8rem;opacity:0.75;"
+          >
+            {{ cell.date }}: <strong>{{ cell.count }} contributions</strong>
+          </ngxsmk-text>
+        }
+      </div>
+    </showcase-example>
   `,
 })
 export class DataDisplayPage {
+  protected readonly examples = viewChildren(ShowcaseExample);
   protected readonly NgxsmkTabs = NgxsmkTabs;
   protected readonly customizeNgxsmkTabs = `/* Theme <ngxsmk-tabs> via design tokens */
 ngxsmk-tabs {
@@ -879,4 +1069,73 @@ ngxsmk-card {
   protected readonly codeCodeEditor = `<ngxsmk-code-editor [code]="sampleCode" language="typescript" />`;
   protected readonly codeStatTrend = `<ngxsmk-stat-trend-card title="Revenue" value="$84,230" trend="+12.4%" [isPositive]="true" [sparkData]="[12, 18, 25, 42]" />`;
   protected readonly codeFilterBuilder = `<ngxsmk-filter-builder [(conditions)]="filterConditions" />`;
+
+  protected readonly NgxsmkCarousel = NgxsmkCarousel;
+  protected readonly NgxsmkCompareImage = NgxsmkCompareImage;
+  protected readonly NgxsmkImageCropper = NgxsmkImageCropper;
+  protected readonly NgxsmkQrCode = NgxsmkQrCode;
+  protected readonly NgxsmkTreeView = NgxsmkTreeView;
+  protected readonly NgxsmkVirtualScroll = NgxsmkVirtualScroll;
+  protected readonly NgxsmkCalendarHeatmap = NgxsmkCalendarHeatmap;
+
+  protected readonly comparePos = signal(50);
+  protected readonly cropZoom = signal(1);
+  protected readonly selectedTreeNode = signal<string | null>(null);
+  protected readonly selectedHeatmapCell = signal<HeatmapValue | null>(null);
+
+  protected readonly compareBeforeSvg =
+    'data:image/svg+xml;utf8,' +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#f4f4f5"/><rect x="40" y="40" width="560" height="280" rx="16" fill="#ffffff" stroke="#e4e4e7" stroke-width="2"/><text x="320" y="175" text-anchor="middle" font-family="system-ui,sans-serif" font-size="28" font-weight="700" fill="#18181b">LIGHT THEME</text><text x="320" y="210" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#71717a">Surface #ffffff · Ink #18181b</text></svg>`,
+    );
+
+  protected readonly compareAfterSvg =
+    'data:image/svg+xml;utf8,' +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#09090b"/><rect x="40" y="40" width="560" height="280" rx="16" fill="#18181b" stroke="#27272a" stroke-width="2"/><text x="320" y="175" text-anchor="middle" font-family="system-ui,sans-serif" font-size="28" font-weight="700" fill="#fafafa">DARK THEME</text><text x="320" y="210" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#a1a1aa">Surface #18181b · Ink #fafafa</text></svg>`,
+    );
+
+  protected readonly treeViewNodes: NgxsmkTreeNode[] = [
+    {
+      id: 'packages',
+      label: 'packages',
+      children: [
+        {
+          id: 'core',
+          label: '@ngxsmk/core',
+          children: [
+            { id: 'button', label: 'button' },
+            { id: 'dialog', label: 'dialog' },
+            { id: 'data-table', label: 'data-table' },
+          ],
+        },
+        { id: 'theme', label: '@ngxsmk/theme' },
+        { id: 'cdk', label: '@ngxsmk/cdk' },
+      ],
+    },
+    { id: 'demo', label: 'apps/demo' },
+  ];
+
+  protected readonly virtualRows = Array.from({ length: 1000 }, (_, i) => ({
+    id: i + 1,
+    name: `Record ${String(i + 1).padStart(4, '0')}`,
+    status: i % 3 === 0 ? 'Active' : i % 3 === 1 ? 'Queued' : 'Complete',
+  }));
+
+  protected readonly heatmapValues: HeatmapValue[] = Array.from({ length: 90 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (89 - i));
+    return {
+      date: d.toISOString().slice(0, 10),
+      count: (i * 7 + 3) % 12,
+    };
+  });
+
+  protected readonly codeCarousel = `<ngxsmk-carousel label="Highlights" [loop]="true">\n  <ngxsmk-carousel-slide>Slide 1</ngxsmk-carousel-slide>\n  <ngxsmk-carousel-slide>Slide 2</ngxsmk-carousel-slide>\n</ngxsmk-carousel>`;
+  protected readonly codeCompareImage = `<ngxsmk-compare-image [before]="beforeUrl" [after]="afterUrl" beforeLabel="Light" afterLabel="Dark" [(position)]="pos" />`;
+  protected readonly codeImageCropper = `<ngxsmk-image-cropper [src]="imageUrl" [aspectRatio]="16 / 9" [(zoom)]="zoom" />`;
+  protected readonly codeQrCode = `<ngxsmk-qr-code value="https://ngxsmk.github.io/ngxsmk-ui-kit" [size]="140" level="M" />`;
+  protected readonly codeTreeView = `<ngxsmk-tree-view [nodes]="treeNodes" selectable="single" (nodeSelected)="onSelect($event)" />`;
+  protected readonly codeVirtualScroll = `<ngxsmk-virtual-scroll [items]="rows" [itemHeight]="40" style="height:220px">\n  <ng-template let-row let-i="index">\n    <div>#{{ i + 1 }} · {{ row.name }}</div>\n  </ng-template>\n</ngxsmk-virtual-scroll>`;
+  protected readonly codeCalendarHeatmap = `<ngxsmk-calendar-heatmap [values]="activity" (cellClick)="onSelect($event)" />`;
 }

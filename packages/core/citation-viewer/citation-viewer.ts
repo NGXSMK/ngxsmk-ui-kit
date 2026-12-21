@@ -108,6 +108,10 @@ export interface NgxsmkCitationSource {
       color: var(--ngxsmk-color-on-surface-variant);
       line-height: var(--ngxsmk-leading-normal, 1.5);
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

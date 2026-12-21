@@ -150,6 +150,15 @@ export type NgxsmkCardBrand = 'visa' | 'mastercard' | 'amex' | 'discover' | 'unk
     .ngxsmk-card-input__input--cvv {
       flex: 1;
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
+    :host([aria-disabled='true']),
+    :is(button, input, select, textarea):disabled {
+      opacity: var(--ngxsmk-opacity-disabled, 0.5);
+      cursor: not-allowed;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

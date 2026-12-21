@@ -1,57 +1,43 @@
+import { NgxsmkCode } from '@ngxsmk/core/code';
 import { NgxsmkButton } from '@ngxsmk/core/button';
 import { NgxsmkHeading } from '@ngxsmk/core/heading';
 import { NgxsmkText } from '@ngxsmk/core/text';
-import { Component, signal, inject, computed } from '@angular/core';
+import { Component, signal, inject, computed, ChangeDetectionStrategy } from '@angular/core';
 import { NgxsmkThemeService, presets } from '@ngxsmk/theme';
 import { NgxsmkThemeBuilder } from '@ngxsmk/core/theme-builder';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PageHeading } from '../../core/page-heading';
+import { DemoPreset } from '../../core/demo-preset';
 import { AppNav } from '../../nav/nav';
+import { DemoFooter } from '../../core/demo-footer';
 import { ShowcaseExample } from '../../showcase/showcase-example';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'themes-page',
   standalone: true,
   imports: [
+    NgxsmkCode,
     NgxsmkButton,
     NgxsmkHeading,
     NgxsmkText,
     NgxsmkThemeBuilder,
     ShowcaseExample,
     TranslatePipe,
+    PageHeading,
     AppNav,
+    DemoFooter,
   ],
   template: `
     <app-nav />
-    <div class="ngxsmk-page">
+    <main id="main-content" tabindex="-1" class="ngxsmk-page">
       <!-- HERO -->
-      <header class="ngxsmk-page__hero">
-        <div class="ngxsmk-page__hero-content">
-          <div class="version-badge">
-            <span class="pulse-dot"></span>
-            <span class="badge-tag">Universal Tokens</span>
-            <span class="badge-divider">·</span>
-            <span class="badge-text">Real-Time Theme Engine</span>
-          </div>
-          <h1 class="themes-hero-title">
-            Customizable <span class="highlight">Design System</span>
-          </h1>
-          <p class="ngxsmk-page__sub">{{ 'themes.subtitle' | translate }}</p>
-          <div class="ngxsmk-page__hero-stats">
-            <div class="ngxsmk-stat">
-              <span class="ngxsmk-stat__value">150+</span>
-              <span class="ngxsmk-stat__label">Design tokens</span>
-            </div>
-            <div class="ngxsmk-stat">
-              <span class="ngxsmk-stat__value">4</span>
-              <span class="ngxsmk-stat__label">Output formats</span>
-            </div>
-            <div class="ngxsmk-stat">
-              <span class="ngxsmk-stat__value">∞</span>
-              <span class="ngxsmk-stat__label">Possibilities</span>
-            </div>
-          </div>
-        </div>
-      </header>
+      <demo-page-heading
+        icon="themes"
+        heading="Themes and tokens"
+        eyebrow="{{ presetList.length }} presets"
+        >{{ 'themes.subtitle' | translate }}</demo-page-heading
+      >
 
       <!-- PRESET COLORS -->
       <section class="ngxsmk-section">
@@ -64,7 +50,11 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
         <div class="ngxsmk-preset-grid">
           @for (preset of presetList; track preset.name) {
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               class="ngxsmk-preset-card"
+              [attr.aria-pressed]="activePreset() === preset.name"
               [class.ngxsmk-preset-card--active]="activePreset() === preset.name"
               (click)="applyPreset(preset.name)"
             >
@@ -90,7 +80,11 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
         </div>
         <div class="ngxsmk-mode-toggle">
           <button
+            ngxsmk-button
+            variant="ghost"
+            size="sm"
             class="ngxsmk-mode-btn"
+            [attr.aria-pressed]="currentMode() === 'light'"
             [class.ngxsmk-mode-btn--active]="currentMode() === 'light'"
             (click)="setMode('light')"
           >
@@ -117,7 +111,11 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
             {{ 'themes.light' | translate }}
           </button>
           <button
+            ngxsmk-button
+            variant="ghost"
+            size="sm"
             class="ngxsmk-mode-btn"
+            [attr.aria-pressed]="currentMode() === 'dark'"
             [class.ngxsmk-mode-btn--active]="currentMode() === 'dark'"
             (click)="setMode('dark')"
           >
@@ -136,7 +134,11 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
             {{ 'themes.dark' | translate }}
           </button>
           <button
+            ngxsmk-button
+            variant="ghost"
+            size="sm"
             class="ngxsmk-mode-btn"
+            [attr.aria-pressed]="currentMode() === 'system'"
             [class.ngxsmk-mode-btn--active]="currentMode() === 'system'"
             (click)="setMode('system')"
           >
@@ -264,10 +266,10 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
               @for (token of tokenReference(); track token.name) {
                 <tr>
                   <td>
-                    <code>{{ token.name }}</code>
+                    <code ngxsmk-code>{{ token.name }}</code>
                   </td>
                   <td>
-                    <code>{{ token.value }}</code>
+                    <code ngxsmk-code>{{ token.value }}</code>
                   </td>
                   <td>
                     @if (token.type === 'color') {
@@ -296,7 +298,9 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
         [code]="codeIonicAdapter"
       >
         <div class="ngxsmk-sc-surface">
-          <p class="ngxsmk-ionic-hint">{{ 'themes.ionicAdapterHint' | translate }}</p>
+          <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-ionic-hint">{{
+            'themes.ionicAdapterHint' | translate
+          }}</ngxsmk-text>
           <div class="ngxsmk-theme-actions">
             <button ngxsmk-button size="sm" (click)="applyIonic()">
               {{ 'themes.applyIonic' | translate }}
@@ -306,7 +310,9 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
             </button>
           </div>
           @if (ionicApplied()) {
-            <p class="ngxsmk-ionic-active">{{ 'themes.ionicActive' | translate }}</p>
+            <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-ionic-active">{{
+              'themes.ionicActive' | translate
+            }}</ngxsmk-text>
           }
         </div>
       </showcase-example>
@@ -315,99 +321,23 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       <div class="ngxsmk-theme-builder-wrapper">
         <ngxsmk-theme-builder />
       </div>
-    </div>
+    </main>
+    <demo-footer />
   `,
   styles: `
     :host {
       display: block;
-      background: var(--ngxsmk-color-background, #fafafa);
+      background: var(--color-bg-page);
       min-height: 100%;
     }
 
     .ngxsmk-page {
       max-width: 1160px;
       margin: 0 auto;
-      padding: clamp(2rem, 5vw, 3rem) clamp(1.25rem, 4vw, 2rem) clamp(3rem, 7vw, 4.5rem);
+      padding: 0 clamp(1.25rem, 4vw, 2rem) clamp(3rem, 7vw, 4.5rem);
     }
 
     /* HERO */
-    .ngxsmk-page__hero {
-      position: relative;
-      text-align: center;
-      padding: clamp(2.5rem, 6vw, 4rem) 0 clamp(2rem, 4vw, 3rem);
-    }
-
-    .ngxsmk-page__hero::before {
-      content: '';
-      position: absolute;
-      inset: -10% -25% auto;
-      height: 14rem;
-      pointer-events: none;
-      background: radial-gradient(
-        50% 60% at 50% 0%,
-        color-mix(in srgb, var(--ngxsmk-color-primary) 12%, transparent),
-        transparent 72%
-      );
-    }
-
-    .ngxsmk-page__hero-content {
-      position: relative;
-      max-width: 44rem;
-      margin: 0 auto;
-    }
-
-    .themes-hero-title {
-      font-family: var(--font-family-display, sans-serif);
-      font-size: clamp(2.2rem, 5vw, 3.4rem);
-      font-weight: 750;
-      letter-spacing: -0.035em;
-      line-height: 1.12;
-      margin: 0.5rem 0 1rem;
-      color: var(--color-text-main, #0f172a);
-    }
-
-    .ngxsmk-page__sub {
-      color: var(--color-text-muted, #334155);
-      margin: 0 0 1.75rem;
-      font-size: 1.0625rem;
-      line-height: 1.65;
-    }
-
-    .ngxsmk-page__hero-stats {
-      display: flex;
-      justify-content: center;
-      gap: clamp(1.25rem, 4vw, 2.5rem);
-      flex-wrap: wrap;
-      max-width: 28rem;
-      margin: 0 auto;
-      padding-top: 1rem;
-      border-top: 1px solid var(--color-border, #e2e8f0);
-    }
-
-    .ngxsmk-stat {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--ngxsmk-space-1, 0.25rem);
-    }
-
-    .ngxsmk-stat__value {
-      font-family: var(--font-family-display, sans-serif);
-      font-size: 1.35rem;
-      font-weight: 750;
-      letter-spacing: -0.03em;
-      color: var(--color-text-main, #0f172a);
-    }
-
-    .ngxsmk-stat__label {
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--color-text-muted, #334155);
-    }
-
-    /* SECTIONS */
     .ngxsmk-section {
       margin-bottom: 2rem;
       background: var(--color-bg-card, #ffffff);
@@ -421,7 +351,7 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
     }
 
     .ngxsmk-section:hover {
-      border-color: rgba(99, 102, 241, 0.35);
+      border-color: color-mix(in srgb, var(--brand-accent) 35%, transparent);
       box-shadow: var(--shadow-md);
     }
 
@@ -448,7 +378,7 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
     /* PRESET GRID */
     .ngxsmk-preset-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
       gap: 1rem;
     }
 
@@ -468,26 +398,29 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
     }
 
     .ngxsmk-preset-card:hover {
-      border-color: rgba(99, 102, 241, 0.4);
+      border-color: color-mix(in srgb, var(--brand-accent) 40%, transparent);
       transform: translateY(-2px);
       box-shadow: var(--shadow-sm);
     }
 
     .ngxsmk-preset-card--active {
-      border-color: var(--brand-primary, #6366f1);
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      color: var(--brand-accent);
+      border-color: var(--brand-accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-accent) 20%, transparent);
       background: var(--color-bg-card, #ffffff);
     }
 
     .ngxsmk-preset-card__swatches {
       display: flex;
-      gap: 0.5rem;
+      gap: 0;
+      overflow: hidden;
+      border-radius: var(--radius-md);
     }
 
     .ngxsmk-preset-card__swatch {
       flex: 1;
-      height: 2.5rem;
-      border-radius: var(--radius-sm, 8px);
+      height: 3.25rem;
+      border-radius: 0;
     }
 
     .ngxsmk-preset-card__name {
@@ -533,9 +466,9 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
     }
 
     .ngxsmk-mode-btn--active {
-      background: var(--brand-primary, #6366f1);
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+      background: var(--brand-primary);
+      color: var(--brand-on-primary);
+      box-shadow: var(--shadow-sm);
     }
 
     /* COLOR PALETTE */
@@ -782,7 +715,7 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       }
 
       .ngxsmk-preset-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       }
 
       .ngxsmk-mode-toggle {
@@ -800,8 +733,9 @@ export class ThemesPage {
   protected readonly theme = inject(NgxsmkThemeService);
   protected readonly presets = presets;
   protected readonly ionicApplied = signal(false);
-  protected readonly activePreset = signal('ink');
-  protected readonly currentMode = signal<'light' | 'dark' | 'system'>('light');
+  protected readonly preset = inject(DemoPreset);
+  protected readonly activePreset = this.preset.active;
+  protected readonly currentMode = this.theme.mode;
 
   protected readonly presetList = [
     { name: 'ink', colors: ['#0d9488', '#f6f7f8', '#12141a', '#ebedf0'] },
@@ -864,7 +798,7 @@ export class ThemesPage {
 
   protected readonly typeScale = computed(() => {
     const items = [
-      { name: 'Display', token: '--ngxsmk-text-display-size' },
+      { name: 'Display', token: '--ngxsmk-text-display-md-size' },
       { name: 'Headline LG', token: '--ngxsmk-text-headline-lg-size' },
       { name: 'Headline MD', token: '--ngxsmk-text-headline-md-size' },
       { name: 'Headline SM', token: '--ngxsmk-text-headline-sm-size' },
@@ -910,6 +844,8 @@ export class ThemesPage {
   ];
 
   protected readonly tokenReference = computed(() => {
+    this.activePreset();
+    this.theme.isDark();
     const tokens: { name: string; value: string; type: string }[] = [];
     if (typeof document === 'undefined') return tokens;
     const style = getComputedStyle(document.documentElement);
@@ -946,19 +882,17 @@ export class ThemesPage {
   });
 
   protected getComputed(prop: string, fallback: string): string {
+    this.activePreset();
+    this.theme.isDark();
     if (typeof document === 'undefined') return fallback;
     return getComputedStyle(document.documentElement).getPropertyValue(prop).trim() || fallback;
   }
 
   protected applyPreset(name: string): void {
-    this.activePreset.set(name);
-    if (presets[name]) {
-      this.theme.applyTheme(presets[name]);
-    }
+    this.preset.apply(name);
   }
 
   protected setMode(mode: 'light' | 'dark' | 'system'): void {
-    this.currentMode.set(mode);
     this.theme.setMode(mode);
   }
 

@@ -10,7 +10,7 @@ import {
   viewChild,
   DestroyRef,
 } from '@angular/core';
-import { NgxsmkScrollLock } from '@ngxsmk/cdk';
+import { NgxsmkScrollLock } from '@ngxsmk/cdk/scroll-lock';
 import { ngxsmkUniqueId } from '@ngxsmk/core/util';
 
 export type NgxsmkAlertDialogVariant = 'info' | 'destructive';
@@ -126,6 +126,10 @@ export type NgxsmkAlertDialogVariant = 'info' | 'destructive';
       background: var(--ngxsmk-color-error);
       border-color: var(--ngxsmk-color-error);
       color: var(--ngxsmk-color-on-error);
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

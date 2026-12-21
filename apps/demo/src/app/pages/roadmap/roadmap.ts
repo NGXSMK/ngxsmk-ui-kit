@@ -1,7 +1,19 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { NgxsmkHeading } from '@ngxsmk/core/heading';
+import { NgxsmkText } from '@ngxsmk/core/text';
+import { NgxsmkCard } from '@ngxsmk/core/card';
+import {
+  Component,
+  signal,
+  computed,
+  inject,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Title, Meta } from '@angular/platform-browser';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PageHeading } from '../../core/page-heading';
 import { AppNav } from '../../nav/nav';
+import { DemoFooter } from '../../core/demo-footer';
 import { NgxsmkButton } from '@ngxsmk/core/button';
 
 interface MilestoneItem {
@@ -20,58 +32,65 @@ interface Milestone {
 const STATUS_META: Record<string, { color: string; bg: string; icon: string }> = {
   shipped: { color: '#22c55e', bg: '#22c55e18', icon: '✓' },
   'in-progress': { color: '#f59e0b', bg: '#f59e0b18', icon: '●' },
-  planned: { color: '#7c3aed', bg: '#7c3aed18', icon: '○' },
+  planned: { color: '#0891b2', bg: '#0891b218', icon: '○' },
 };
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'roadmap-page',
   standalone: true,
-  imports: [AppNav, NgxsmkButton, TranslatePipe],
+  imports: [
+    NgxsmkHeading,
+    NgxsmkText,
+    NgxsmkCard,
+    PageHeading,
+    AppNav,
+    DemoFooter,
+    NgxsmkButton,
+    TranslatePipe,
+  ],
   template: `
     <app-nav />
 
-    <div class="rm">
+    <main id="main-content" tabindex="-1" class="rm">
       <!-- ═══════════════ HERO ═══════════════ -->
-      <header class="rm-hero">
-        <div class="rm-hero__inner">
-          <div class="version-badge">
-            <span class="pulse-dot"></span>
-            <span class="badge-tag">Roadmap</span>
-            <span class="badge-divider"></span>
-            <span class="badge-text">{{ 'roadmap.pill' | translate }}</span>
-          </div>
-          <h1 class="rm-hero__title">Product <span class="highlight">Roadmap</span></h1>
-          <p class="rm-hero__sub">
-            {{ 'roadmap.subtitle' | translate }}
-          </p>
-          <div class="rm-hero__stats">
-            <div class="rm-hero__stat">
-              <span class="rm-hero__stat-val" style="color: #22c55e">{{ shippedCount }}</span>
-              <span class="rm-hero__stat-label">{{ 'roadmap.statShipped' | translate }}</span>
-            </div>
-            <div class="rm-hero__stat">
-              <span class="rm-hero__stat-val" style="color: #f59e0b">{{ inProgressCount }}</span>
-              <span class="rm-hero__stat-label">{{ 'roadmap.statInProgress' | translate }}</span>
-            </div>
-            <div class="rm-hero__stat">
-              <span class="rm-hero__stat-val" style="color: #6366f1">{{ plannedCount }}</span>
-              <span class="rm-hero__stat-label">{{ 'roadmap.statPlanned' | translate }}</span>
-            </div>
-          </div>
-        </div>
-      </header>
+      <demo-page-heading
+        icon="roadmap"
+        heading="Product roadmap"
+        eyebrow="{{ milestones.length }} milestones"
+        >{{ 'roadmap.subtitle' | translate }}</demo-page-heading
+      >
 
       <!-- ═══════════════ LEGEND ═══════════════ -->
-      <section class="rm-legend">
+      <section class="rm-legend" aria-label="Filter by milestone status">
+        <button
+          ngxsmk-button
+          variant="ghost"
+          size="sm"
+          type="button"
+          class="rm-legend__item"
+          [attr.aria-pressed]="!filter()"
+          (click)="filter.set(null)"
+        >
+          All {{ milestones.length }}
+        </button>
         @for (entry of statusEntries; track entry[0]) {
-          <div class="rm-legend__item">
+          <button
+            ngxsmk-button
+            variant="ghost"
+            size="sm"
+            type="button"
+            class="rm-legend__item"
+            [attr.aria-pressed]="filter() === entry[0]"
+            (click)="filter.set(entry[0])"
+          >
             <span
               class="rm-legend__dot"
               [style.background]="entry[1].color"
               [style.box-shadow]="'0 0 6px ' + entry[1].color + '40'"
             ></span>
-            <span class="rm-legend__label">{{ entry[0] }}</span>
-          </div>
+            <span class="rm-legend__label">{{ entry[0].replace('-', ' ') }}</span>
+          </button>
         }
       </section>
 
@@ -79,7 +98,7 @@ const STATUS_META: Record<string, { color: string; bg: string; icon: string }> =
       <section class="rm-timeline">
         <div class="rm-timeline__line"></div>
 
-        @for (m of milestones; track m.quarter; let i = $index) {
+        @for (m of visibleMilestones(); track m.quarter) {
           <article class="rm-card" [class.rm-card--current]="m.status === 'in-progress'">
             <div
               class="rm-card__dot"
@@ -88,11 +107,6 @@ const STATUS_META: Record<string, { color: string; bg: string; icon: string }> =
             ></div>
 
             <div class="rm-card__head">
-              <div class="traffic-lights">
-                <span class="light red"></span>
-                <span class="light yellow"></span>
-                <span class="light green"></span>
-              </div>
               <div class="rm-card__head-top">
                 <span class="rm-card__quarter">{{ m.quarter }}</span>
                 <span
@@ -110,8 +124,10 @@ const STATUS_META: Record<string, { color: string; bg: string; icon: string }> =
                   }}
                 </span>
               </div>
-              <h2 class="rm-card__title">{{ m.title }}</h2>
-              <p class="rm-card__desc">{{ m.description }}</p>
+              <ngxsmk-heading level="h2" class="rm-card__title">{{ m.title }}</ngxsmk-heading>
+              <ngxsmk-text variant="inherit" color="inherit" class="rm-card__desc">{{
+                m.description
+              }}</ngxsmk-text>
             </div>
 
             <ul class="rm-card__items">
@@ -149,7 +165,7 @@ const STATUS_META: Record<string, { color: string; bg: string; icon: string }> =
 
       <!-- ═══════════════ FOOTER CTA ═══════════════ -->
       <section class="rm-footer">
-        <div class="rm-footer__card">
+        <ngxsmk-card class="rm-footer__card">
           <div class="rm-footer__icon">
             <svg viewBox="0 0 24 24" fill="none" width="28" height="28">
               <path
@@ -158,10 +174,12 @@ const STATUS_META: Record<string, { color: string; bg: string; icon: string }> =
               />
             </svg>
           </div>
-          <h3 class="rm-footer__title">{{ 'roadmap.footerTitle' | translate }}</h3>
-          <p class="rm-footer__sub">
+          <ngxsmk-heading level="h3" class="rm-footer__title">{{
+            'roadmap.footerTitle' | translate
+          }}</ngxsmk-heading>
+          <ngxsmk-text variant="inherit" color="inherit" class="rm-footer__sub">
             {{ 'roadmap.footerSub' | translate }}
-          </p>
+          </ngxsmk-text>
           <div class="rm-footer__actions">
             <a
               ngxsmk-button
@@ -173,9 +191,10 @@ const STATUS_META: Record<string, { color: string; bg: string; icon: string }> =
               {{ 'roadmap.footerCta' | translate }}
             </a>
           </div>
-        </div>
+        </ngxsmk-card>
       </section>
-    </div>
+    </main>
+    <demo-footer />
   `,
   styles: `
     :host {
@@ -186,90 +205,32 @@ const STATUS_META: Record<string, { color: string; bg: string; icon: string }> =
     }
 
     /* ═══════════════ HERO ═══════════════ */
-    .rm-hero {
-      position: relative;
-      overflow: hidden;
-      padding: clamp(3.5rem, 7vw, 5.5rem) 1.5rem clamp(2.5rem, 5vw, 3.5rem);
-      text-align: center;
-      background-color: var(--color-bg-canvas, #f8fafc);
-      background-image: radial-gradient(
-        var(--color-border-card, rgba(148, 163, 184, 0.25)) 1px,
-        transparent 1px
-      );
-      background-size: 24px 24px;
-    }
-    .rm-hero::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background: radial-gradient(55% 55% at 50% 0%, rgba(99, 102, 241, 0.12), transparent 70%);
-    }
-    .rm-hero__inner {
-      position: relative;
-      z-index: 1;
-      max-width: 44rem;
+    demo-page-heading {
+      max-width: var(--rm-max);
       margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      padding-inline: var(--ngxsmk-space-6);
     }
-    .rm-hero__title {
-      font-family: var(--font-display, 'Plus Jakarta Sans', system-ui, sans-serif);
-      font-size: clamp(2.25rem, 5vw, 3.25rem);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 1.15;
-      margin: 0.75rem 0 1rem;
-      color: var(--color-text-main, #0f172a);
-    }
-    .highlight {
-      background: linear-gradient(135deg, #6366f1 0%, #f59e0b 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .rm-hero__sub {
-      font-size: 1.0625rem;
-      color: var(--color-text-secondary, #64748b);
-      line-height: 1.65;
-      margin: 0 0 2rem;
-      max-width: 36rem;
-    }
-    .rm-hero__stats {
-      display: flex;
-      gap: 3rem;
-    }
-    .rm-hero__stat {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.2rem;
-    }
-    .rm-hero__stat-val {
-      font-family: var(--font-display, 'Plus Jakarta Sans', system-ui, sans-serif);
-      font-size: 1.75rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .rm-hero__stat-label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--color-text-muted, #94a3b8);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    /* ═══════════════ LEGEND ═══════════════ */
     .rm-legend {
       max-width: var(--rm-max);
       margin: 0 auto;
-      padding: 1.5rem 1.5rem 0;
+      padding: 0 1.5rem;
       display: flex;
-      gap: 1.5rem;
+      gap: var(--ngxsmk-space-2);
       flex-wrap: wrap;
     }
+    .rm-legend__item[aria-pressed='true'] {
+      background: var(--brand-accent-soft);
+      border-color: var(--brand-accent);
+    }
     .rm-legend__item {
+      padding: var(--ngxsmk-space-2) var(--ngxsmk-space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-bg-card);
+      color: var(--color-text-main);
+      font: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
       display: flex;
       align-items: center;
       gap: 0.5rem;
@@ -299,7 +260,11 @@ const STATUS_META: Record<string, { color: string; bg: string; icon: string }> =
       top: 2.5rem;
       bottom: 2.5rem;
       width: 2px;
-      background: linear-gradient(180deg, rgba(99, 102, 241, 0.4), rgba(148, 163, 184, 0.2));
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--brand-accent) 40%, transparent),
+        rgba(148, 163, 184, 0.2)
+      );
     }
 
     /* ═══════════════ CARD ═══════════════ */
@@ -326,7 +291,7 @@ const STATUS_META: Record<string, { color: string; bg: string; icon: string }> =
     }
 
     .rm-card__head {
-      border: 1px solid var(--color-border-card, rgba(148, 163, 184, 0.2));
+      border: 1px solid var(--color-border);
       border-radius: var(--radius-xl, 22px);
       padding: 1.5rem;
       background: var(--color-bg-card, #ffffff);
@@ -338,8 +303,8 @@ const STATUS_META: Record<string, { color: string; bg: string; icon: string }> =
         transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .rm-card__head:hover {
-      border-color: rgba(99, 102, 241, 0.45);
-      box-shadow: 0 16px 32px -12px rgba(99, 102, 241, 0.18);
+      border-color: color-mix(in srgb, var(--brand-accent) 45%, transparent);
+      box-shadow: 0 16px 32px -12px color-mix(in srgb, var(--brand-accent) 18%, transparent);
       transform: translateY(-2px);
     }
     .rm-card__head .traffic-lights {
@@ -354,7 +319,7 @@ const STATUS_META: Record<string, { color: string; bg: string; icon: string }> =
       margin-bottom: 0.5rem;
     }
     .rm-card__quarter {
-      font-family: var(--font-display, 'Plus Jakarta Sans', system-ui, sans-serif);
+      font-family: var(--font-family-display);
       font-size: 0.825rem;
       font-weight: 700;
       color: var(--color-text-secondary, #64748b);
@@ -371,8 +336,8 @@ const STATUS_META: Record<string, { color: string; bg: string; icon: string }> =
       font-weight: 700;
       letter-spacing: 0.03em;
     }
-    .rm-card__title {
-      font-family: var(--font-display, 'Plus Jakarta Sans', system-ui, sans-serif);
+    ngxsmk-heading.rm-card__title {
+      font-family: var(--font-family-display);
       font-size: 1.25rem;
       font-weight: 700;
       letter-spacing: -0.02em;
@@ -404,7 +369,7 @@ const STATUS_META: Record<string, { color: string; bg: string; icon: string }> =
       transition: background 0.15s;
     }
     .rm-item:hover {
-      background: rgba(99, 102, 241, 0.04);
+      background: color-mix(in srgb, var(--brand-accent) 4%, transparent);
     }
     .rm-item--done .rm-item__name {
       color: var(--color-text-secondary, #64748b);
@@ -462,7 +427,7 @@ const STATUS_META: Record<string, { color: string; bg: string; icon: string }> =
       color: var(--ngxsmk-color-primary);
       margin-bottom: var(--ngxsmk-space-4, 1rem);
     }
-    .rm-footer__title {
+    ngxsmk-heading.rm-footer__title {
       font-family: 'Outfit', var(--ngxsmk-font-sans), system-ui, sans-serif;
       font-size: var(--ngxsmk-text-headline-sm-size, 1.25rem);
       font-weight: 700;
@@ -511,9 +476,10 @@ export class RoadmapPage implements OnInit {
 
   protected readonly STATUS_META = STATUS_META;
 
-  protected readonly shippedCount = 3;
-  protected readonly inProgressCount = 1;
-  protected readonly plannedCount = 2;
+  protected readonly filter = signal<string | null>(null);
+  protected readonly visibleMilestones = computed(() =>
+    this.milestones.filter((m) => !this.filter() || m.status === this.filter()),
+  );
 
   protected readonly statusEntries = Object.entries(STATUS_META) as [
     string,

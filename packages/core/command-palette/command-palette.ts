@@ -135,13 +135,14 @@ export interface CommandItem {
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      padding-top: 10vh;
+      padding: 10vh 0.75rem 1rem;
+      box-sizing: border-box;
       animation: ngxsmk-fade-in var(--ngxsmk-duration-fast, 150ms) ease-out;
     }
 
     .ngxsmk-cmd-modal {
       width: 100%;
-      max-width: 540px;
+      max-width: min(540px, calc(100vw - 1.5rem));
       background: var(--ngxsmk-color-surface);
       border: 1px solid var(--ngxsmk-color-outline);
       border-radius: var(--ngxsmk-radius-xl, 0.75rem);
@@ -149,7 +150,7 @@ export interface CommandItem {
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      max-height: 480px;
+      max-height: min(480px, calc(100dvh - 4rem));
       animation: ngxsmk-scale-up var(--ngxsmk-duration-fast, 150ms) cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -303,6 +304,10 @@ export interface CommandItem {
         transform: scale(1);
         opacity: 1;
       }
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

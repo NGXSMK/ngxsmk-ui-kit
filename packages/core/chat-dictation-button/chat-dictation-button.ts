@@ -31,8 +31,8 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 2.25rem;
-      height: 2.25rem;
+      width: var(--ngxsmk-control-height-sm, 2.25rem);
+      height: var(--ngxsmk-control-height-sm, 2.25rem);
       border-radius: var(--ngxsmk-radius-full);
       background: transparent;
       cursor: pointer;
@@ -50,6 +50,10 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
     }
     :host([data-listening]) {
       background: var(--ngxsmk-color-error-container);
+    }
+    :host(:focus-visible) {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -27,7 +27,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     }
     .ngxsmk-memory-viewer__entry {
       display: grid;
-      grid-template-columns: auto 1fr;
+      grid-template-columns: auto minmax(0, 1fr);
       gap: var(--ngxsmk-space-2);
       padding: var(--ngxsmk-space-2) var(--ngxsmk-space-3);
       background: var(--ngxsmk-color-surface-variant);

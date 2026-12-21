@@ -13,16 +13,16 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       display: inline-flex;
       gap: var(--ngxsmk-space-1);
     }
-    ::ng-deep [ngxsmk-button] {
+    :host ::ng-deep > [ngxsmk-button] {
       border-radius: 0;
     }
-    ::ng-deep [ngxsmk-button]:first-child {
+    :host ::ng-deep > [ngxsmk-button]:first-child {
       border-radius: var(--ngxsmk-radius-md) 0 0 var(--ngxsmk-radius-md);
     }
-    ::ng-deep [ngxsmk-button]:last-child {
+    :host ::ng-deep > [ngxsmk-button]:last-child {
       border-radius: 0 var(--ngxsmk-radius-md) var(--ngxsmk-radius-md) 0;
     }
-    ::ng-deep [ngxsmk-button]:only-child {
+    :host ::ng-deep > [ngxsmk-button]:only-child {
       border-radius: var(--ngxsmk-radius-md);
     }
   `,

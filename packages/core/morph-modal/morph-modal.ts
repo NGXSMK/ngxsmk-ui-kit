@@ -13,8 +13,9 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { createPresence, NgxsmkFocusTrap } from '@ngxsmk/cdk';
-import { loadMotion, prefersReducedMotion } from '@ngxsmk/core/animation';
+import { NgxsmkFocusTrap } from '@ngxsmk/cdk/focus-trap';
+import { createPresence } from '@ngxsmk/cdk/state-machine';
+import { loadMotion, prefersReducedMotion } from '@ngxsmk/core/animation-core';
 
 /**
  * A modal whose full-size surface unfolds outward from its exact center using
@@ -137,7 +138,7 @@ export class NgxsmkMorphModalClose {
   host: {
     '[style.position]': '"fixed"',
     '[style.inset]': '"0"',
-    '[style.z-index]': '"var(--ngxsmk-z-modal, 1500)"',
+    '[style.z-index]': '"var(--ngxsmk-z-modal, 1400)"',
     '[style.display]': '"flex"',
     '[style.align-items]': '"center"',
     '[style.justify-content]': '"center"',

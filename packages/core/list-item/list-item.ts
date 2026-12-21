@@ -75,6 +75,10 @@ export type NgxsmkListItemVariant = 'default' | 'active' | 'disabled';
       color: var(--ngxsmk-color-on-primary-container);
       font-weight: 500;
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

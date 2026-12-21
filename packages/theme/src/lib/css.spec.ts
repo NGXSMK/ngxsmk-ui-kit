@@ -6,7 +6,7 @@ describe('buildThemeCss', () => {
   const css = buildThemeCss(violetPreset);
 
   it('emits brand scale, secondary scale, surface elevation, and static tokens on :root', () => {
-    expect(css).toContain(':root {');
+    expect(css).toContain(':root.ngxsmk-theme, :root {');
     expect(css).toContain('--ngxsmk-color-brand-500:');
     expect(css).toContain('--ngxsmk-color-secondary-500:');
     expect(css).toContain('--ngxsmk-color-surface-1:');
@@ -21,6 +21,18 @@ describe('buildThemeCss', () => {
     expect(css).toContain('--ngxsmk-text-body-md-size: 0.875rem;');
     expect(css).toContain('--ngxsmk-motion-duration:');
     expect(css).toContain('@media (prefers-reduced-motion: reduce) {');
+  });
+
+  it('keeps brand states distinct and text readable on bright fills', () => {
+    const ink = buildThemeCss(inkPreset);
+    for (const role of ['primary', 'secondary']) {
+      const hover = ink.match(new RegExp('--ngxsmk-color-' + role + '-hover: (#[A-F0-9]+);'))![1];
+      const active = ink.match(new RegExp('--ngxsmk-color-' + role + '-active: (#[A-F0-9]+);'))![1];
+      expect(hover).not.toBe(active);
+      expect(active).not.toBe('#000000');
+    }
+    expect(ink).toContain('--ngxsmk-color-on-warning: #000000;');
+    expect(css.slice(css.indexOf(':root.dark'))).toContain('--ngxsmk-color-on-primary: #000000;');
   });
 
   it('defaults to the class dark-mode strategy', () => {
@@ -104,5 +116,27 @@ describe('buildThemeCss', () => {
     expect(css).toContain('--ngxsmk-safe-area-top: env(safe-area-inset-top, 0px);');
     expect(css).toContain('--ngxsmk-safe-area-bottom: env(safe-area-inset-bottom, 0px);');
     expect(css).toContain('--ngxsmk-touch-target-min: 44px;');
+  });
+
+  it('emits a strictly ascending z-index ladder (dropdown above sticky/banner)', () => {
+    const order = [
+      'sticky',
+      'banner',
+      'dropdown',
+      'overlay',
+      'modal',
+      'popover',
+      'toast',
+      'tooltip',
+      'tour',
+    ];
+    const values = order.map((tier) => {
+      const m = css.match(new RegExp(`--ngxsmk-z-${tier}:\\s*(\\d+);`));
+      expect(m, `missing --ngxsmk-z-${tier}`).toBeTruthy();
+      return Number(m![1]);
+    });
+    for (let i = 1; i < values.length; i++) {
+      expect(values[i]).toBeGreaterThan(values[i - 1]);
+    }
   });
 });

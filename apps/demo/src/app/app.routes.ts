@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { ShowcaseLayout } from './showcase-layout/showcase-layout';
 
 export const routes: Routes = [
   {
@@ -89,6 +88,11 @@ export const routes: Routes = [
     },
   },
   {
+    path: 'blog/:id',
+    loadComponent: () => import('./pages/blog-post/blog-post').then((m) => m.BlogPostPage),
+    data: { description: 'Articles from the NGXSMK engineering team.' },
+  },
+  {
     path: 'changelog',
     loadComponent: () => import('./pages/changelog/changelog').then((m) => m.ChangelogPage),
     title: 'Changelog & Release Notes - Version History | NGXSMK',
@@ -108,7 +112,7 @@ export const routes: Routes = [
   },
   {
     path: 'showcase',
-    component: ShowcaseLayout,
+    loadComponent: () => import('./showcase-layout/showcase-layout').then((m) => m.ShowcaseLayout),
     children: [
       { path: '', redirectTo: 'content-typography', pathMatch: 'full' },
       {

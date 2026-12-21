@@ -197,15 +197,16 @@ export interface NgxsmkNotificationItem {
       position: absolute;
       right: 0;
       top: calc(100% + 0.5rem);
-      width: 22rem;
-      max-height: 28rem;
+      width: min(22rem, calc(100vw - 1.5rem));
+      max-width: calc(100vw - 1.5rem);
+      max-height: min(28rem, calc(100dvh - 5rem));
       background: var(--ngxsmk-color-surface);
       border: 1px solid var(--ngxsmk-color-outline);
       border-radius: var(--ngxsmk-radius-lg, 0.5rem);
       box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12);
       display: flex;
       flex-direction: column;
-      z-index: 100;
+      z-index: var(--ngxsmk-z-popover, 1500);
       overflow: hidden;
     }
 
@@ -225,7 +226,7 @@ export interface NgxsmkNotificationItem {
 
     .ngxsmk-notif__title {
       margin: 0;
-      font-size: 0.95rem;
+      font-size: var(--ngxsmk-text-title-sm-size, 0.95rem);
       font-weight: 700;
       color: var(--ngxsmk-color-on-surface);
     }
@@ -311,7 +312,7 @@ export interface NgxsmkNotificationItem {
     .ngxsmk-notif__indicator {
       width: 0.5rem;
       height: 0.5rem;
-      border-radius: 9999px;
+      border-radius: var(--ngxsmk-radius-full, 9999px);
       margin-top: 0.35rem;
       flex-shrink: 0;
       background: var(--ngxsmk-color-primary);
@@ -340,7 +341,7 @@ export interface NgxsmkNotificationItem {
     }
 
     .ngxsmk-notif__item-title {
-      font-size: 0.825rem;
+      font-size: var(--ngxsmk-text-body-sm-size, 0.825rem);
       font-weight: 600;
       color: var(--ngxsmk-color-on-surface);
     }
@@ -367,6 +368,11 @@ export interface NgxsmkNotificationItem {
       font-weight: 600;
       color: var(--ngxsmk-color-primary);
       cursor: pointer;
+    }
+    :host(:focus-visible),
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

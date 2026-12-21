@@ -73,3 +73,10 @@ input[ngxsmkInput]::placeholder,
 textarea[ngxsmkInput]::placeholder {
   color: var(--ngxsmk-input-placeholder, var(--ngxsmk-color-on-surface-variant));
 }
+
+/* Guarantee comfortable 44px tap targets on touchscreens without affecting desktop density. */
+@media (pointer: coarse) {
+  input[ngxsmkInput] {
+    min-height: var(--ngxsmk-touch-target-min, 44px);
+  }
+}

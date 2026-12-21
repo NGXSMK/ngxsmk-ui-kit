@@ -675,9 +675,11 @@
     "clearSearch": "Clear search",
     "scrollTop": "Scroll to top",
     "componentCount": "{{count}} components",
+    "inputCount": "{{count}} input",
     "inputsCount": "{{count}} inputs",
     "signalsCount": "{{count}} signals",
     "cat": {
+      "contentTypography": "Content & Typography",
       "form": "Form Controls",
       "layout": "Layout Primitives",
       "navigation": "Navigation",
@@ -686,6 +688,7 @@
       "overlay": "Overlays & Popovers",
       "chart": "Charts & Visualization",
       "ai": "AI Interface",
+      "enterprise": "Enterprise",
       "utility": "Utilities & Hooks",
       "other": "Other"
     }

@@ -63,6 +63,11 @@ export type NgxsmkTagVariant = 'neutral' | 'primary' | 'success' | 'warning' | '
       color: var(--ngxsmk-color-on-info-container);
       border-color: color-mix(in srgb, var(--ngxsmk-color-info) 20%, transparent);
     }
+    :host([aria-disabled='true']),
+    :is(button, input, select, textarea):disabled {
+      opacity: var(--ngxsmk-opacity-disabled, 0.5);
+      cursor: not-allowed;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

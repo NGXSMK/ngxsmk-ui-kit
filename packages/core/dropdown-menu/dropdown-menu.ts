@@ -8,8 +8,9 @@ import {
   model,
   signal,
 } from '@angular/core';
-import { createPresence, NgxsmkClickOutside } from '@ngxsmk/cdk';
-import { NgxsmkAnimate, NgxsmkMotionState, playExit } from '@ngxsmk/core/animation';
+import { NgxsmkClickOutside } from '@ngxsmk/cdk/click-outside';
+import { createPresence } from '@ngxsmk/cdk/state-machine';
+import { NgxsmkAnimate, NgxsmkMotionState, playExit } from '@ngxsmk/core/animation-core';
 
 export interface NgxsmkDropdownMenuItem {
   label: string;
@@ -82,8 +83,11 @@ export interface NgxsmkDropdownMenuItem {
     .ngxsmk-dropdown-menu__list {
       position: absolute;
       top: calc(100% + var(--ngxsmk-space-1));
-      z-index: var(--ngxsmk-z-dropdown, 1000);
+      z-index: var(--ngxsmk-z-dropdown, 1200);
       min-width: 10rem;
+      max-width: calc(100vw - 1.5rem);
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
       padding: var(--ngxsmk-space-1);
       border: 1px solid var(--ngxsmk-menu-border, var(--ngxsmk-color-outline));
       border-radius: var(--ngxsmk-menu-radius, var(--ngxsmk-radius-md));

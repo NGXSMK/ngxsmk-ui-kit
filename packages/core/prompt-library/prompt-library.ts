@@ -106,7 +106,7 @@ export interface NgxsmkPromptLibraryItem {
 
     .ngxsmk-prompt-lib__grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
       gap: 0.75rem;
     }
 
@@ -183,6 +183,11 @@ export interface NgxsmkPromptLibraryItem {
       font-family: var(--ngxsmk-font-mono, monospace);
       font-size: 0.65rem;
       color: var(--ngxsmk-color-primary);
+    }
+    :host(:focus-visible),
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

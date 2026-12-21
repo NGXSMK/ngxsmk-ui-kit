@@ -251,7 +251,7 @@ export interface NgxsmkMultiSelectOption {
       border: 1px solid var(--ngxsmk-color-outline);
       border-radius: var(--ngxsmk-radius-md);
       box-shadow: var(--ngxsmk-shadow-md);
-      z-index: var(--ngxsmk-z-dropdown, 1000);
+      z-index: var(--ngxsmk-z-dropdown, 1200);
       max-height: 15rem;
       overflow-y: auto;
       padding: var(--ngxsmk-space-1) 0;
@@ -276,6 +276,11 @@ export interface NgxsmkMultiSelectOption {
       color: var(--ngxsmk-color-on-surface-variant);
       text-align: center;
       font-size: var(--ngxsmk-text-label-lg-size);
+    }
+    :host([aria-disabled='true']),
+    :is(button, input, select, textarea):disabled {
+      opacity: var(--ngxsmk-opacity-disabled, 0.5);
+      cursor: not-allowed;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

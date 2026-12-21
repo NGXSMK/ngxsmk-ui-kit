@@ -843,7 +843,7 @@ export function provideSpreadsheet(
 
     .ngxsmk-spreadsheet__grid {
       display: grid;
-      grid-template-columns: auto 1fr;
+      grid-template-columns: auto minmax(0, 1fr);
       grid-template-rows: auto 1fr;
       height: 100%;
       max-height: 70vh;
@@ -1115,7 +1115,7 @@ export function provideSpreadsheet(
     .ngxsmk-spreadsheet__context-menu-overlay {
       position: fixed;
       inset: 0;
-      z-index: 1000;
+      z-index: calc(var(--ngxsmk-z-popover, 1500) - 1);
     }
 
     .ngxsmk-spreadsheet__context-menu {
@@ -1128,7 +1128,7 @@ export function provideSpreadsheet(
       border-radius: var(--ngxsmk-radius-md);
       box-shadow: var(--ngxsmk-shadow-lg, 0 4px 16px rgba(0, 0, 0, 0.12));
       padding: var(--ngxsmk-space-1) 0;
-      z-index: 1001;
+      z-index: var(--ngxsmk-z-popover, 1500);
     }
 
     .ngxsmk-spreadsheet__ctx-item {
@@ -1212,6 +1212,11 @@ export function provideSpreadsheet(
       --ngxsmk-spreadsheet-header-height: 1.75rem;
       --ngxsmk-spreadsheet-cell-padding: 1px 4px;
       --ngxsmk-spreadsheet-cell-font-size: 0.6875rem;
+    }
+    :host(:focus-visible),
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
 })

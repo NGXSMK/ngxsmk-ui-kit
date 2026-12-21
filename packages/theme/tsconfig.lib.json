@@ -8,7 +8,7 @@
     "declarationMap": true,
     "types": []
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "mode/**/*.ts"],
   "exclude": ["**/*.spec.ts"],
   "angularCompilerOptions": {
     "compilationMode": "partial"

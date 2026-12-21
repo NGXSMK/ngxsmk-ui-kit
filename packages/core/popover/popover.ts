@@ -11,8 +11,10 @@ import {
   model,
   output,
 } from '@angular/core';
-import { createPresence, NgxsmkClickOutside, NgxsmkFocusTrap } from '@ngxsmk/cdk';
-import { NgxsmkAnimate, NgxsmkMotionState, playExit } from '@ngxsmk/core/animation';
+import { NgxsmkClickOutside } from '@ngxsmk/cdk/click-outside';
+import { NgxsmkFocusTrap } from '@ngxsmk/cdk/focus-trap';
+import { createPresence } from '@ngxsmk/cdk/state-machine';
+import { NgxsmkAnimate, NgxsmkMotionState, playExit } from '@ngxsmk/core/animation-core';
 
 export type NgxsmkPopoverPlacement = 'top' | 'bottom' | 'left' | 'right';
 export type NgxsmkPopoverAlign = 'start' | 'center' | 'end';
@@ -151,6 +153,11 @@ export class NgxsmkPopoverTrigger {
     .ngxsmk-popover__panel[data-placement='right'][data-align='end'] {
       top: auto;
       bottom: 0;
+    }
+    :host([aria-disabled='true']),
+    :is(button, input, select, textarea):disabled {
+      opacity: var(--ngxsmk-opacity-disabled, 0.5);
+      cursor: not-allowed;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

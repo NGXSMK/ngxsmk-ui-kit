@@ -28,6 +28,11 @@ export interface CheckboxListItem {
       gap: var(--ngxsmk-space-2);
       font-family: var(--ngxsmk-font-sans);
     }
+    :host([aria-disabled='true']),
+    :is(button, input, select, textarea):disabled {
+      opacity: var(--ngxsmk-opacity-disabled, 0.5);
+      cursor: not-allowed;
+    }
   `,
   standalone: true,
   imports: [NgxsmkCheckbox],

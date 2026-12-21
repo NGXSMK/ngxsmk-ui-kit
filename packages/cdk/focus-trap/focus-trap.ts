@@ -14,6 +14,8 @@ import { getFocusable } from '@ngxsmk/cdk/focusable';
  * Traps Tab/Shift+Tab focus cycling inside the host element while active.
  * With `ngxsmkFocusTrapAutoCapture`, moves focus into the trap on init and
  * restores the previously focused element on destroy.
+ * Uses DOM-order candidates; avoid positive tabindex inside the trap. Test complex
+ * content (such as radio groups, inert regions and shadow roots) in target browsers.
  */
 @Directive({
   standalone: true,
@@ -31,23 +33,25 @@ export class NgxsmkFocusTrap {
     transform: (v: unknown) => v === '' || v === true || v === 'true',
   });
 
-  /** Focus the first focusable child on init; restore focus on destroy. */
+  /** When enabled on first render, focus the first candidate and restore previous focus on destroy. */
   readonly ngxsmkFocusTrapAutoCapture = input(false, {
     transform: booleanAttribute,
   });
 
   constructor() {
     const previouslyFocused = this.document.activeElement as HTMLElement | null;
+    let didAutoCapture = false;
 
     afterNextRender(() => {
       if (this.ngxsmkFocusTrapAutoCapture()) {
         const focusable = getFocusable(this.host.nativeElement);
+        didAutoCapture = true;
         (focusable[0] ?? this.host.nativeElement).focus();
       }
     });
 
     inject(DestroyRef).onDestroy(() => {
-      if (this.ngxsmkFocusTrapAutoCapture()) {
+      if (didAutoCapture) {
         previouslyFocused?.focus?.();
       }
     });
@@ -66,11 +70,16 @@ export class NgxsmkFocusTrap {
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
     const active = this.document.activeElement;
+    // Programmatic focus can sit beyond the first or last tab stop.
+    const beforeFirst = active && this.host.nativeElement.contains(active) &&
+      (active.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    const afterLast = active && this.host.nativeElement.contains(active) &&
+      (last.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
-    if (event.shiftKey && (active === first || active === this.host.nativeElement)) {
+    if (event.shiftKey && (active === first || active === this.host.nativeElement || beforeFirst)) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && active === last) {
+    } else if (!event.shiftKey && (active === last || afterLast)) {
       event.preventDefault();
       first.focus();
     }

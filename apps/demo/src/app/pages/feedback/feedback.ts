@@ -1,3 +1,4 @@
+import { NgxsmkText } from '@ngxsmk/core/text';
 import { NgxsmkBanner } from '@ngxsmk/core/banner';
 import { NgxsmkBadge } from '@ngxsmk/core/badge';
 import { NgxsmkProgress } from '@ngxsmk/core/progress';
@@ -7,14 +8,26 @@ import { NgxsmkEmptyState } from '@ngxsmk/core/empty-state';
 import { NgxsmkStatusDot } from '@ngxsmk/core/status-dot';
 import { NgxsmkButton } from '@ngxsmk/core/button';
 import { NgxsmkAlert } from '@ngxsmk/core/alert';
-import { Component, signal } from '@angular/core';
+import { NgxsmkMeter } from '@ngxsmk/core/meter';
+import { NgxsmkProgressCircle } from '@ngxsmk/core/progress-circle';
+import { NgxsmkToast, NgxsmkToaster } from '@ngxsmk/core/toast';
+import {
+  NgxsmkNotificationCenter,
+  type NgxsmkNotificationItem,
+} from '@ngxsmk/core/notification-center';
+import { NgxsmkPullToRefresh } from '@ngxsmk/core/pull-to-refresh';
+import { viewChildren, Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { CategoryHeading } from '../../showcase/category-heading';
 import { ShowcaseExample } from '../../showcase/showcase-example';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'feedback-page',
   standalone: true,
   imports: [
+    NgxsmkText,
+    CategoryHeading,
     ShowcaseExample,
     TranslatePipe,
     NgxsmkAlert,
@@ -26,14 +39,18 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
     NgxsmkEmptyState,
     NgxsmkStatusDot,
     NgxsmkButton,
+    NgxsmkMeter,
+    NgxsmkProgressCircle,
+    NgxsmkNotificationCenter,
+    NgxsmkPullToRefresh,
   ],
   template: `
-    <header class="category-intro">
+    <demo-category-heading [examples]="examples()">
       <h1 class="ngxsmk-page-title">{{ 'category.feedback' | translate }}</h1>
-      <p class="ngxsmk-page-desc">
+      <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-page-desc">
         {{ 'feedback.intro' | translate }}
-      </p>
-    </header>
+      </ngxsmk-text>
+    </demo-category-heading>
 
     <showcase-example
       title="Alert"
@@ -204,9 +221,135 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
         >
       </span>
     </showcase-example>
+
+    <showcase-example
+      title="Meter"
+      description="Semantic scalar gauge with low, high, and optimum thresholds."
+      [code]="codeMeter"
+      [component]="NgxsmkMeter"
+    >
+      <div class="ngxsmk-sc-col ngxsmk-sc-surface" style="gap: 0.75rem;">
+        <ngxsmk-meter
+          label="CPU Usage"
+          [value]="34"
+          [min]="0"
+          [max]="100"
+          [low]="30"
+          [high]="80"
+          [optimum]="20"
+          [showValue]="true"
+        />
+        <ngxsmk-meter
+          label="Storage Quota"
+          [value]="86"
+          [min]="0"
+          [max]="100"
+          [low]="40"
+          [high]="80"
+          [optimum]="20"
+          [showValue]="true"
+        />
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Progress Circle"
+      description="Circular determinate and indeterminate progress ring indicator."
+      [code]="codeProgressCircle"
+      [component]="NgxsmkProgressCircle"
+    >
+      <div class="ngxsmk-sc-wrap" style="align-items: center; gap: 1.5rem;">
+        <ngxsmk-progress-circle
+          [value]="progressValue()"
+          size="sm"
+          variant="primary"
+          [showValue]="true"
+        />
+        <ngxsmk-progress-circle
+          [value]="progressValue()"
+          size="md"
+          variant="success"
+          [showValue]="true"
+        />
+        <ngxsmk-progress-circle [value]="72" size="lg" variant="warning" [showValue]="true" />
+        <ngxsmk-progress-circle [indeterminate]="true" size="md" variant="primary" />
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Toast"
+      description="Transient notification stack managed through the NgxsmkToast service and root <ngxsmk-toaster />."
+      [code]="codeToast"
+      [component]="NgxsmkToaster"
+    >
+      <div class="ngxsmk-demo-row" style="flex-wrap: wrap;">
+        <button ngxsmk-button size="sm" variant="outline" (click)="showToast('default')">
+          Default toast
+        </button>
+        <button ngxsmk-button size="sm" variant="primary" (click)="showToast('success')">
+          Success toast
+        </button>
+        <button ngxsmk-button size="sm" variant="outline" (click)="showToast('warning')">
+          Warning toast
+        </button>
+        <button ngxsmk-button size="sm" variant="destructive" (click)="showToast('error')">
+          Error toast
+        </button>
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Notification Center"
+      description="Bell button with unread counter badge and interactive notification inbox popover."
+      [code]="codeNotificationCenter"
+      [component]="NgxsmkNotificationCenter"
+    >
+      <div style="display:flex;align-items:center;gap:1rem;min-height:56px;">
+        <ngxsmk-notification-center
+          title="Activity"
+          [(notifications)]="notifications"
+          (markAsRead)="onMarkRead($event)"
+          (markAllRead)="onMarkAllRead()"
+        />
+        <span style="font-size:0.85rem;opacity:0.75;">
+          Click the bell icon to inspect or mark notifications as read.
+        </span>
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Pull to Refresh"
+      description="Touch and pointer pull-down container with threshold physics and refresh callback."
+      [code]="codePullToRefresh"
+      [component]="NgxsmkPullToRefresh"
+    >
+      <div
+        style="width:100%;max-width:420px;border:1px solid var(--ngxsmk-color-outline);border-radius:10px;overflow:hidden;"
+      >
+        <ngxsmk-pull-to-refresh [pullToRefresh]="onPullRefresh" [refreshing]="ptrRefreshing()">
+          <div style="padding:1rem;display:flex;flex-direction:column;gap:0.5rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>Feed updates</strong>
+              <button ngxsmk-button size="sm" variant="outline" (click)="onPullRefresh()">
+                Trigger refresh
+              </button>
+            </div>
+            <ngxsmk-text
+              variant="inherit"
+              color="inherit"
+              style="margin:0;font-size:0.85rem;opacity:0.75;"
+            >
+              Pull down inside this box on touch/pointer devices, or click the button. Refreshed
+              {{ ptrCount() }} time(s).
+            </ngxsmk-text>
+          </div>
+        </ngxsmk-pull-to-refresh>
+      </div>
+    </showcase-example>
   `,
 })
 export class FeedbackPage {
+  protected readonly examples = viewChildren(ShowcaseExample);
   protected readonly NgxsmkAlert = NgxsmkAlert;
   protected readonly customizeNgxsmkAlert = `/* Theme <ngxsmk-alert> via design tokens */
 ngxsmk-alert {
@@ -346,4 +489,75 @@ ngxsmk-status-dot {
   protected readonly codeSpinner = `<ngxsmk-spinner size="md" />\n<ngxsmk-spinner size="lg" label="Loading results" />`;
   protected readonly codeEmptyState = `<ngxsmk-empty-state title="No results" description="Try adjusting filters.">\n  <button ngxsmk-button size="sm" variant="primary">Clear filters</button>\n</ngxsmk-empty-state>`;
   protected readonly codeStatusDot = `<ngxsmk-status-dot variant="online" /> Online\n<ngxsmk-status-dot variant="busy" /> Busy\n<ngxsmk-status-dot variant="offline" /> Offline`;
+
+  private readonly toast = inject(NgxsmkToast);
+
+  protected readonly NgxsmkMeter = NgxsmkMeter;
+  protected readonly NgxsmkProgressCircle = NgxsmkProgressCircle;
+  protected readonly NgxsmkToaster = NgxsmkToaster;
+  protected readonly NgxsmkNotificationCenter = NgxsmkNotificationCenter;
+  protected readonly NgxsmkPullToRefresh = NgxsmkPullToRefresh;
+
+  protected readonly notifications = signal<NgxsmkNotificationItem[]>([
+    {
+      id: 'n1',
+      title: 'Build succeeded',
+      description: 'Production bundle passed size and zoneless checks.',
+      timestamp: '2m ago',
+      read: false,
+      type: 'success',
+    },
+    {
+      id: 'n2',
+      title: 'New release ready',
+      description: '@ngxsmk/core v1.13.0 is ready to publish.',
+      timestamp: '18m ago',
+      read: false,
+      type: 'info',
+    },
+    {
+      id: 'n3',
+      title: 'Token audit complete',
+      description: 'All contrast ratios exceed WCAG AA.',
+      timestamp: '1h ago',
+      read: true,
+      type: 'info',
+    },
+  ]);
+
+  protected readonly ptrRefreshing = signal(false);
+  protected readonly ptrCount = signal(0);
+
+  protected showToast(variant: 'default' | 'success' | 'warning' | 'error'): void {
+    const messages = {
+      default: { title: 'Draft saved', description: 'Your workspace changes are up to date.' },
+      success: { title: 'Deployment live', description: 'Production build rolled out in 18s.' },
+      warning: { title: 'Rate limit near', description: '85% of your hourly API quota used.' },
+      error: { title: 'Sync failed', description: 'Could not reach upstream service.' },
+    };
+    this.toast.show({ ...messages[variant], variant });
+  }
+
+  protected onMarkRead(id: string): void {
+    this.notifications.update((list) =>
+      list.map((item) => (item.id === id ? { ...item, read: true } : item)),
+    );
+  }
+
+  protected onMarkAllRead(): void {
+    this.notifications.update((list) => list.map((item) => ({ ...item, read: true })));
+  }
+
+  protected readonly onPullRefresh = async (): Promise<void> => {
+    this.ptrRefreshing.set(true);
+    await new Promise((r) => setTimeout(r, 600));
+    this.ptrCount.update((c) => c + 1);
+    this.ptrRefreshing.set(false);
+  };
+
+  protected readonly codeMeter = `<ngxsmk-meter label="CPU Usage" [value]="34" [min]="0" [max]="100" [low]="30" [high]="80" [optimum]="20" [showValue]="true" />`;
+  protected readonly codeProgressCircle = `<ngxsmk-progress-circle [value]="72" size="md" variant="primary" [showValue]="true" />\n<ngxsmk-progress-circle [indeterminate]="true" size="md" />`;
+  protected readonly codeToast = `// Inject NgxsmkToast and render <ngxsmk-toaster /> once at app root:\ntoast.show({ title: 'Deployment live', description: 'Rolled out in 18s.', variant: 'success' });`;
+  protected readonly codeNotificationCenter = `<ngxsmk-notification-center title="Activity" [(notifications)]="notifications" (markAsRead)="onMarkRead($event)" />`;
+  protected readonly codePullToRefresh = `<ngxsmk-pull-to-refresh [pullToRefresh]="onRefresh" [refreshing]="refreshing()">\n  <div>Scrollable feed content</div>\n</ngxsmk-pull-to-refresh>`;
 }

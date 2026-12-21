@@ -13,8 +13,10 @@ import {
   model,
   untracked,
 } from '@angular/core';
-import { createPresence, NgxsmkFocusTrap, NgxsmkScrollLock } from '@ngxsmk/cdk';
-import { NgxsmkAnimate, NgxsmkMotionState, playExit } from '@ngxsmk/core/animation';
+import { NgxsmkFocusTrap } from '@ngxsmk/cdk/focus-trap';
+import { NgxsmkScrollLock } from '@ngxsmk/cdk/scroll-lock';
+import { createPresence } from '@ngxsmk/cdk/state-machine';
+import { NgxsmkAnimate, NgxsmkMotionState, playExit } from '@ngxsmk/core/animation-core';
 import { ngxsmkUniqueId } from '@ngxsmk/core/util';
 
 export type NgxsmkSheetSide = 'left' | 'right' | 'bottom';

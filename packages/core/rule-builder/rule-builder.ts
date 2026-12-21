@@ -49,6 +49,7 @@ export interface Rule {
     }
     .ngxsmk-rule-builder__rule {
       display: flex;
+      flex-wrap: wrap;
       gap: var(--ngxsmk-space-2);
       padding: var(--ngxsmk-space-2);
       background: var(--ngxsmk-color-surface-variant);

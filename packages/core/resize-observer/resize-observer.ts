@@ -1,4 +1,5 @@
 import { Directive, inject, output, ElementRef, DestroyRef } from '@angular/core';
+import { NgxsmkResizeObserverPool } from '@ngxsmk/cdk/resize-observer';
 
 export interface NgxsmkResizeObserverSize {
   width: number;
@@ -12,24 +13,20 @@ export interface NgxsmkResizeObserverSize {
 export class NgxsmkResizeObserver {
   private readonly el = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly pool = inject(NgxsmkResizeObserverPool);
   readonly sizeChanged = output<NgxsmkResizeObserverSize>();
 
-  private readonly ro: ResizeObserver;
-
   constructor() {
-    this.ro = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const { inlineSize, blockSize } = entry.borderBoxSize?.[0] ?? {
-          inlineSize: entry.contentRect.width,
-          blockSize: entry.contentRect.height,
-        };
-        this.sizeChanged.emit({
-          width: Math.round(inlineSize),
-          height: Math.round(blockSize),
-        });
-      }
+    const unobserve = this.pool.observe(this.el.nativeElement, (entry) => {
+      const { inlineSize, blockSize } = entry.borderBoxSize?.[0] ?? {
+        inlineSize: entry.contentRect.width,
+        blockSize: entry.contentRect.height,
+      };
+      this.sizeChanged.emit({
+        width: Math.round(inlineSize),
+        height: Math.round(blockSize),
+      });
     });
-    this.ro.observe(this.el.nativeElement);
-    this.destroyRef.onDestroy(() => this.ro.disconnect());
+    this.destroyRef.onDestroy(unobserve);
   }
 }

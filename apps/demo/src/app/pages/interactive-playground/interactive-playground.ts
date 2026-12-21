@@ -1,5 +1,18 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { NgxsmkCodeBlock } from '@ngxsmk/core/code-block';
+import { NgxsmkCard } from '@ngxsmk/core/card';
+import { NgxsmkFlex } from '@ngxsmk/core/flex';
+import { NgxsmkEmptyState } from '@ngxsmk/core/empty-state';
+import { NgxsmkVisuallyHidden } from '@ngxsmk/core/visually-hidden';
+import { NgxsmkInputDirective } from '@ngxsmk/core/input';
+import { NgxsmkSelect } from '@ngxsmk/core/select';
+import { NgxsmkButton } from '@ngxsmk/core/button';
+import { NgxsmkText } from '@ngxsmk/core/text';
+import { NgxsmkBadge } from '@ngxsmk/core/badge';
+import { NgxsmkStatusDot } from '@ngxsmk/core/status-dot';
+import { NgxsmkHeading } from '@ngxsmk/core/heading';
+import { NgxsmkCode } from '@ngxsmk/core/code';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { translate, TranslatePipe } from '@ngx-translate/core';
 import {
   ComponentRegistry,
   ComponentMetadata,
@@ -7,7 +20,9 @@ import {
 } from '../../core/component-registry';
 import { NgxsmkPropPanel, type PropDescriptor } from '../../playground/prop-panel';
 import { PlaygroundDemoHost } from './playground-demo-host';
+import { PageHeading } from '../../core/page-heading';
 import { AppNav } from '../../nav/nav';
+import { DemoFooter } from '../../core/demo-footer';
 
 function sel(name: string, opts: string[], def: string, description?: string): PropDescriptor {
   return {
@@ -295,24 +310,37 @@ function buildCode(name: string, values: Record<string, unknown>): string {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-interactive-playground',
   standalone: true,
-  imports: [NgxsmkPropPanel, PlaygroundDemoHost, TranslatePipe, AppNav],
+  imports: [
+    NgxsmkCodeBlock,
+    NgxsmkCard,
+    NgxsmkFlex,
+    NgxsmkEmptyState,
+    NgxsmkVisuallyHidden,
+    NgxsmkInputDirective,
+    NgxsmkSelect,
+    NgxsmkButton,
+    NgxsmkText,
+    NgxsmkBadge,
+    NgxsmkStatusDot,
+    NgxsmkHeading,
+    NgxsmkCode,
+    NgxsmkPropPanel,
+    PlaygroundDemoHost,
+    TranslatePipe,
+    PageHeading,
+    AppNav,
+    DemoFooter,
+  ],
   template: `
     <app-nav />
-    <div class="pg">
-      <header class="pg-header">
-        <div class="version-badge">
-          <span class="pulse-dot"></span>
-          <span class="badge-tag">PLAYGROUND</span>
-          <span class="badge-divider">/</span>
-          <span class="badge-text">Interactive Workbench</span>
-        </div>
-        <h1 class="pg-title">Component <span class="highlight">Playground</span></h1>
-        <p class="pg-subtitle">
-          {{ 'iplayground.subtitle' | translate }}
-        </p>
-      </header>
+    <div id="main-content" tabindex="-1" class="pg">
+      <demo-page-heading icon="playground" heading="Component playground" eyebrow="Live editor"
+        >Choose a component, adjust its properties, and copy the generated Angular
+        code.</demo-page-heading
+      >
 
       <div class="pg-shell">
         <aside class="pg-sidebar">
@@ -331,20 +359,34 @@ function buildCode(name: string, values: Record<string, unknown>): string {
               <path d="m21 21-4.35-4.35" />
             </svg>
             <input
+              ngxsmkInput
               type="text"
               class="pg-search-input"
+              [attr.aria-label]="'iplayground.filterPlaceholder' | translate"
               [attr.placeholder]="'iplayground.filterPlaceholder' | translate"
               [value]="filterQuery()"
               (input)="filterQuery.set($any($event.target).value)"
             />
           </div>
+          <span ngxsmkVisuallyHidden id="component-picker">Choose component</span>
+          <ngxsmk-select
+            class="pg-component-picker"
+            ariaLabelledby="component-picker"
+            [options]="componentOptions()"
+            [value]="selectedKey()"
+            (changed)="selectComponent($event)"
+          />
           <nav class="pg-groups">
             @for (group of filteredGroups(); track group.category) {
               <div class="pg-group">
                 <div class="pg-group-label">{{ group.label | translate }}</div>
                 @for (comp of group.comps; track comp.name) {
                   <button
+                    ngxsmk-button
+                    variant="ghost"
+                    size="sm"
                     class="pg-item"
+                    [attr.aria-pressed]="selectedKey() === comp.name"
                     [class.active]="selectedKey() === comp.name"
                     (click)="selectComponent(comp.name)"
                   >
@@ -353,78 +395,36 @@ function buildCode(name: string, values: Record<string, unknown>): string {
                 }
               </div>
             } @empty {
-              <p class="pg-empty-hint">
+              <ngxsmk-text variant="inherit" color="inherit" class="pg-empty-hint">
                 {{ 'iplayground.noMatch' | translate: { query: filterQuery() } }}
-              </p>
+              </ngxsmk-text>
             }
           </nav>
         </aside>
 
         <main class="pg-main">
           @if (selectedMeta(); as comp) {
-            <section class="pg-stage">
+            <ngxsmk-card class="pg-stage">
               <div class="pg-stage-bar">
-                <div class="traffic-lights">
-                  <span class="light red"></span>
-                  <span class="light yellow"></span>
-                  <span class="light green"></span>
-                </div>
                 <span class="pg-stage-name">{{ comp.name }}</span>
-                <span class="pg-stage-badge">
-                  <span class="pulse-dot"></span>
+                <ngxsmk-badge variant="secondary" class="pg-stage-badge">
+                  <ngxsmk-status-dot variant="online" class="status-dot"></ngxsmk-status-dot>
                   {{ 'iplayground.live' | translate }}
-                </span>
-                <button class="pg-stage-copy" (click)="copyCode()">
-                  @if (copied()) {
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <path d="M20 6L9 17l-5-5" />
-                    </svg>
-                    {{ 'iplayground.copied' | translate }}
-                  } @else {
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-                    </svg>
-                    {{ 'iplayground.copyCode' | translate }}
-                  }
-                </button>
+                </ngxsmk-badge>
               </div>
               <div class="pg-stage-canvas">
                 <playground-demo-host [demoId]="selectedKey()" [props]="propValues()" />
               </div>
-            </section>
+            </ngxsmk-card>
 
             <div class="pg-panels">
-              <section class="pg-card">
-                <div class="pg-card-header">
-                  <div class="traffic-lights">
-                    <span class="light red"></span>
-                    <span class="light yellow"></span>
-                    <span class="light green"></span>
-                  </div>
-                  <h3 class="pg-card-title">
+              <ngxsmk-card class="pg-card">
+                <ngxsmk-flex align="center" gap="var(--ngxsmk-space-3)" class="pg-card-header">
+                  <ngxsmk-heading level="h3" class="pg-card-title">
                     {{ 'iplayground.properties' | translate }}
                     <span class="pg-card-hint">{{ propDescriptors().length }}</span>
-                  </h3>
-                </div>
+                  </ngxsmk-heading>
+                </ngxsmk-flex>
                 <div class="pg-card-body">
                   @if (propDescriptors().length > 0) {
                     <ngxsmk-prop-panel
@@ -433,37 +433,33 @@ function buildCode(name: string, values: Record<string, unknown>): string {
                       (valuesChange)="propValues.set($event)"
                     />
                   } @else {
-                    <p class="pg-muted">{{ 'iplayground.noConfigurableInputs' | translate }}</p>
+                    <ngxsmk-text variant="inherit" color="inherit" class="pg-muted">{{
+                      'iplayground.noConfigurableInputs' | translate
+                    }}</ngxsmk-text>
                   }
                 </div>
-              </section>
+              </ngxsmk-card>
 
-              <section class="pg-card">
-                <div class="pg-card-header">
-                  <div class="traffic-lights">
-                    <span class="light red"></span>
-                    <span class="light yellow"></span>
-                    <span class="light green"></span>
-                  </div>
-                  <h3 class="pg-card-title">{{ 'iplayground.generatedCode' | translate }}</h3>
-                </div>
+              <ngxsmk-card class="pg-card">
+                <ngxsmk-flex align="center" gap="var(--ngxsmk-space-3)" class="pg-card-header">
+                  <ngxsmk-heading level="h3" class="pg-card-title">{{
+                    'iplayground.generatedCode' | translate
+                  }}</ngxsmk-heading>
+                </ngxsmk-flex>
                 <div class="pg-card-body">
-                  <pre class="pg-code"><code>{{ generatedCode() }}</code></pre>
+                  <ngxsmk-code-block language="html" [code]="generatedCode()" />
                 </div>
-              </section>
+              </ngxsmk-card>
             </div>
 
             <section class="pg-api">
               @if (comp.inputs.length > 0) {
                 <div class="pg-detail-section">
-                  <div class="pg-card-header">
-                    <div class="traffic-lights">
-                      <span class="light red"></span>
-                      <span class="light yellow"></span>
-                      <span class="light green"></span>
-                    </div>
-                    <h3 class="pg-detail-section-title">{{ 'iplayground.inputs' | translate }}</h3>
-                  </div>
+                  <ngxsmk-flex align="center" gap="var(--ngxsmk-space-3)" class="pg-card-header">
+                    <ngxsmk-heading level="h3" class="pg-detail-section-title">{{
+                      'iplayground.inputs' | translate
+                    }}</ngxsmk-heading>
+                  </ngxsmk-flex>
                   <div class="pg-table-wrap">
                     <table class="pg-table">
                       <thead>
@@ -479,13 +475,13 @@ function buildCode(name: string, values: Record<string, unknown>): string {
                         @for (input of comp.inputs; track input.name) {
                           <tr>
                             <td>
-                              <code>{{ input.name }}</code>
+                              <code ngxsmk-code>{{ input.name }}</code>
                             </td>
                             <td>
-                              <code>{{ input.type }}</code>
+                              <code ngxsmk-code>{{ input.type }}</code>
                             </td>
                             <td>
-                              <code>{{ input.defaultValue || '-' }}</code>
+                              <code ngxsmk-code>{{ input.defaultValue || '-' }}</code>
                             </td>
                             <td>
                               {{
@@ -505,14 +501,11 @@ function buildCode(name: string, values: Record<string, unknown>): string {
 
               @if (comp.outputs.length > 0) {
                 <div class="pg-detail-section">
-                  <div class="pg-card-header">
-                    <div class="traffic-lights">
-                      <span class="light red"></span>
-                      <span class="light yellow"></span>
-                      <span class="light green"></span>
-                    </div>
-                    <h3 class="pg-detail-section-title">{{ 'iplayground.outputs' | translate }}</h3>
-                  </div>
+                  <ngxsmk-flex align="center" gap="var(--ngxsmk-space-3)" class="pg-card-header">
+                    <ngxsmk-heading level="h3" class="pg-detail-section-title">{{
+                      'iplayground.outputs' | translate
+                    }}</ngxsmk-heading>
+                  </ngxsmk-flex>
                   <div class="pg-table-wrap">
                     <table class="pg-table">
                       <thead>
@@ -526,10 +519,10 @@ function buildCode(name: string, values: Record<string, unknown>): string {
                         @for (output of comp.outputs; track output.name) {
                           <tr>
                             <td>
-                              <code>{{ output.name }}</code>
+                              <code ngxsmk-code>{{ output.name }}</code>
                             </td>
                             <td>
-                              <code>{{ output.type }}</code>
+                              <code ngxsmk-code>{{ output.type }}</code>
                             </td>
                             <td>{{ output.description }}</td>
                           </tr>
@@ -542,14 +535,11 @@ function buildCode(name: string, values: Record<string, unknown>): string {
 
               @if (comp.signals.length > 0) {
                 <div class="pg-detail-section">
-                  <div class="pg-card-header">
-                    <div class="traffic-lights">
-                      <span class="light red"></span>
-                      <span class="light yellow"></span>
-                      <span class="light green"></span>
-                    </div>
-                    <h3 class="pg-detail-section-title">{{ 'iplayground.signals' | translate }}</h3>
-                  </div>
+                  <ngxsmk-flex align="center" gap="var(--ngxsmk-space-3)" class="pg-card-header">
+                    <ngxsmk-heading level="h3" class="pg-detail-section-title">{{
+                      'iplayground.signals' | translate
+                    }}</ngxsmk-heading>
+                  </ngxsmk-flex>
                   <div class="pg-table-wrap">
                     <table class="pg-table">
                       <thead>
@@ -564,10 +554,10 @@ function buildCode(name: string, values: Record<string, unknown>): string {
                         @for (sig of comp.signals; track sig.name) {
                           <tr>
                             <td>
-                              <code>{{ sig.name }}</code>
+                              <code ngxsmk-code>{{ sig.name }}</code>
                             </td>
                             <td>
-                              <code>{{ sig.type }}</code>
+                              <code ngxsmk-code>{{ sig.type }}</code>
                             </td>
                             <td>
                               {{
@@ -587,14 +577,11 @@ function buildCode(name: string, values: Record<string, unknown>): string {
 
               @if (comp.methods.length > 0) {
                 <div class="pg-detail-section">
-                  <div class="pg-card-header">
-                    <div class="traffic-lights">
-                      <span class="light red"></span>
-                      <span class="light yellow"></span>
-                      <span class="light green"></span>
-                    </div>
-                    <h3 class="pg-detail-section-title">{{ 'iplayground.methods' | translate }}</h3>
-                  </div>
+                  <ngxsmk-flex align="center" gap="var(--ngxsmk-space-3)" class="pg-card-header">
+                    <ngxsmk-heading level="h3" class="pg-detail-section-title">{{
+                      'iplayground.methods' | translate
+                    }}</ngxsmk-heading>
+                  </ngxsmk-flex>
                   <div class="pg-table-wrap">
                     <table class="pg-table">
                       <thead>
@@ -609,13 +596,13 @@ function buildCode(name: string, values: Record<string, unknown>): string {
                         @for (method of comp.methods; track method.name) {
                           <tr>
                             <td>
-                              <code>{{ method.name }}</code>
+                              <code ngxsmk-code>{{ method.name }}</code>
                             </td>
                             <td>
-                              <code>{{ method.parameters.join(', ') || '-' }}</code>
+                              <code ngxsmk-code>{{ method.parameters.join(', ') || '-' }}</code>
                             </td>
                             <td>
-                              <code>{{ method.returnType }}</code>
+                              <code ngxsmk-code>{{ method.returnType }}</code>
                             </td>
                             <td>{{ method.description }}</td>
                           </tr>
@@ -627,15 +614,17 @@ function buildCode(name: string, values: Record<string, unknown>): string {
               }
             </section>
           } @else {
-            <div class="pg-empty">
-              <div class="pg-empty-icon">◈</div>
-              <h2 class="pg-empty-title">{{ 'iplayground.selectComponent' | translate }}</h2>
-              <p>{{ 'iplayground.pickComponent' | translate }}</p>
-            </div>
+            <ngxsmk-empty-state
+              class="pg-empty"
+              [title]="'iplayground.selectComponent' | translate"
+              [description]="'iplayground.pickComponent' | translate"
+              ><span ngxsmkEmptyIcon aria-hidden="true">◈</span></ngxsmk-empty-state
+            >
           }
         </main>
       </div>
     </div>
+    <demo-footer />
   `,
   styles: `
     /* Workbench sibling of the Templates register: same mono-annotation
@@ -643,44 +632,20 @@ function buildCode(name: string, values: Record<string, unknown>): string {
        so presets, dark mode, and reduced motion come for free. */
     :host {
       display: block;
-      background-color: var(--ngxsmk-color-background, #fafafa);
-      background-image: radial-gradient(var(--ngxsmk-color-outline, #e4e4e7) 1px, transparent 1px);
-      background-size: 24px 24px;
+      background: var(--color-bg-page);
+
       min-height: calc(100vh - 3.5rem);
     }
     .pg {
       max-width: 1400px;
       margin: 0 auto;
-      padding: 2.5rem 1.5rem 5rem;
+      padding: 0 1.5rem 5rem;
       color: var(--ngxsmk-color-on-surface);
     }
 
-    .pg-header {
-      margin-bottom: 2rem;
+    .pg-component-picker {
+      display: none;
     }
-
-    .pg-title {
-      font-size: clamp(2rem, 4vw, 2.75rem);
-      font-weight: 800;
-      margin: 0.75rem 0 0.5rem;
-      font-family: var(--font-display, 'Plus Jakarta Sans', system-ui, sans-serif);
-      letter-spacing: -0.035em;
-      line-height: 1.15;
-      color: var(--ngxsmk-color-on-surface);
-    }
-    .pg-title .highlight {
-      background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #f59e0b 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .pg-subtitle {
-      font-size: 1.0625rem;
-      color: var(--ngxsmk-color-on-surface-variant);
-      margin: 0;
-      max-width: 38rem;
-      line-height: 1.6;
-    }
-
     .pg-shell {
       display: grid;
       grid-template-columns: 260px minmax(0, 1fr);
@@ -735,8 +700,8 @@ function buildCode(name: string, values: Record<string, unknown>): string {
       border-color: rgba(255, 255, 255, 0.08);
     }
     .pg-search-input:focus {
-      border-color: #6366f1;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      border-color: var(--brand-accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-accent) 20%, transparent);
     }
 
     .pg-groups {
@@ -783,17 +748,17 @@ function buildCode(name: string, values: Record<string, unknown>): string {
     }
     .pg-item:focus-visible {
       outline: none;
-      box-shadow: 0 0 0 2px #6366f1;
+      box-shadow: 0 0 0 2px var(--brand-accent);
     }
     .pg-item.active {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(99, 102, 241, 0.04));
-      border: 1px solid rgba(99, 102, 241, 0.25);
-      color: #6366f1;
+      background: var(--brand-accent-soft);
+      border: 1px solid color-mix(in srgb, var(--brand-accent) 25%, transparent);
+      color: var(--brand-accent);
       font-weight: 600;
     }
     :root.dark .pg-item.active {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(99, 102, 241, 0.08));
-      border-color: rgba(99, 102, 241, 0.4);
+      background: var(--brand-accent-soft);
+      border-color: color-mix(in srgb, var(--brand-accent) 40%, transparent);
       color: #a5b4fc;
     }
     .pg-empty-hint {
@@ -824,8 +789,8 @@ function buildCode(name: string, values: Record<string, unknown>): string {
       background: #0f172a;
     }
     .pg-stage:hover {
-      border-color: rgba(99, 102, 241, 0.35);
-      box-shadow: 0 16px 36px -10px rgba(99, 102, 241, 0.12);
+      border-color: color-mix(in srgb, var(--brand-accent) 35%, transparent);
+      box-shadow: 0 16px 36px -10px color-mix(in srgb, var(--brand-accent) 12%, transparent);
     }
     .pg-stage-bar {
       display: flex;
@@ -860,47 +825,13 @@ function buildCode(name: string, values: Record<string, unknown>): string {
       padding: 0.15rem 0.5rem;
       border-radius: var(--radius-full, 9999px);
     }
-    .pg-stage-badge .pulse-dot {
+    .pg-stage-badge .status-dot {
       width: 6px;
       height: 6px;
     }
-    .pg-stage-copy {
-      margin-inline-start: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375rem;
-      padding: 0.35rem 0.75rem;
-      border: 1px solid var(--ngxsmk-color-outline);
-      border-radius: var(--radius-full, 9999px);
-      background: var(--ngxsmk-color-surface);
-      color: var(--ngxsmk-color-on-surface-variant);
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.15s ease-out;
-    }
-    :root.dark .pg-stage-copy {
-      border-color: rgba(255, 255, 255, 0.1);
-      background: rgba(255, 255, 255, 0.04);
-      color: #94a3b8;
-    }
-    .pg-stage-copy:hover {
-      border-color: #6366f1;
-      color: #6366f1;
-      background: rgba(99, 102, 241, 0.08);
-    }
-    :root.dark .pg-stage-copy:hover {
-      color: #a5b4fc;
-      border-color: #818cf8;
-      background: rgba(99, 102, 241, 0.15);
-    }
-    .pg-stage-copy:focus-visible {
-      outline: none;
-      box-shadow: 0 0 0 2px #6366f1;
-    }
     .pg-stage-canvas {
-      min-height: 240px;
+      min-height: 220px;
+      overflow: auto;
       padding: 3rem 1.5rem;
       display: flex;
       align-items: center;
@@ -919,7 +850,7 @@ function buildCode(name: string, values: Record<string, unknown>): string {
 
     .pg-panels {
       display: grid;
-      grid-template-columns: minmax(280px, 360px) 1fr;
+      grid-template-columns: minmax(min(280px, 100%), 360px) minmax(0, 1fr);
       gap: 1.5rem;
     }
     .pg-card {
@@ -935,13 +866,10 @@ function buildCode(name: string, values: Record<string, unknown>): string {
       background: #0f172a;
     }
     .pg-card:hover {
-      border-color: rgba(99, 102, 241, 0.35);
-      box-shadow: 0 12px 30px -10px rgba(99, 102, 241, 0.12);
+      border-color: color-mix(in srgb, var(--brand-accent) 35%, transparent);
+      box-shadow: 0 12px 30px -10px color-mix(in srgb, var(--brand-accent) 12%, transparent);
     }
     .pg-card-header {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
       padding: 0.75rem 1.25rem;
       border-bottom: 1px solid var(--ngxsmk-color-outline);
       background: var(--ngxsmk-color-surface);
@@ -950,7 +878,7 @@ function buildCode(name: string, values: Record<string, unknown>): string {
       border-bottom-color: rgba(255, 255, 255, 0.08);
       background: #0b0f19;
     }
-    .pg-card-title {
+    ngxsmk-heading.pg-card-title {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -980,20 +908,6 @@ function buildCode(name: string, values: Record<string, unknown>): string {
       color: var(--ngxsmk-color-on-surface-variant);
       margin: 0;
     }
-    .pg-code {
-      margin: 0;
-      padding: 1rem;
-      background: #0b0f19;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: var(--radius-md, 12px);
-      font-family: var(--font-code, 'JetBrains Mono', monospace);
-      font-size: 0.8125rem;
-      line-height: 1.6;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-      color: #e2e8f0;
-    }
 
     /* API tables */
     .pg-api {
@@ -1014,10 +928,10 @@ function buildCode(name: string, values: Record<string, unknown>): string {
       background: #0f172a;
     }
     .pg-detail-section:hover {
-      border-color: rgba(99, 102, 241, 0.35);
-      box-shadow: 0 12px 30px -10px rgba(99, 102, 241, 0.12);
+      border-color: color-mix(in srgb, var(--brand-accent) 35%, transparent);
+      box-shadow: 0 12px 30px -10px color-mix(in srgb, var(--brand-accent) 12%, transparent);
     }
-    .pg-detail-section-title {
+    ngxsmk-heading.pg-detail-section-title {
       margin: 0;
       font-family: var(--font-code, 'JetBrains Mono', monospace);
       font-size: 0.75rem;
@@ -1084,30 +998,10 @@ function buildCode(name: string, values: Record<string, unknown>): string {
       padding: 4rem 2rem;
       text-align: center;
       color: var(--ngxsmk-color-on-surface-variant);
-      border: 1px dashed rgba(99, 102, 241, 0.3);
+      border: 1px dashed color-mix(in srgb, var(--brand-accent) 30%, transparent);
       border-radius: var(--radius-xl, 22px);
       background: var(--ngxsmk-color-surface);
     }
-    .pg-empty-icon {
-      font-size: 2.5rem;
-      opacity: 0.4;
-      margin-bottom: 0.75rem;
-      color: #6366f1;
-    }
-    .pg-empty-title {
-      margin: 0 0 0.5rem;
-      font-family: var(--font-display, 'Plus Jakarta Sans', system-ui, sans-serif);
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      color: var(--ngxsmk-color-on-surface);
-    }
-    .pg-empty p {
-      margin: 0;
-      font-size: var(--ngxsmk-text-body-md-size);
-      max-width: 320px;
-    }
-
     @media (max-width: 920px) {
       .pg-shell {
         grid-template-columns: minmax(0, 1fr);
@@ -1115,8 +1009,27 @@ function buildCode(name: string, values: Record<string, unknown>): string {
       .pg-sidebar {
         position: static;
       }
-      .pg-groups {
-        max-height: 240px;
+      .pg-groups,
+      .pg-search {
+        display: none;
+      }
+      .pg-component-picker {
+        display: block;
+        min-width: 0;
+      }
+      .pg-sidebar {
+        padding: var(--ngxsmk-space-2);
+        background: var(--color-bg-sidebar);
+      }
+      .pg-stage-canvas {
+        padding: var(--ngxsmk-space-4);
+        min-height: 12rem;
+      }
+      .pg-stage-bar {
+        flex-wrap: wrap;
+      }
+      .pg-stage-name {
+        overflow-wrap: anywhere;
       }
       .pg-panels {
         grid-template-columns: minmax(0, 1fr);
@@ -1125,7 +1038,7 @@ function buildCode(name: string, values: Record<string, unknown>): string {
 
     @media (max-width: 640px) {
       .pg {
-        padding: 1.5rem 1rem 3.5rem;
+        padding: 0 1rem 3.5rem;
       }
     }
   `,
@@ -1138,7 +1051,6 @@ export class InteractivePlayground {
   protected readonly filterQuery = signal('');
   protected readonly selectedKey = signal<string>('NgxsmkButton');
   protected readonly propValues = signal<Record<string, unknown>>(defaultsFor('NgxsmkButton'));
-  protected readonly copied = signal(false);
 
   protected readonly selectedMeta = computed<ComponentMetadata | null>(() => {
     const key = this.selectedKey();
@@ -1153,19 +1065,11 @@ export class InteractivePlayground {
     return buildCode(this.selectedKey(), this.propValues());
   });
 
-  protected readonly filteredGroups = computed(() => {
-    const q = this.filterQuery().toLowerCase().trim();
+  protected readonly availableGroups = computed(() => {
     const all = this.registry.allComponents();
     const map = new Map<string, ComponentMetadata[]>();
     for (const c of all) {
       if (!(c.name in CURATED_PROPS)) continue;
-      if (
-        q &&
-        !c.name.toLowerCase().includes(q) &&
-        !(c.description ?? '').toLowerCase().includes(q)
-      ) {
-        continue;
-      }
       const arr = map.get(c.category) ?? [];
       arr.push(c);
       map.set(c.category, arr);
@@ -1181,11 +1085,37 @@ export class InteractivePlayground {
       .sort((a, b) => a.label.localeCompare(b.label));
   });
 
+  private readonly groupLabels = translate(() =>
+    this.availableGroups().map((group) => group.label),
+  );
+  protected readonly componentOptions = computed(() => {
+    const labels = this.groupLabels() as Record<string, string>;
+    return this.availableGroups().flatMap((group) =>
+      group.comps.map((comp) => ({
+        value: comp.name,
+        label: this.displayName(comp.name) + ' · ' + labels[group.label],
+      })),
+    );
+  });
+
+  protected readonly filteredGroups = computed(() => {
+    const q = this.filterQuery().trim().toLowerCase();
+    return this.availableGroups()
+      .map((group) => ({
+        ...group,
+        comps: group.comps.filter(
+          (c) => !q || c.name.toLowerCase().includes(q) || c.description?.toLowerCase().includes(q),
+        ),
+      }))
+      .filter((group) => group.comps.length);
+  });
+
   protected displayName(name: string): string {
     return name.replace(/^Ngxsmk/i, '');
   }
 
   protected readonly CATEGORY_LABEL_KEY: Record<string, string> = {
+    'content-typography': 'explorer.cat.contentTypography',
     form: 'explorer.cat.form',
     layout: 'explorer.cat.layout',
     navigation: 'explorer.cat.navigation',
@@ -1205,11 +1135,5 @@ export class InteractivePlayground {
   protected selectComponent(name: string): void {
     this.selectedKey.set(name);
     this.propValues.set(defaultsFor(name));
-  }
-
-  protected copyCode(): void {
-    navigator.clipboard?.writeText(this.generatedCode());
-    this.copied.set(true);
-    setTimeout(() => this.copied.set(false), 2000);
   }
 }

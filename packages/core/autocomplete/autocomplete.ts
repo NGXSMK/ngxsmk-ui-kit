@@ -14,7 +14,7 @@ import {
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ngxsmkUniqueId } from '@ngxsmk/core/util';
 import { ListboxKeyboard } from '@ngxsmk/cdk/listbox-keyboard';
-import { NgxsmkClickOutside } from '@ngxsmk/cdk';
+import { NgxsmkClickOutside } from '@ngxsmk/cdk/click-outside';
 import { CvaBase } from '@ngxsmk/cdk/cva-base';
 import { NGXSMK_FORM_FIELD_CONTROL, NgxsmkFormFieldControl } from '@ngxsmk/core/form-field';
 
@@ -137,7 +137,7 @@ export interface NgxsmkAutocompleteOption {
       box-shadow: var(--ngxsmk-shadow-lg);
       max-height: 12rem;
       overflow-y: auto;
-      z-index: var(--ngxsmk-z-dropdown, 1000);
+      z-index: var(--ngxsmk-z-dropdown, 1200);
     }
     .ngxsmk-autocomplete__option {
       display: block;
@@ -157,6 +157,10 @@ export interface NgxsmkAutocompleteOption {
     .ngxsmk-autocomplete__option:disabled {
       opacity: var(--ngxsmk-opacity-disabled);
       cursor: not-allowed;
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

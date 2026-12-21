@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from '@ngxsmk/core/animation';
+import { prefersReducedMotion } from '@ngxsmk/core/animation-core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -986,7 +986,7 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
       }
       .ngxsmk-sch__month-header {
         display: grid;
-        grid-template-columns: repeat(7, 1fr);
+        grid-template-columns: repeat(7, minmax(0, 1fr));
         border-bottom: 1px solid var(--_border);
         background: var(--_surface);
       }
@@ -1001,7 +1001,7 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
       }
       .ngxsmk-sch__month-grid {
         display: grid;
-        grid-template-columns: repeat(7, 1fr);
+        grid-template-columns: repeat(7, minmax(0, 1fr));
         grid-auto-rows: 1fr;
         flex: 1;
         overflow-y: auto;

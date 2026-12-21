@@ -8,7 +8,7 @@ import {
   normalizeEase,
   prefersReducedMotion,
   applyStyles,
-} from './animate';
+} from '@ngxsmk/core/animation-core';
 
 /**
  * Splits the host element's text content into words or letters and staggers

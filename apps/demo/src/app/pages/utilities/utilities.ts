@@ -1,5 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { NgxsmkText } from '@ngxsmk/core/text';
+import { NgxsmkKbd } from '@ngxsmk/core/kbd';
+import { NgxsmkCode } from '@ngxsmk/core/code';
+import { NgxsmkCard } from '@ngxsmk/core/card';
+import { NgxsmkCheckbox } from '@ngxsmk/core/checkbox';
+import { viewChildren, Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { CategoryHeading } from '../../showcase/category-heading';
 import { ShowcaseExample } from '../../showcase/showcase-example';
 import { NgxsmkButton } from '@ngxsmk/core/button';
 import { NgxsmkVisuallyHidden } from '@ngxsmk/core/visually-hidden';
@@ -13,11 +19,28 @@ import { NgxsmkIntersectionObserver } from '@ngxsmk/core/intersection-observer';
 import { NgxsmkMediaQuery } from '@ngxsmk/core/media-query';
 import { NgxsmkMediaTheme } from '@ngxsmk/core/media-theme';
 import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
+import { NgxsmkLet, NgxsmkRxLet } from '@ngxsmk/core/let';
+import { NgxsmkAnimate } from '@ngxsmk/core/animation-core';
+import {
+  NgxsmkHover,
+  NgxsmkPress,
+  NgxsmkNumberTicker,
+  NgxsmkTiltCard,
+} from '@ngxsmk/core/animation';
+import { NgxsmkPlayground } from '@ngxsmk/core/playground';
+import { of } from 'rxjs';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'utilities-page',
   standalone: true,
   imports: [
+    NgxsmkText,
+    NgxsmkKbd,
+    NgxsmkCode,
+    NgxsmkCard,
+    NgxsmkCheckbox,
+    CategoryHeading,
     ShowcaseExample,
     NgxsmkButton,
     NgxsmkVisuallyHidden,
@@ -31,42 +54,51 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
     NgxsmkMediaQuery,
     NgxsmkMediaTheme,
     NgxsmkLazyLoad,
+    NgxsmkLet,
+    NgxsmkRxLet,
+    NgxsmkAnimate,
+    NgxsmkHover,
+    NgxsmkPress,
+    NgxsmkNumberTicker,
+    NgxsmkTiltCard,
+    NgxsmkPlayground,
     TranslatePipe,
   ],
   template: `
-    <header class="category-intro">
+    <demo-category-heading [examples]="examples()">
       <h1 class="ngxsmk-page-title">{{ 'category.utilities' | translate }}</h1>
-      <p class="ngxsmk-page-desc">
+      <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-page-desc">
         {{ 'utilities.desc' | translate }}
-      </p>
-    </header>
+      </ngxsmk-text>
+    </demo-category-heading>
 
     <showcase-example
       [title]="'utilities.visuallyHidden' | translate"
       [description]="'utilities.visuallyHiddenDesc' | translate"
       [code]="codeVisuallyHidden"
-      [component]="NgxsmkButton"
+      [component]="NgxsmkVisuallyHidden"
+      apiSelector="[ngxsmkVisuallyHidden]"
     >
       <div class="ngxsmk-sc-surface" style="flex: 1 1 100%">
-        <p style="margin:0 0 .5rem">
+        <ngxsmk-text variant="inherit" color="inherit" style="margin:0 0 .5rem">
           <button ngxsmk-button size="sm" (click)="showHidden.update((v) => !v)">
             {{ (showHidden() ? 'utilities.hide' : 'utilities.reveal') | translate }}
             {{ 'utilities.theHiddenText' | translate }}
           </button>
-        </p>
+        </ngxsmk-text>
         @if (showHidden()) {
-          <p style="margin:0">
+          <ngxsmk-text variant="inherit" color="inherit" style="margin:0">
             {{ 'utilities.visibleLabel' | translate }}
             <span ngxsmkVisuallyHidden>{{ 'utilities.extraDescription' | translate }}</span>
-          </p>
+          </ngxsmk-text>
         } @else {
-          <p style="margin:0">
+          <ngxsmk-text variant="inherit" color="inherit" style="margin:0">
             {{ 'utilities.visibleLabel' | translate }}{{ 'utilities.extraDescription' | translate }}
-          </p>
+          </ngxsmk-text>
         }
-        <p class="ngxsmk-demo-hint">
+        <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint">
           {{ 'utilities.toggleCompareHint' | translate }}
-        </p>
+        </ngxsmk-text>
       </div>
     </showcase-example>
 
@@ -77,7 +109,7 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
       [component]="NgxsmkButton"
     >
       <div class="ngxsmk-sc-surface" style="flex: 1 1 100%">
-        <p style="margin:0 0 .5rem">
+        <ngxsmk-text variant="inherit" color="inherit" style="margin:0 0 .5rem">
           <button ngxsmk-button size="sm" (click)="focusTrapped.update((v) => !v)">
             {{
               'utilities.trapIs'
@@ -89,16 +121,16 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
                     }
             }}
           </button>
-        </p>
+        </ngxsmk-text>
         <div [ngxsmkFocusTrap]="focusTrapped()" class="ngxsmk-trap-box">
           <button ngxsmk-button size="sm">{{ 'utilities.first' | translate }}</button>
           <button ngxsmk-button size="sm">{{ 'utilities.middle' | translate }}</button>
           <button ngxsmk-button size="sm">{{ 'utilities.last' | translate }}</button>
           <a ngxsmk-link href="#">{{ 'utilities.focusableLink' | translate }}</a>
         </div>
-        <p class="ngxsmk-demo-hint">
+        <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint">
           {{ 'utilities.trapHint' | translate }}
-        </p>
+        </ngxsmk-text>
       </div>
     </showcase-example>
 
@@ -125,9 +157,9 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
             {{ 'utilities.popoverCloseText' | translate }}
           </div>
         }
-        <p class="ngxsmk-demo-hint">
+        <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint">
           {{ 'utilities.clickOutsideHint' | translate }}
-        </p>
+        </ngxsmk-text>
       </div>
     </showcase-example>
 
@@ -136,16 +168,17 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
       [description]="'utilities.keyboardShortcutDesc' | translate"
       [code]="codeShortcut"
       [component]="NgxsmkKeyboardShortcut"
+      apiSelector="[ngxsmkKeyboardShortcut]"
     >
       <div class="ngxsmk-sc-surface" style="flex: 1 1 100%">
-        <p style="margin:0">
-          Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd>
+        <ngxsmk-text variant="inherit" color="inherit" style="margin:0">
+          Press <kbd ngxsmk-kbd>Ctrl</kbd> + <kbd ngxsmk-kbd>Shift</kbd> + <kbd ngxsmk-kbd>L</kbd>
           <span ngxsmkKeyboardShortcut="ctrl+shift+l" (shortcutPressed)="onShortcut()"></span>
-        </p>
-        <p style="margin:.5rem 0 0">
+        </ngxsmk-text>
+        <ngxsmk-text variant="inherit" color="inherit" style="margin:.5rem 0 0">
           {{ 'utilities.triggered' | translate: { count: shortcutCount() } }}
           <span class="ngxsmk-demo-log">{{ shortcutLog() }}</span>
-        </p>
+        </ngxsmk-text>
       </div>
     </showcase-example>
 
@@ -153,10 +186,11 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
       [title]="'utilities.copyToClipboard' | translate"
       [description]="'utilities.copyToClipboardDesc' | translate"
       [code]="codeCopy"
-      [component]="NgxsmkButton"
+      [component]="NgxsmkCopyToClipboard"
+      apiSelector="[ngxsmkCopyToClipboard]"
     >
       <div class="ngxsmk-sc-surface" style="flex: 1 1 100%">
-        <code class="ngxsmk-demo-code">npm install @ngxsmk/core</code>
+        <code ngxsmk-code class="ngxsmk-demo-code">npm install @ngxsmk/core</code>
         <button
           ngxsmk-button
           size="sm"
@@ -167,7 +201,9 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
           {{ copied() ? ('utilities.copied' | translate) : ('utilities.copy' | translate) }}
         </button>
         @if (copied()) {
-          <p class="ngxsmk-demo-hint">{{ 'utilities.copiedHint' | translate }}</p>
+          <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint">{{
+            'utilities.copiedHint' | translate
+          }}</ngxsmk-text>
         }
       </div>
     </showcase-example>
@@ -176,7 +212,8 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
       [title]="'utilities.scrollLock' | translate"
       [description]="'utilities.scrollLockDesc' | translate"
       [code]="codeScrollLock"
-      [component]="NgxsmkButton"
+      [component]="NgxsmkScrollLock"
+      apiSelector="[ngxsmkScrollLock]"
     >
       <div class="ngxsmk-sc-surface" style="flex: 1 1 100%">
         <button
@@ -196,9 +233,9 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
                   }
           }}
         </button>
-        <p class="ngxsmk-demo-hint">
+        <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint">
           {{ 'utilities.scrollHint' | translate }}
-        </p>
+        </ngxsmk-text>
       </div>
     </showcase-example>
 
@@ -207,15 +244,16 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
       [description]="'utilities.resizeObserverDesc' | translate"
       [code]="codeResize"
       [component]="NgxsmkResizeObserver"
+      apiSelector="[ngxsmkResizeObserver]"
     >
       <div class="ngxsmk-sc-surface" style="flex: 1 1 100%">
         <div class="ngxsmk-resize-box" ngxsmkResizeObserver (sizeChanged)="onResize($event)">
           {{ 'utilities.dragCornerResize' | translate }}
         </div>
-        <p class="ngxsmk-demo-hint">
+        <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint">
           {{ 'utilities.currentSizeLabel' | translate
           }}<strong>{{ size().width }} × {{ size().height }}px</strong>
-        </p>
+        </ngxsmk-text>
       </div>
     </showcase-example>
 
@@ -224,6 +262,7 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
       [description]="'utilities.intersectionObserverDesc' | translate"
       [code]="codeIntersection"
       [component]="NgxsmkIntersectionObserver"
+      apiSelector="[ngxsmkIntersectionObserver]"
     >
       <div class="ngxsmk-sc-surface" style="flex: 1 1 100%">
         <div class="ngxsmk-scroll-window">
@@ -250,17 +289,20 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
       [description]="'utilities.mediaQueryDesc' | translate"
       [code]="codeMediaQuery"
       [component]="NgxsmkMediaQuery"
+      apiSelector="[ngxsmkMediaQuery]"
     >
       <div class="ngxsmk-sc-surface" style="flex: 1 1 100%">
         <div ngxsmkMediaQuery="(min-width: 768px)"></div>
-        <p style="margin:0">
+        <ngxsmk-text variant="inherit" color="inherit" style="margin:0">
           {{ 'utilities.viewportIsLabel' | translate }}
           <strong>{{
             mediaMatches() ? ('utilities.desktop' | translate) : ('utilities.narrow' | translate)
           }}</strong
           >.
-        </p>
-        <p class="ngxsmk-demo-hint">{{ 'utilities.resizeHint' | translate }}</p>
+        </ngxsmk-text>
+        <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint">{{
+          'utilities.resizeHint' | translate
+        }}</ngxsmk-text>
       </div>
     </showcase-example>
 
@@ -269,6 +311,7 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
       [description]="'utilities.mediaThemeDesc' | translate"
       [code]="codeMediaTheme"
       [component]="NgxsmkMediaTheme"
+      apiSelector="[ngxsmkMediaTheme]"
     >
       <div class="ngxsmk-sc-surface" style="flex: 1 1 100%">
         <div
@@ -282,7 +325,9 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
             prefersDark() ? ('utilities.dark' | translate) : ('utilities.none' | translate)
           }}</strong>
         </div>
-        <p class="ngxsmk-demo-hint">{{ 'utilities.mediaThemeHint' | translate }}</p>
+        <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint">{{
+          'utilities.mediaThemeHint' | translate
+        }}</ngxsmk-text>
       </div>
     </showcase-example>
 
@@ -316,17 +361,102 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
           <div class="ngxsmk-scroll-spacer">{{ 'utilities.cardsScrollDown' | translate }}</div>
           @for (item of lazyCards; track item.id) {
             <ngxsmk-lazy-load class="ngxsmk-lazy-slot">
-              <div class="ngxsmk-lazy-card">
+              <ngxsmk-card class="ngxsmk-lazy-card">
                 <div class="ngxsmk-lazy-card__thumb" [style.background]="item.color"></div>
                 <div class="ngxsmk-lazy-card__body">
                   <strong>{{ item.title }}</strong>
                   <span>{{ 'utilities.renderedOnScroll' | translate }}</span>
                 </div>
-              </div>
+              </ngxsmk-card>
             </ngxsmk-lazy-load>
           }
           <div class="ngxsmk-scroll-spacer">{{ 'utilities.endOfFeed' | translate }}</div>
         </div>
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Let & RxLet"
+      anchor="let"
+      description="Structural directives for binding computed template variables and RxJS Observables without extra async pipes."
+      [code]="codeLet"
+      [component]="NgxsmkLet"
+      apiSelector="[ngxsmkLet]"
+    >
+      <div class="ngxsmk-sc-surface" style="display:flex;flex-direction:column;gap:0.5rem;">
+        <div *ngxsmkLet="shortcutCount() + 42 as computedTotal">
+          <code ngxsmk-code>*ngxsmkLet</code> bound local value:
+          <strong>{{ computedTotal }}</strong>
+        </div>
+        <div *ngxsmkRxLet="sampleStream$ as streamMsg">
+          <code ngxsmk-code>*ngxsmkRxLet</code> bound Observable: <strong>{{ streamMsg }}</strong>
+        </div>
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Animation Directives"
+      anchor="animation"
+      description="Motion primitives for hover spring physics, press feedback, 3D tilt cards, and animated number tickers."
+      [code]="codeAnimation"
+      [component]="NgxsmkAnimate"
+      apiSelector="[ngxsmkAnimate]"
+    >
+      <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;width:100%;">
+        <div
+          ngxsmkAnimate
+          [animateInitial]="{ opacity: 0, y: 8 }"
+          [animateTarget]="{ opacity: 1, y: 0 }"
+          ngxsmkHover
+          [hoverScale]="1.06"
+          ngxsmkPress
+          [pressScale]="0.96"
+          style="padding:0.9rem 1.25rem;border:1px solid var(--ngxsmk-color-outline);border-radius:10px;background:var(--ngxsmk-color-surface);cursor:pointer;user-select:none;"
+        >
+          Hover &amp; Press me
+        </div>
+        <div
+          [ngxsmkTiltCard]="10"
+          style="padding:0.9rem 1.25rem;border:1px solid var(--ngxsmk-color-outline);border-radius:10px;background:var(--ngxsmk-color-surface);"
+        >
+          <strong>3D Tilt Card</strong>
+          <div style="font-size:0.78rem;opacity:0.7;">Move pointer across surface</div>
+        </div>
+        <div
+          style="padding:0.9rem 1.25rem;border:1px solid var(--ngxsmk-color-outline);border-radius:10px;background:var(--ngxsmk-color-surface);"
+        >
+          <div style="font-size:0.72rem;opacity:0.7;">Number Ticker</div>
+          <strong
+            style="font-size:1.35rem;"
+            [ngxsmkNumberTicker]="tickerTarget()"
+            numberTickerSuffix="+"
+          >
+          </strong>
+          <button
+            ngxsmk-button
+            size="sm"
+            variant="ghost"
+            style="margin-left:0.5rem;"
+            (click)="bumpTicker()"
+          >
+            +50
+          </button>
+        </div>
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Playground Container"
+      anchor="playground"
+      description="Responsive viewport & dark-mode preview frame for isolating live component demos."
+      [code]="codePlayground"
+      [component]="NgxsmkPlayground"
+    >
+      <div style="width: 100%;">
+        <ngxsmk-playground>
+          <button preview ngxsmk-button [disabled]="previewDisabled()">Primary Action</button>
+          <ngxsmk-checkbox knobs [(checked)]="previewDisabled">Disable button</ngxsmk-checkbox>
+        </ngxsmk-playground>
       </div>
     </showcase-example>
   `,
@@ -434,8 +564,8 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
         color 0.2s;
     }
 
-    .ngxsmk-observe-target.is-visible {
-      background: var(--ngxsmk-color-primary, #4f46e5);
+    .ngxsmk-observe-target.ngxsmk-is-visible {
+      background: var(--ngxsmk-color-primary, var(--brand-accent));
       color: #fff;
       border-color: transparent;
     }
@@ -497,13 +627,32 @@ import { NgxsmkLazyLoad } from '@ngxsmk/core/lazy-load';
   `,
 })
 export class UtilitiesPage {
+  protected readonly examples = viewChildren(ShowcaseExample);
   protected readonly NgxsmkButton = NgxsmkButton;
+  protected readonly NgxsmkVisuallyHidden = NgxsmkVisuallyHidden;
+  protected readonly NgxsmkCopyToClipboard = NgxsmkCopyToClipboard;
+  protected readonly NgxsmkScrollLock = NgxsmkScrollLock;
   protected readonly NgxsmkKeyboardShortcut = NgxsmkKeyboardShortcut;
   protected readonly NgxsmkResizeObserver = NgxsmkResizeObserver;
   protected readonly NgxsmkIntersectionObserver = NgxsmkIntersectionObserver;
   protected readonly NgxsmkMediaQuery = NgxsmkMediaQuery;
   protected readonly NgxsmkMediaTheme = NgxsmkMediaTheme;
   protected readonly NgxsmkLazyLoad = NgxsmkLazyLoad;
+  protected readonly NgxsmkLet = NgxsmkLet;
+  protected readonly NgxsmkAnimate = NgxsmkAnimate;
+  protected readonly NgxsmkPlayground = NgxsmkPlayground;
+
+  protected readonly sampleStream$ = of('Live stream value emitted');
+  protected readonly tickerTarget = signal(235);
+
+  protected bumpTicker(): void {
+    this.tickerTarget.update((v) => v + 50);
+  }
+
+  protected readonly codeLet = `<div *ngxsmkLet="count() + 1 as next">Next: {{ next }}</div>\n<div *ngxsmkRxLet="stream$ as msg">{{ msg }}</div>`;
+  protected readonly codeAnimation = `<div ngxsmkHover [hoverScale]="1.06" ngxsmkPress [pressScale]="0.96">Interactive card</div>\n<div [ngxsmkTiltCard]="10">3D Tilt Card</div>\n<strong [ngxsmkNumberTicker]="235" numberTickerSuffix="+"></strong>`;
+  protected readonly previewDisabled = signal(false);
+  protected readonly codePlayground = `<ngxsmk-playground>\n  <button preview ngxsmk-button>Primary Action</button>\n  <span knobs>Button settings</span>\n</ngxsmk-playground>`;
 
   protected readonly showHidden = signal(true);
   protected readonly focusTrapped = signal(true);
@@ -588,7 +737,7 @@ export class UtilitiesPage {
 </ngxsmk-lazy-load>`;
 
   protected readonly lazyCards = [
-    { id: 1, title: 'Card Alpha', color: 'linear-gradient(135deg,#4f46e5,#22d3ee)' },
+    { id: 1, title: 'Card Alpha', color: 'linear-gradient(135deg,var(--brand-accent),#22d3ee)' },
     { id: 2, title: 'Card Bravo', color: 'linear-gradient(135deg,#16a34a,#a3e635)' },
     { id: 3, title: 'Card Charlie', color: 'linear-gradient(135deg,#f59e0b,#ef4444)' },
     { id: 4, title: 'Card Delta', color: 'linear-gradient(135deg,#a855f7,#ec4899)' },

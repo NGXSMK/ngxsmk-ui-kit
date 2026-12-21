@@ -57,7 +57,7 @@ import { ChangeDetectionStrategy, Component, input, model, output } from '@angul
       display: flex;
       flex-direction: column;
       box-shadow: var(--ngxsmk-shadow-xl);
-      animation: ngxsmk-slide-in 200ms var(--ngxsmk-ease-out);
+      animation: ngxsmk-slide-in var(--ngxsmk-duration-normal, 200ms) var(--ngxsmk-ease-out);
     }
     .ngxsmk-mobile-nav__header {
       display: flex;
@@ -101,6 +101,10 @@ import { ChangeDetectionStrategy, Component, input, model, output } from '@angul
       to {
         transform: translateX(0);
       }
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -160,6 +164,10 @@ export class NgxsmkMobileNav {
     }
     .ngxsmk-mobile-nav-toggle__btn:hover {
       background: var(--ngxsmk-color-surface-hover);
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

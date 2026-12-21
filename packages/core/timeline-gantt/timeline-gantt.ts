@@ -35,6 +35,9 @@ export interface GanttItem {
   styles: `
     :host {
       display: block;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       font-family: var(--ngxsmk-font-sans);
       font-size: var(--ngxsmk-text-body-sm-size);
     }
@@ -50,6 +53,11 @@ export interface GanttItem {
       font-weight: 500;
       color: var(--ngxsmk-color-on-surface);
       flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      .ngxsmk-timeline-gantt__label {
+        width: 6.5rem;
+      }
     }
     .ngxsmk-timeline-gantt__bar-track {
       flex: 1;

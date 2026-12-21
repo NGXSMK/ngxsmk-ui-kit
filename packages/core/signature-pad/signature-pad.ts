@@ -124,6 +124,10 @@ import { ngxsmkUniqueId } from '@ngxsmk/core/util';
       opacity: 0.4;
       cursor: not-allowed;
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
 })
 export class NgxsmkSignaturePad extends CvaBase<string> implements NgxsmkFormFieldControl {

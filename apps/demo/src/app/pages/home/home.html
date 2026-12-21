@@ -5,7 +5,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
     "name": "NGXSMK UI Kit",
-    "description": "An Angular UI kit built on signals. 150+ zoneless standalone primitives, unified token theming, and built-in AI agent tooling.",
+    "description": "An Angular UI kit built on signals. 260+ zoneless standalone primitives, unified token theming, and built-in AI agent tooling.",
     "url": "https://ngxsmk.github.io/ngxsmk-ui-kit",
     "programmingLanguage": "TypeScript",
     "runtimePlatform": "Angular",
@@ -14,241 +14,314 @@
   }
 </script>
 
-<div class="home">
+<main id="main-content" class="home">
   <!-- ══════════════════════════════════════════════════════════
-       1. HERO SECTION (Matching ngxsmk-datepicker)
+       1. HERO SECTION — Editorial Precision
        ══════════════════════════════════════════════════════════ -->
   <section class="hero-section" aria-label="NGXSMK UI Kit Hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+
     <div class="hero-content">
-      <!-- Release Badge -->
       <div class="version-badge">
-        <span class="pulse-dot"></span>
-        <span class="badge-tag">v{{ appVersion }}</span>
-        <span class="badge-divider">·</span>
-        <span class="badge-text">Angular 17.3–22 &amp; Zoneless Native</span>
+        <ngxsmk-status-dot
+          variant="online"
+          class="status-dot"
+          aria-hidden="true"
+        ></ngxsmk-status-dot>
+        <ngxsmk-badge variant="secondary" class="badge-tag">v{{ appVersion }}</ngxsmk-badge>
+        <span class="badge-divider" aria-hidden="true">/</span>
+        <span class="badge-text">Angular 17.3–22 · Zoneless Native</span>
       </div>
 
-      <!-- Main Title -->
-      <h1 class="hero-title">Angular components built on signals</h1>
+      <h1 class="hero-title">Angular UI<br /><span>built on signals.</span></h1>
 
-      <p class="hero-lead">
-        Choose from 150+ standalone Angular components. Import the ones your app needs, then theme
-        them together with shared design tokens.
-      </p>
+      <ngxsmk-text variant="inherit" color="inherit" class="hero-lead">
+        Build with 260+ standalone Angular components. Import only what you use, customize with CSS
+        variables, and run without Zone.js.
+      </ngxsmk-text>
 
-      <!-- CTAs and Install Command -->
-      <div class="hero-actions">
-        <a class="btn btn-primary" routerLink="/showcase/explorer">
-          <span>Explore Components</span>
+      <ngxsmk-flex align="center" gap="var(--ngxsmk-space-2)" wrap class="hero-actions">
+        <a ngxsmk-button variant="primary" class="btn btn-primary" routerLink="/showcase/explorer">
+          <span>Explore components</span>
           <svg
-            class="btn-icon"
-            width="16"
-            height="16"
+            width="15"
+            height="15"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="2.5"
+            stroke-width="2.2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            aria-hidden="true"
           >
             <line x1="5" y1="12" x2="19" y2="12"></line>
             <polyline points="12 5 19 12 12 19"></polyline>
           </svg>
         </a>
+        <a ngxsmk-button variant="outline" class="btn btn-outline" routerLink="/docs">
+          <span>Documentation</span>
+        </a>
         <a
-          class="btn btn-outline"
+          ngxsmk-button
+          variant="ghost"
+          class="btn btn-ghost"
           href="https://stackblitz.com/github/NGXSMK/ngxsmk-ui-kit/tree/main/examples/quickstart?file=src%2Fapp%2Fapp.ts"
           target="_blank"
           rel="noopener noreferrer"
         >
-          <svg
-            class="btn-icon"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-          </svg>
-          <span>Open in StackBlitz</span>
+          <span>StackBlitz ↗</span>
         </a>
-        <a class="btn btn-ghost" routerLink="/templates">
-          <span>Page Templates</span>
-        </a>
+      </ngxsmk-flex>
 
-        <!-- Quick Copy Box -->
-        <button
-          type="button"
-          class="quick-install-box"
-          (click)="copyInstallCommand()"
-          [attr.aria-label]="
-            hasCopiedInstall()
-              ? 'Copied install command'
-              : 'Copy install command: ' + installCommand
-          "
-        >
-          <span class="install-prompt">$</span>
-          <code class="install-cmd">{{ installCommand }}</code>
-          <span class="copy-trigger" aria-hidden="true">
-            @if (hasCopiedInstall()) {
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#10b981"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-            } @else {
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-            }
-          </span>
-        </button>
-      </div>
+      <button
+        ngxsmk-button
+        variant="ghost"
+        size="sm"
+        type="button"
+        class="quick-install-box"
+        (click)="copyInstallCommand()"
+        [attr.aria-label]="
+          hasCopiedInstall() ? 'Copied install command' : 'Copy install command: ' + installCommand
+        "
+      >
+        <span class="install-prompt" aria-hidden="true">$</span>
+        <code ngxsmk-code class="install-cmd">{{ installCommand }}</code>
+        <span class="copy-trigger" aria-hidden="true">
+          @if (hasCopiedInstall()) {
+            <span class="copy-done">Copied</span>
+          } @else {
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          }
+        </span>
+      </button>
     </div>
 
-    <!-- Interactive Live Showcase Card (matching ngxsmk-datepicker) -->
-    <div class="showcase-card">
-      <header class="workbench-intro">
-        <h2>Component workbench</h2>
-        <p>Choose a component, try its controls, and copy the markup.</p>
-      </header>
-      <div class="showcase-bar">
-        <!-- Segmented Mode Control -->
-        <div class="mode-tabs" role="tablist" aria-label="Showcase mode switcher">
-          <button
-            type="button"
-            role="tab"
-            class="tab-btn"
-            [class.active]="sandboxTab() === 'button'"
-            [attr.aria-selected]="sandboxTab() === 'button'"
-            (click)="sandboxTab.set('button')"
-          >
-            Button
-          </button>
-          <button
-            type="button"
-            role="tab"
-            class="tab-btn"
-            [class.active]="sandboxTab() === 'badge'"
-            [attr.aria-selected]="sandboxTab() === 'badge'"
-            (click)="sandboxTab.set('badge')"
-          >
-            Badge
-          </button>
-          <button
-            type="button"
-            role="tab"
-            class="tab-btn"
-            [class.active]="sandboxTab() === 'switch'"
-            [attr.aria-selected]="sandboxTab() === 'switch'"
-            (click)="sandboxTab.set('switch')"
-          >
-            Switch
-          </button>
-          <button
-            type="button"
-            role="tab"
-            class="tab-btn"
-            [class.active]="sandboxTab() === 'stat'"
-            [attr.aria-selected]="sandboxTab() === 'stat'"
-            (click)="sandboxTab.set('stat')"
-          >
-            Stat
-          </button>
-          <button
-            type="button"
-            role="tab"
-            class="tab-btn"
-            [class.active]="sandboxTab() === 'checkbox'"
-            [attr.aria-selected]="sandboxTab() === 'checkbox'"
-            (click)="sandboxTab.set('checkbox')"
-          >
-            Checkbox
-          </button>
-          <button
-            type="button"
-            role="tab"
-            class="tab-btn"
-            [class.active]="sandboxTab() === 'input'"
-            [attr.aria-selected]="sandboxTab() === 'input'"
-            (click)="sandboxTab.set('input')"
-          >
-            Input
-          </button>
-        </div>
+    <!-- Live Interactive Component Workbench -->
+    <ngxsmk-card class="showcase-card">
+      <header class="workbench-head">
+        <ngxsmk-flex align="center" gap="var(--ngxsmk-space-2)" class="workbench-meta">
+          <span class="workbench-label">Component preview</span>
+          <span class="live-indicator">
+            <ngxsmk-status-dot
+              variant="online"
+              class="live-dot"
+              aria-hidden="true"
+            ></ngxsmk-status-dot>
+            Live
+          </span>
+        </ngxsmk-flex>
 
-        <div class="live-indicator" title="Live Sandbox">
-          <span class="live-dot"></span>
-          <span class="live-text">Live</span>
+        <div class="preset-strip" role="group" aria-label="Switch live theme preset">
+          @for (p of presetList; track p.name) {
+            <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
+              iconOnly
+              type="button"
+              class="preset-dot-btn"
+              [attr.aria-pressed]="activePreset() === p.name"
+              [class.preset-dot-btn--active]="activePreset() === p.name"
+              (click)="applyPreset(p.name)"
+              [title]="'Apply ' + p.label + ' theme'"
+              [attr.aria-label]="'Apply ' + p.label + ' theme'"
+            >
+              <span class="preset-swatch" [style.background]="p.primary"></span>
+            </button>
+          }
+        </div>
+      </header>
+
+      <div class="showcase-bar">
+        <div ngxsmkButtonGroup class="mode-tabs" role="group" aria-label="Component preview">
+          @for (tab of previewTabs; track tab) {
+            <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
+              type="button"
+              class="tab-btn"
+              [class.active]="sandboxTab() === tab"
+              [attr.aria-pressed]="sandboxTab() === tab"
+              (click)="sandboxTab.set(tab); hasCopiedSnippet.set(false)"
+            >
+              {{ tab }}
+            </button>
+          }
         </div>
       </div>
 
-      <!-- Preview Stage -->
-      <div class="showcase-stage">
+      <!-- Preview Canvas -->
+      <div class="showcase-stage" [class.ngxsmk-dot-grid]="sandboxTab() !== 'chart'">
         @switch (sandboxTab()) {
+          @case ('chart') {
+            <div class="trend-preview">
+              <div class="trend-heading">
+                <div>
+                  <span class="trend-label">Page views</span>
+                  <strong>{{ visitTotal }}</strong>
+                </div>
+                <div ngxsmkButtonGroup class="control-pills" role="group" aria-label="Chart style">
+                  @for (style of chartStyles; track style) {
+                    <button
+                      ngxsmk-button
+                      variant="ghost"
+                      size="sm"
+                      class="control-pill"
+                      type="button"
+                      [attr.aria-pressed]="chartVariant() === style"
+                      [class.control-pill--on]="chartVariant() === style"
+                      (click)="chartVariant.set(style)"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        width="15"
+                        height="15"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                      >
+                        <path
+                          [attr.d]="
+                            style === 'area' ? 'M1 12L6 6L9 9L15 2' : 'M3 13V9M8 13V3M13 13V6'
+                          "
+                        />
+                      </svg>
+                      {{ style }}
+                    </button>
+                  }
+                </div>
+              </div>
+              <div class="trend-plot">
+                <ngxsmk-sparkline
+                  [variant]="chartVariant()"
+                  [data]="visits"
+                  [width]="440"
+                  [height]="108"
+                  [strokeWidth]="2.5"
+                  [fillOpacity]="0.3"
+                  label="Example daily page views for June"
+                />
+              </div>
+              <div class="trend-axis">
+                <span>Jun 1</span><span>Jun 10</span><span>Jun 20</span><span>Jun 30</span>
+              </div>
+            </div>
+          }
           @case ('button') {
             <div class="stage-interactive">
               <div class="stage-controls">
-                <span class="control-label">Variant:</span>
-                <div class="control-pills">
+                <div
+                  ngxsmkButtonGroup
+                  class="control-pills"
+                  role="group"
+                  aria-label="Button variant"
+                >
                   <button
+                    ngxsmk-button
+                    variant="ghost"
+                    size="sm"
                     type="button"
                     class="control-pill"
+                    [attr.aria-pressed]="sandboxVariant() === 'primary'"
                     [class.control-pill--on]="sandboxVariant() === 'primary'"
                     (click)="sandboxVariant.set('primary')"
                   >
                     Primary
                   </button>
                   <button
+                    ngxsmk-button
+                    variant="ghost"
+                    size="sm"
                     type="button"
                     class="control-pill"
+                    [attr.aria-pressed]="sandboxVariant() === 'secondary'"
                     [class.control-pill--on]="sandboxVariant() === 'secondary'"
                     (click)="sandboxVariant.set('secondary')"
                   >
                     Secondary
                   </button>
                   <button
+                    ngxsmk-button
+                    variant="ghost"
+                    size="sm"
                     type="button"
                     class="control-pill"
+                    [attr.aria-pressed]="sandboxVariant() === 'outline'"
                     [class.control-pill--on]="sandboxVariant() === 'outline'"
                     (click)="sandboxVariant.set('outline')"
                   >
                     Outline
                   </button>
                   <button
+                    ngxsmk-button
+                    variant="ghost"
+                    size="sm"
                     type="button"
                     class="control-pill"
+                    [attr.aria-pressed]="sandboxVariant() === 'ghost'"
                     [class.control-pill--on]="sandboxVariant() === 'ghost'"
                     (click)="sandboxVariant.set('ghost')"
                   >
                     Ghost
                   </button>
                 </div>
+                <div ngxsmkButtonGroup class="control-pills" role="group" aria-label="Button size">
+                  <button
+                    ngxsmk-button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    class="control-pill"
+                    [attr.aria-pressed]="sandboxSize() === 'sm'"
+                    [class.control-pill--on]="sandboxSize() === 'sm'"
+                    (click)="sandboxSize.set('sm')"
+                  >
+                    SM
+                  </button>
+                  <button
+                    ngxsmk-button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    class="control-pill"
+                    [attr.aria-pressed]="sandboxSize() === 'md'"
+                    [class.control-pill--on]="sandboxSize() === 'md'"
+                    (click)="sandboxSize.set('md')"
+                  >
+                    MD
+                  </button>
+                  <button
+                    ngxsmk-button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    class="control-pill"
+                    [attr.aria-pressed]="sandboxSize() === 'lg'"
+                    [class.control-pill--on]="sandboxSize() === 'lg'"
+                    (click)="sandboxSize.set('lg')"
+                  >
+                    LG
+                  </button>
+                </div>
               </div>
               <div class="stage-component">
                 <button ngxsmk-button [variant]="sandboxVariant()" [size]="sandboxSize()">
-                  Explore Signals
+                  Deploy Signals
                 </button>
               </div>
             </div>
@@ -256,149 +329,191 @@
           @case ('badge') {
             <div class="stage-interactive">
               <div class="stage-controls">
-                <span class="control-label">Tone:</span>
-                <div class="control-pills">
+                <div ngxsmkButtonGroup class="control-pills" role="group" aria-label="Badge tone">
                   <button
+                    ngxsmk-button
+                    variant="ghost"
+                    size="sm"
                     type="button"
                     class="control-pill"
-                    [class.control-pill--on]="sandboxVariant() === 'primary'"
-                    (click)="sandboxVariant.set('primary')"
+                    [attr.aria-pressed]="badgeVariant() === 'primary'"
+                    [class.control-pill--on]="badgeVariant() === 'primary'"
+                    (click)="badgeVariant.set('primary')"
                   >
                     Primary
                   </button>
                   <button
+                    ngxsmk-button
+                    variant="ghost"
+                    size="sm"
                     type="button"
                     class="control-pill"
-                    [class.control-pill--on]="sandboxVariant() === 'outline'"
-                    (click)="sandboxVariant.set('outline')"
+                    [attr.aria-pressed]="badgeVariant() === 'outline'"
+                    [class.control-pill--on]="badgeVariant() === 'outline'"
+                    (click)="badgeVariant.set('outline')"
                   >
                     Outline
                   </button>
                 </div>
               </div>
               <div class="stage-component">
-                <ngxsmk-badge [variant]="sandboxVariant() === 'outline' ? 'outline' : 'primary'">
-                  Production Ready · Signals
+                <ngxsmk-badge [variant]="badgeVariant()">
+                  Signals Native · v{{ appVersion }}
                 </ngxsmk-badge>
               </div>
             </div>
           }
           @case ('switch') {
             <div class="stage-interactive">
-              <div
-                class="stage-component"
-                style="display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start"
-              >
+              <div class="stage-component stage-component--stack">
                 <ngxsmk-switch
                   [checked]="sandboxSwitchVal()"
                   (checkedChange)="sandboxSwitchVal.set($event)"
                 >
-                  {{ sandboxSwitchVal() ? 'Zoneless Mode Active' : 'Zoneless Mode Inactive' }}
+                  {{ sandboxSwitchVal() ? 'Zoneless Change Detection' : 'Legacy Zone Mode' }}
                 </ngxsmk-switch>
-                <ngxsmk-switch [checked]="true"> Fine-Grained Signal Reactivity </ngxsmk-switch>
+                <ngxsmk-switch [checked]="true">Fine-Grained Signal Graph</ngxsmk-switch>
               </div>
             </div>
           }
           @case ('checkbox') {
             <div class="stage-interactive">
-              <div
-                class="stage-component"
-                style="display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start"
-              >
+              <div class="stage-component stage-component--stack">
                 <ngxsmk-checkbox
                   [checked]="sandboxCheckboxVal()"
                   (checkedChange)="sandboxCheckboxVal.set($event)"
                 >
-                  100% Zoneless Signals Native
+                  Standalone Tree-Shakeable Imports
                 </ngxsmk-checkbox>
                 <ngxsmk-checkbox [checked]="true" disabled>
-                  Accessible WAI-ARIA Focus
+                  WCAG 2.2 Keyboard Focus Rings
                 </ngxsmk-checkbox>
               </div>
             </div>
           }
           @case ('input') {
             <div class="stage-interactive">
-              <div class="stage-component" style="width: 100%; max-width: 280px">
-                <input ngxsmkInput placeholder="Search 150+ components..." style="width: 100%" />
+              <div class="stage-component stage-component--wide">
+                <input
+                  ngxsmkInput
+                  aria-label="Sample input"
+                  placeholder="Type to update the signal"
+                  [(ngModel)]="sandboxInput"
+                />
               </div>
             </div>
           }
           @case ('stat') {
             <div class="stage-interactive">
               <div class="stage-component">
-                <ngxsmk-stat label="Render Latency" value="0.4ms" trend="up" change="+48% faster" />
+                <ngxsmk-stat label="Signal Throughput" value="7.4M/s" trend="up" delta="+8.2%" />
               </div>
             </div>
           }
         }
       </div>
 
-      <!-- Showcase Footer with Reactive Output & Snippet -->
+      <!-- Footer with State & Copyable Markup -->
       <div class="showcase-footer">
         <div class="output-preview">
-          <span class="output-label">State:</span>
+          <span class="output-label">signal()</span>
           <span class="output-val">{{ liveState() }}</span>
         </div>
 
-        <div
+        <button
+          ngxsmk-button
+          variant="ghost"
+          size="sm"
+          type="button"
           class="snippet-box"
           (click)="copySnippet()"
-          role="button"
-          tabindex="0"
-          (keydown.enter)="copySnippet()"
+          [attr.aria-label]="hasCopiedSnippet() ? 'Copied snippet' : 'Copy Angular snippet'"
         >
-          <code>{{ sandboxSnippet().split('\n')[0] }}</code>
-          <button
-            type="button"
-            class="snippet-copy-btn"
-            [attr.aria-label]="hasCopiedSnippet() ? 'Copied' : 'Copy snippet'"
-          >
+          <code ngxsmk-code>{{ sandboxSnippet().split('\n')[0] }}</code>
+          <span class="snippet-copy-tag">
             @if (hasCopiedSnippet()) {
-              <span class="copied-badge">Copied!</span>
+              Copied
             } @else {
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
+              Copy
             }
-          </button>
-        </div>
+          </span>
+        </button>
       </div>
+    </ngxsmk-card>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       2. PROOF / METRICS BAR
+       ══════════════════════════════════════════════════════════ -->
+  <section class="metrics-strip" aria-label="Engineering guarantees">
+    @for (badge of trustBadges; track badge.id) {
+      <div class="metric-cell">
+        <span class="metric-label">{{ badge.label }}</span>
+        <span class="metric-value">{{ badge.value }}</span>
+        <span class="metric-detail">{{ badge.detail }}</span>
+      </div>
+    }
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       2B. COMPONENT CATEGORY DIRECTORY
+       ══════════════════════════════════════════════════════════ -->
+  <section class="directory-section" aria-labelledby="directory-heading">
+    <div class="section-header section-header--split">
+      <div>
+        <span class="section-eyebrow">Catalog</span>
+        <ngxsmk-heading level="h2" id="directory-heading">Browse by category</ngxsmk-heading>
+      </div>
+      <a ngxsmk-button variant="outline" class="btn btn-outline" routerLink="/showcase/explorer"
+        >View full catalog →</a
+      >
+    </div>
+
+    <div class="directory-grid">
+      @for (cat of categoryCards; track cat.path) {
+        <a ngxsmk-link class="directory-card" [routerLink]="['/showcase', cat.path]">
+          <div class="directory-card__top">
+            <span class="directory-card__name">{{ cat.label }}</span>
+            <span class="directory-card__count">{{ cat.count }}</span>
+          </div>
+          <ngxsmk-text variant="inherit" color="inherit" class="directory-card__preview">{{
+            cat.preview
+          }}</ngxsmk-text>
+        </a>
+      }
     </div>
   </section>
 
   <!-- ══════════════════════════════════════════════════════════
-       2. BENTO GRID FEATURES (Matching ngxsmk-datepicker)
+       3. ARCHITECTURAL PILLARS — Hairline Bento Grid
        ══════════════════════════════════════════════════════════ -->
   <section class="bento-section" aria-labelledby="features-heading">
     <div class="section-header">
-      <h2 id="features-heading">Inside the kit</h2>
-      <p class="section-sub">
-        Explore the components, design tokens, and developer tools that fit together in an Angular
-        app.
-      </p>
+      <span class="section-eyebrow">Architecture</span>
+      <ngxsmk-heading level="h2" id="features-heading"
+        >Engineered for modern Angular</ngxsmk-heading
+      >
+      <ngxsmk-text variant="inherit" color="inherit" class="section-sub">
+        Every primitive is built from first principles on signals, pure CSS custom properties, and
+        strict secondary entry points.
+      </ngxsmk-text>
     </div>
 
     <div class="bento-grid">
       @for (f of features; track f.key) {
-        <div class="bento-card" [class]="'bento-' + f.key">
-          <div class="card-head">
-            <div class="card-icon" [attr.data-icon]="f.key">
+        <article class="bento-card">
+          <ngxsmk-flex
+            align="center"
+            gap="var(--ngxsmk-space-3)"
+            justify="between"
+            class="card-head"
+          >
+            <div class="card-icon" [attr.data-icon]="f.key" aria-hidden="true">
               @switch (f.key) {
                 @case ('signals') {
                   <svg
-                    width="22"
-                    height="22"
+                    width="18"
+                    height="18"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -411,8 +526,8 @@
                 }
                 @case ('zoneless') {
                   <svg
-                    width="22"
-                    height="22"
+                    width="18"
+                    height="18"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -426,8 +541,8 @@
                 }
                 @case ('tokens') {
                   <svg
-                    width="22"
-                    height="22"
+                    width="18"
+                    height="18"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -435,19 +550,14 @@
                     stroke-linecap="round"
                     stroke-linejoin="round"
                   >
-                    <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
-                    <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
-                    <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
-                    <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
-                    <path
-                      d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"
-                    ></path>
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 3v18M3 12h18"></path>
                   </svg>
                 }
                 @case ('a11y') {
                   <svg
-                    width="22"
-                    height="22"
+                    width="18"
+                    height="18"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -457,14 +567,13 @@
                   >
                     <circle cx="12" cy="5" r="2"></circle>
                     <path d="m4 11 4-2 4 1 4-1 4 2"></path>
-                    <path d="M10 15v6"></path>
-                    <path d="M14 15v6"></path>
+                    <path d="M10 15v6M14 15v6"></path>
                   </svg>
                 }
                 @case ('enterprise') {
                   <svg
-                    width="22"
-                    height="22"
+                    width="18"
+                    height="18"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -472,15 +581,15 @@
                     stroke-linecap="round"
                     stroke-linejoin="round"
                   >
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
                     <line x1="3" y1="9" x2="21" y2="9"></line>
                     <line x1="9" y1="21" x2="9" y2="9"></line>
                   </svg>
                 }
                 @case ('ai') {
                   <svg
-                    width="22"
-                    height="22"
+                    width="18"
+                    height="18"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -495,33 +604,37 @@
                 }
               }
             </div>
-            <span class="card-badge">{{ f.tag }}</span>
-          </div>
-          <h3 class="card-title">{{ f.title }}</h3>
-          <p class="card-desc">{{ f.desc }}</p>
-        </div>
+            <ngxsmk-badge variant="secondary" class="card-badge">{{ f.tag }}</ngxsmk-badge>
+          </ngxsmk-flex>
+          <ngxsmk-heading level="h3" class="card-title">{{ f.title }}</ngxsmk-heading>
+          <ngxsmk-text variant="inherit" color="inherit" class="card-desc">{{
+            f.desc
+          }}</ngxsmk-text>
+        </article>
       }
     </div>
   </section>
 
   <!-- ══════════════════════════════════════════════════════════
-       3. COMPARISON MATRIX (Matching ngxsmk-datepicker)
+       4. ARCHITECTURE COMPARISON
        ══════════════════════════════════════════════════════════ -->
-  <section class="comparison-section">
+  <section class="comparison-section" aria-labelledby="compare-heading">
     <div class="section-header">
-      <h2>Compare library features</h2>
-      <p class="section-sub">
-        Compare component architecture, styling, and tooling across Angular libraries.
-      </p>
+      <span class="section-eyebrow">Comparison</span>
+      <ngxsmk-heading level="h2" id="compare-heading">Built for the post-Zone era</ngxsmk-heading>
+      <ngxsmk-text variant="inherit" color="inherit" class="section-sub">
+        How NGXSMK compares on reactivity, theming architecture, bundle granularity, and AI agent
+        ergonomics.
+      </ngxsmk-text>
     </div>
 
-    <div class="matrix-card">
+    <ngxsmk-card class="matrix-card">
       <div class="matrix-table-wrap">
         <table class="matrix-table">
           <thead>
             <tr>
               <th scope="col">Capability</th>
-              <th scope="col" class="highlight-col">NGXSMK UI Kit</th>
+              <th scope="col" class="highlight-col">NGXSMK</th>
               <th scope="col">Angular Material</th>
               <th scope="col">PrimeNG</th>
             </tr>
@@ -531,93 +644,78 @@
               <tr>
                 <td class="feature-col">{{ row.capability }}</td>
                 <td class="highlight-col">
-                  <span class="badge-yes">{{ row.ngxsmk }}</span>
+                  <ngxsmk-badge variant="success" class="badge-yes">{{ row.ngxsmk }}</ngxsmk-badge>
                 </td>
                 <td>
-                  <span class="badge-mid">{{ row.material }}</span>
+                  <ngxsmk-badge variant="warning" class="badge-mid">{{
+                    row.material
+                  }}</ngxsmk-badge>
                 </td>
                 <td>
-                  <span class="badge-no">{{ row.primeng }}</span>
+                  <ngxsmk-badge variant="error" class="badge-no">{{ row.primeng }}</ngxsmk-badge>
                 </td>
               </tr>
             }
           </tbody>
         </table>
       </div>
-    </div>
+    </ngxsmk-card>
   </section>
 
   <!-- ══════════════════════════════════════════════════════════
-       4. CTA BANNER (Matching ngxsmk-datepicker)
+       5. EDITORIAL CTA BANNER
        ══════════════════════════════════════════════════════════ -->
   <section class="cta-banner" aria-labelledby="cta-heading">
     <div class="cta-content">
-      <h2 id="cta-heading">Add your first component</h2>
-      <p class="cta-lead">Follow the installation guide to bring the kit into your Angular app.</p>
+      <ngxsmk-heading level="h2" id="cta-heading">Start shipping in minutes</ngxsmk-heading>
+      <ngxsmk-text variant="inherit" color="inherit" class="cta-lead">
+        Install the core primitives and theme tokens, or explore ready-to-paste page templates.
+      </ngxsmk-text>
       <div class="cta-actions">
-        <a class="btn btn-primary" routerLink="/docs">Get Started Now</a>
+        <a ngxsmk-button variant="primary" class="btn btn-primary" routerLink="/docs"
+          >Read the Docs</a
+        >
+        <a ngxsmk-button variant="outline" class="btn btn-outline" routerLink="/templates"
+          >Browse Templates</a
+        >
         <a
-          class="btn btn-outline"
+          ngxsmk-button
+          variant="ghost"
+          class="btn btn-ghost"
           href="https://github.com/NGXSMK/ngxsmk-ui-kit"
           target="_blank"
           rel="noopener noreferrer"
         >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
-            ></path>
-          </svg>
-          <span>GitHub</span>
+          GitHub ↗
         </a>
       </div>
     </div>
-    <div
+
+    <button
+      ngxsmk-button
+      variant="ghost"
+      size="sm"
+      type="button"
       class="cta-terminal"
       (click)="copyInstallCommand()"
-      role="button"
-      tabindex="0"
-      (keydown.enter)="copyInstallCommand()"
+      [attr.aria-label]="hasCopiedInstall() ? 'Copied install command' : 'Copy install command'"
     >
       <div class="terminal-bar">
-        <span class="term-dot red"></span>
-        <span class="term-dot yellow"></span>
-        <span class="term-dot green"></span>
-        <span class="term-title">terminal</span>
+        <span class="term-title">shell</span>
+        <span class="term-copy">
+          @if (hasCopiedInstall()) {
+            <span class="term-copied">Copied ✓</span>
+          } @else {
+            <span>Copy</span>
+          }
+        </span>
       </div>
       <div class="terminal-body">
         <span class="term-prompt">$</span>
-        <span class="term-code">{{ installCommand }}</span>
-        <button
-          type="button"
-          class="term-copy"
-          [attr.aria-label]="hasCopiedInstall() ? 'Copied' : 'Copy command'"
-        >
-          @if (hasCopiedInstall()) {
-            <span class="term-copied">✓ Copied</span>
-          } @else {
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-          }
-        </button>
+        <code ngxsmk-code class="term-code">{{ installCommand }}</code>
       </div>
-    </div>
+    </button>
   </section>
-</div>
+</main>
+
+<demo-footer />

@@ -2,12 +2,26 @@
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
     "//#theme:css": {
-      "inputs": ["packages/theme/src/**/*", "tools/scripts/generate-theme-css.ts"],
+      "inputs": [
+        "packages/theme/src/**/*",
+        "packages/core/styles/**/*",
+        "tools/scripts/generate-theme-css.ts",
+        "!**/*.spec.ts"
+      ],
       "outputs": ["packages/theme/styles/*.css"]
     },
     "//#build:libs": {
       "dependsOn": ["//#theme:css"],
-      "inputs": ["packages/core/src/**/*", "packages/cdk/src/**/*", "packages/theme/src/**/*"],
+      "inputs": [
+        "packages/core/**/*",
+        "packages/cdk/**/*",
+        "packages/theme/**/*",
+        "angular.json",
+        "tsconfig.json",
+        "!**/*.spec.ts",
+        "!**/CHANGELOG.md",
+        "!**/README.md"
+      ],
       "outputs": ["dist/ngxsmk/core/**/*", "dist/ngxsmk/cdk/**/*", "dist/ngxsmk/theme/**/*"]
     },
     "//#build:mcp": {
@@ -17,7 +31,14 @@
     },
     "//#build:demo": {
       "dependsOn": ["//#build:libs"],
-      "inputs": ["apps/demo/src/**/*", "angular.json"],
+      "inputs": [
+        "apps/demo/src/**/*",
+        "apps/demo/public/**/*",
+        "apps/demo/tsconfig.app.json",
+        "packages/theme/styles/*.css",
+        "angular.json",
+        "tsconfig.json"
+      ],
       "outputs": ["dist/demo/**/*"]
     },
     "//#build": {
@@ -26,7 +47,7 @@
     },
     "test": {
       "dependsOn": ["//#build:libs"],
-      "inputs": ["packages/**/*.spec.ts"],
+      "inputs": ["packages/**/*.ts"],
       "outputs": []
     },
     "lint": {

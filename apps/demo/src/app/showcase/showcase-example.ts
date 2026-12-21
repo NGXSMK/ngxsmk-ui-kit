@@ -1,5 +1,22 @@
-import { Component, computed, input, signal, Type, reflectComponentType } from '@angular/core';
+import { NgxsmkCopyToClipboard } from '@ngxsmk/core/copy-to-clipboard';
+import { NgxsmkButtonGroup } from '@ngxsmk/core/button-group';
+import { NgxsmkHeading } from '@ngxsmk/core/heading';
+import { NgxsmkButton } from '@ngxsmk/core/button';
+import { NgxsmkCode } from '@ngxsmk/core/code';
+import { NgxsmkText } from '@ngxsmk/core/text';
+import { NgxsmkBadge } from '@ngxsmk/core/badge';
+import {
+  Component,
+  computed,
+  input,
+  signal,
+  Type,
+  type WritableSignal,
+  reflectComponentType,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { RouterLink } from '@angular/router';
 
 type ApiPanel = 'code' | 'api' | 'customize';
 
@@ -10,23 +27,39 @@ type ApiPanel = 'code' | 'api' | 'customize';
  * demo stays consistent.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'showcase-example',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [
+    RouterLink,
+    NgxsmkCopyToClipboard,
+    NgxsmkButtonGroup,
+    NgxsmkHeading,
+    NgxsmkButton,
+    NgxsmkCode,
+    NgxsmkText,
+    NgxsmkBadge,
+    TranslatePipe,
+  ],
   host: {
     '[attr.id]': 'elementId()',
+    tabindex: '-1',
   },
   template: `
     <div class="ngxsmk-sc-ex">
       <div class="ngxsmk-sc-ex__head">
         <div class="ngxsmk-sc-ex__heading">
           <div class="ngxsmk-sc-ex__title-row">
-            <h3 class="ngxsmk-sc-ex__title">{{ title() }}</h3>
+            <ngxsmk-heading level="h3" class="ngxsmk-sc-ex__title">{{ title() }}</ngxsmk-heading>
             @if (displaySelector()) {
               <button
+                ngxsmk-button
+                variant="ghost"
+                size="sm"
                 type="button"
                 class="ngxsmk-sc-ex__selector-pill"
-                (click)="copySelector()"
+                [ngxsmkCopyToClipboard]="displaySelector()"
+                (copied)="showCopied(copiedSelector)"
                 [title]="
                   copiedSelector()
                     ? ('showcaseExample.copied' | translate)
@@ -34,7 +67,7 @@ type ApiPanel = 'code' | 'api' | 'customize';
                 "
                 [attr.aria-label]="'Copy selector ' + displaySelector()"
               >
-                <code>{{ displaySelector() }}</code>
+                <code ngxsmk-code>{{ displaySelector() }}</code>
                 @if (copiedSelector()) {
                   <span class="ngxsmk-sc-ex__selector-copied">
                     <svg
@@ -67,11 +100,22 @@ type ApiPanel = 'code' | 'api' | 'customize';
             }
           </div>
           @if (description()) {
-            <p class="ngxsmk-sc-ex__desc">{{ description() }}</p>
+            <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-sc-ex__desc">{{
+              description()
+            }}</ngxsmk-text>
           }
         </div>
-        <div class="ngxsmk-sc-ex__viewports" role="group" aria-label="Preview viewport size">
+        <div
+          ngxsmkButtonGroup
+          class="ngxsmk-sc-ex__viewports"
+          role="group"
+          aria-label="Preview viewport size"
+        >
           <button
+            ngxsmk-button
+            variant="ghost"
+            size="sm"
+            iconOnly
             type="button"
             class="ngxsmk-sc-ex__vp-btn"
             [class.ngxsmk-sc-ex__vp-btn--active]="viewport() === 'full'"
@@ -94,6 +138,10 @@ type ApiPanel = 'code' | 'api' | 'customize';
             </svg>
           </button>
           <button
+            ngxsmk-button
+            variant="ghost"
+            size="sm"
+            iconOnly
             type="button"
             class="ngxsmk-sc-ex__vp-btn"
             [class.ngxsmk-sc-ex__vp-btn--active]="viewport() === 'tablet'"
@@ -115,6 +163,10 @@ type ApiPanel = 'code' | 'api' | 'customize';
             </svg>
           </button>
           <button
+            ngxsmk-button
+            variant="ghost"
+            size="sm"
+            iconOnly
             type="button"
             class="ngxsmk-sc-ex__vp-btn"
             [class.ngxsmk-sc-ex__vp-btn--active]="viewport() === 'mobile'"
@@ -151,6 +203,9 @@ type ApiPanel = 'code' | 'api' | 'customize';
       <div class="ngxsmk-sc-ex__actions">
         @if (code()) {
           <button
+            ngxsmk-button
+            variant="ghost"
+            size="sm"
             class="ngxsmk-sc-ex__tab"
             type="button"
             [class.ngxsmk-sc-ex__tab--active]="panel() === 'code'"
@@ -175,6 +230,9 @@ type ApiPanel = 'code' | 'api' | 'customize';
         }
         @if (component()) {
           <button
+            ngxsmk-button
+            variant="ghost"
+            size="sm"
             class="ngxsmk-sc-ex__tab"
             type="button"
             [class.ngxsmk-sc-ex__tab--active]="panel() === 'api'"
@@ -202,6 +260,9 @@ type ApiPanel = 'code' | 'api' | 'customize';
         }
         @if (customize()) {
           <button
+            ngxsmk-button
+            variant="ghost"
+            size="sm"
             class="ngxsmk-sc-ex__tab"
             type="button"
             [class.ngxsmk-sc-ex__tab--active]="panel() === 'customize'"
@@ -228,6 +289,9 @@ type ApiPanel = 'code' | 'api' | 'customize';
         }
         @if (code()) {
           <button
+            ngxsmk-button
+            variant="ghost"
+            size="sm"
             class="ngxsmk-sc-ex__tab ngxsmk-sc-ex__tab--stackblitz"
             type="button"
             (click)="openStackBlitz()"
@@ -251,9 +315,13 @@ type ApiPanel = 'code' | 'api' | 'customize';
         }
         @if (code()) {
           <button
+            ngxsmk-button
+            variant="ghost"
+            size="sm"
             class="ngxsmk-sc-ex__copy-btn"
             type="button"
-            (click)="copyPreviewCode()"
+            [ngxsmkCopyToClipboard]="code()"
+            (copied)="showCopied(copiedPreview)"
             [attr.aria-label]="'showcaseExample.copy' | translate"
           >
             @if (copiedPreview()) {
@@ -298,9 +366,13 @@ type ApiPanel = 'code' | 'api' | 'customize';
               <span>ANGULAR COMPONENT TEMPLATE</span>
             </div>
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               class="ngxsmk-sc-ex__code-copy"
               type="button"
-              (click)="copyCode()"
+              [ngxsmkCopyToClipboard]="code()"
+              (copied)="showCopied(copiedCode)"
               [attr.aria-label]="'showcaseExample.copyCode' | translate"
             >
               @if (copiedCode()) {
@@ -341,11 +413,12 @@ type ApiPanel = 'code' | 'api' | 'customize';
 
       @if (panel() === 'api' && component()) {
         <div class="ngxsmk-sc-ex__api">
+        @if (apiSelector() ?? metadata()?.selector; as selector) { <a class="ngxsmk-sc-ex__api-link" [routerLink]="['/api']" [queryParams]="{ q: selector }">{{ 'api.title' | translate }} →</a> }
           @if (inputs().length) {
-            <h4 class="ngxsmk-sc-ex__api-title">
+            <ngxsmk-heading level="h4" class="ngxsmk-sc-ex__api-title">
               <span class="ngxsmk-sc-ex__api-dot"></span>
               {{ 'showcaseExample.inputsProperties' | translate }}
-            </h4>
+            </ngxsmk-heading>
             <div class="ngxsmk-sc-ex__table-wrap">
               <table class="ngxsmk-sc-ex__table">
                 <thead>
@@ -359,13 +432,14 @@ type ApiPanel = 'code' | 'api' | 'customize';
                   @for (i of inputs(); track i.propName) {
                     <tr>
                       <td>
-                        <code>{{ i.propName }}</code>
+                        <code ngxsmk-code>{{ i.propName }}</code>
                       </td>
                       <td>
-                        <code>{{ i.templateName }}</code>
+                        <code ngxsmk-code>{{ i.templateName }}</code>
                       </td>
                       <td>
-                        <span
+                        <ngxsmk-badge
+                          variant="secondary"
                           class="ngxsmk-sc-ex__badge"
                           [class.ngxsmk-sc-ex__badge--model]="isModel(i.propName)"
                           [class.ngxsmk-sc-ex__badge--signal]="i.isSignal && !isModel(i.propName)"
@@ -377,7 +451,7 @@ type ApiPanel = 'code' | 'api' | 'customize';
                                 ? ('showcaseExample.signal' | translate)
                                 : ('showcaseExample.regular' | translate)
                           }}
-                        </span>
+                        </ngxsmk-badge>
                       </td>
                     </tr>
                   }
@@ -386,10 +460,10 @@ type ApiPanel = 'code' | 'api' | 'customize';
             </div>
           }
           @if (outputs().length) {
-            <h4 class="ngxsmk-sc-ex__api-title">
+            <ngxsmk-heading level="h4" class="ngxsmk-sc-ex__api-title">
               <span class="ngxsmk-sc-ex__api-dot ngxsmk-sc-ex__api-dot--amber"></span>
               {{ 'showcaseExample.outputsEvents' | translate }}
-            </h4>
+            </ngxsmk-heading>
             <div class="ngxsmk-sc-ex__table-wrap">
               <table class="ngxsmk-sc-ex__table">
                 <thead>
@@ -403,13 +477,18 @@ type ApiPanel = 'code' | 'api' | 'customize';
                   @for (o of outputs(); track o.propName) {
                     <tr>
                       <td>
-                        <code>{{ o.propName }}</code>
+                        <code ngxsmk-code>{{ o.propName }}</code>
                       </td>
                       <td>
-                        <code>{{ o.templateName }}</code>
+                        <code ngxsmk-code>{{ o.templateName }}</code>
                       </td>
                       <td>
-                        <span class="ngxsmk-sc-ex__badge ngxsmk-sc-ex__badge--event"> event </span>
+                        <ngxsmk-badge
+                          variant="secondary"
+                          class="ngxsmk-sc-ex__badge ngxsmk-sc-ex__badge--event"
+                        >
+                          event
+                        </ngxsmk-badge>
                       </td>
                     </tr>
                   }
@@ -417,11 +496,12 @@ type ApiPanel = 'code' | 'api' | 'customize';
               </table>
             </div>
           }
-          <p class="ngxsmk-sc-ex__api-note">
-            Customize through design tokens — override the component's <code>--ngxsmk-*</code>
+          <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-sc-ex__api-note">
+            Customize through design tokens — override the component's
+            <code ngxsmk-code>--ngxsmk-*</code>
             variables on the host element or at the theme level. Switch to the
             <strong>Customize</strong> tab for a concrete snippet.
-          </p>
+          </ngxsmk-text>
         </div>
       }
 
@@ -441,345 +521,267 @@ type ApiPanel = 'code' | 'api' | 'customize';
   styles: `
     :host {
       display: block;
-      scroll-margin-top: 5rem;
-    }
-
-    :host {
-      display: block;
-      container-type: inline-size;
+      min-inline-size: 0;
+      scroll-margin-top: calc(var(--header-height, 56px) + 1.25rem);
     }
 
     .ngxsmk-sc-ex {
-      position: relative;
-      margin-block-end: var(--ngxsmk-space-8);
-      background: var(--ngxsmk-color-surface);
-      border: 1px solid var(--ngxsmk-color-outline-variant);
-      border-radius: var(--ngxsmk-radius-lg);
-    }
-
-    .ngxsmk-sc-ex:focus-within {
-      z-index: 20;
+      margin-bottom: var(--ngxsmk-space-8);
+      box-shadow: var(--ngxsmk-card-shadow);
+      border: 1px solid var(--color-border);
+      border-radius: var(--ngxsmk-radius-xl);
+      background: var(--color-bg-card);
+      overflow: hidden;
     }
 
     .ngxsmk-sc-ex__head {
       display: flex;
-      flex-wrap: wrap;
       align-items: flex-start;
-      gap: var(--ngxsmk-space-4);
-      padding: var(--ngxsmk-space-5);
-    }
-
-    @container (min-width: 48rem) {
-      .ngxsmk-sc-ex {
-        display: grid;
-        grid-template-columns: minmax(12rem, 28%) minmax(0, 1fr);
-      }
-
-      .ngxsmk-sc-ex__head {
-        flex-direction: column;
-        border-inline-end: 1px solid var(--ngxsmk-color-outline-variant);
-      }
-
-      .ngxsmk-sc-ex > :nth-child(n + 3) {
-        grid-column: 1 / -1;
-        min-width: 0;
-      }
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.1rem 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-bg-card);
+      flex-wrap: wrap;
     }
 
     .ngxsmk-sc-ex__heading {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
       min-width: 0;
       flex: 1;
+      overflow-wrap: anywhere;
     }
 
     .ngxsmk-sc-ex__title-row {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 0.65rem;
+      gap: 0.6rem;
     }
 
-    .ngxsmk-sc-ex__title {
+    ngxsmk-heading.ngxsmk-sc-ex__title {
       margin: 0;
-      font-family: var(--font-family-display, sans-serif);
-      font-size: 1.08rem;
-      font-weight: 750;
+      font-size: var(--ngxsmk-text-title-md-size);
+      font-weight: 600;
       letter-spacing: -0.02em;
-      color: var(--color-text-main, #0f172a);
+      color: var(--color-text-main);
     }
 
     .ngxsmk-sc-ex__selector-pill {
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      padding: 0.2rem 0.6rem;
-      border-radius: 9999px;
-      background: rgba(99, 102, 241, 0.08);
-      border: 1px solid rgba(99, 102, 241, 0.25);
-      color: #6366f1;
-      font-size: 0.75rem;
-      font-weight: 600;
+      max-width: 100%;
+      min-height: var(--ngxsmk-control-height-sm);
+      padding: var(--ngxsmk-space-1) var(--ngxsmk-space-2);
+      border-radius: 5px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-sidebar);
+      color: var(--color-text-muted);
+      font-family: var(--font-family-mono);
+      font-size: 0.72rem;
       cursor: pointer;
-      transition: all 0.15s ease;
-      user-select: none;
+      transition:
+        border-color var(--ngxsmk-duration-fast) ease,
+        color var(--ngxsmk-duration-fast) ease;
     }
 
     .ngxsmk-sc-ex__selector-pill:hover {
-      background: rgba(99, 102, 241, 0.16);
-      border-color: #6366f1;
-      transform: translateY(-1px);
-    }
-
-    .ngxsmk-sc-ex__selector-pill code {
-      font-family: var(--font-family-mono, monospace);
-      font-size: 0.75rem;
-      color: inherit;
+      border-color: var(--color-border-light);
+      color: var(--color-text-main);
     }
 
     .ngxsmk-sc-ex__selector-copied {
       display: inline-flex;
       align-items: center;
       gap: 0.2rem;
-      color: #10b981;
-      font-weight: 700;
+      color: var(--brand-accent);
+      font-family: var(--font-family-body);
+      font-weight: 600;
+      font-size: 0.68rem;
+    }
+
+    .ngxsmk-sc-ex__selector-icon {
+      opacity: 0.65;
     }
 
     .ngxsmk-sc-ex__desc {
-      margin: 0.25rem 0 0;
-      font-size: 0.86rem;
-      line-height: 1.55;
-      color: var(--color-text-muted, #334155);
+      margin: 0;
+      max-width: 70ch;
+      font-size: var(--ngxsmk-text-body-md-size);
+      line-height: 1.5;
+      color: var(--color-text-muted);
     }
 
     .ngxsmk-sc-ex__viewports {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      padding: 3px;
-      border-radius: 9999px;
-      background: var(--color-bg-card, #ffffff);
-      border: 1px solid var(--color-border, #e2e8f0);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      padding: 2px;
+      border-radius: 7px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-sidebar);
+      gap: 2px;
+      flex-shrink: 0;
     }
 
     .ngxsmk-sc-ex__vp-btn {
+      width: var(--ngxsmk-control-height);
+      height: var(--ngxsmk-control-height-sm);
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--color-text-dim);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 2.25rem;
-      height: 2.25rem;
-      border: none;
-      border-radius: 9999px;
-      background: transparent;
-      color: var(--color-text-dim, #64748b);
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition:
+        background-color var(--ngxsmk-duration-fast) ease,
+        color var(--ngxsmk-duration-fast) ease;
     }
 
     .ngxsmk-sc-ex__vp-btn:hover {
-      color: var(--color-text-main, #0f172a);
+      color: var(--color-text-main);
     }
 
     .ngxsmk-sc-ex__vp-btn--active {
-      background: linear-gradient(
-        135deg,
-        var(--brand-primary, #6366f1),
-        var(--brand-primary-dark, #4f46e5)
-      );
-      color: #ffffff;
-      box-shadow: 0 2px 6px rgba(99, 102, 241, 0.35);
+      background: var(--color-bg-card);
+      color: var(--ngxsmk-color-primary);
+      box-shadow: var(--ngxsmk-shadow-sm);
     }
 
     .ngxsmk-sc-ex__preview {
-      position: relative;
-      z-index: 0;
-      padding: 2.25rem 1.75rem;
-      overflow: visible;
-      background-color: var(--color-bg-card, #ffffff);
-      background-color: color-mix(
-        in srgb,
-        var(--ngxsmk-color-primary) 4%,
-        var(--ngxsmk-color-surface)
-      );
-      display: grid;
+      padding: var(--ngxsmk-space-8) var(--ngxsmk-space-6);
+      background: var(--ngxsmk-color-background);
+      min-block-size: calc(3 * var(--ngxsmk-control-height));
       align-items: center;
-      min-height: 9rem;
-      min-width: 0;
-      transition: padding 0.2s ease;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
     }
 
     .ngxsmk-sc-ex__preview-content {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-      align-items: center;
       width: 100%;
       min-width: 0;
-      transition:
-        max-width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 0.25s ease;
+      box-sizing: border-box;
+      transition: max-width var(--ngxsmk-duration-normal) var(--ngxsmk-ease-out);
     }
 
     .ngxsmk-sc-ex__preview-content--tablet {
-      max-width: 768px !important;
-      margin: 0 auto;
-      border: 1px dashed color-mix(in srgb, var(--brand-primary, #6366f1) 40%, transparent);
-      border-radius: var(--radius-md, 12px);
-      padding: 1.5rem;
-      background: var(--color-bg-card, #ffffff);
-      box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.08);
+      max-width: 768px;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--ngxsmk-color-outline);
+      background: var(--ngxsmk-color-surface);
+      box-shadow: var(--ngxsmk-shadow-md);
     }
 
     .ngxsmk-sc-ex__preview-content--mobile {
-      max-width: 380px !important;
-      margin: 0 auto;
-      border: 1px dashed color-mix(in srgb, var(--brand-primary, #6366f1) 40%, transparent);
-      border-radius: var(--radius-lg, 16px);
-      padding: 1.5rem;
-      background: var(--color-bg-card, #ffffff);
-      box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.08);
-    }
-
-    /* Full-bleed demos: tables, AI, grids — don't shrink beside siblings. */
-    .ngxsmk-sc-ex__preview-content > .ngxsmk-sc-surface,
-    .ngxsmk-sc-ex__preview-content > .ngxsmk-sc-grid,
-    .ngxsmk-sc-ex__preview-content > .ngxsmk-sc-col,
-    .ngxsmk-sc-ex__preview-content > .ngxsmk-scroll-x,
-    .ngxsmk-sc-ex__preview-content > ngxsmk-data-table,
-    .ngxsmk-sc-ex__preview-content > ngxsmk-table,
-    .ngxsmk-sc-ex__preview-content > ngxsmk-ai-chat,
-    .ngxsmk-sc-ex__preview-content > ngxsmk-spreadsheet,
-    .ngxsmk-sc-ex__preview-content > ngxsmk-chat-layout,
-    .ngxsmk-sc-ex__preview-content > ngxsmk-kanban-board {
-      flex: 1 1 100%;
-      max-width: 100%;
-      min-width: 0;
-    }
-
-    .ngxsmk-sc-ex__copy-btn {
-      margin-inline-start: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.35rem 0.75rem;
-      border: 1px solid var(--color-border, #e2e8f0);
-      border-radius: 9999px;
-      background: color-mix(in srgb, var(--color-bg-card, #ffffff) 85%, transparent);
-      backdrop-filter: blur(8px);
-      color: var(--color-text-muted, #334155);
-      font-family: inherit;
-      font-size: 0.72rem;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-      transition: all 0.18s ease;
-      z-index: 5;
-    }
-
-    .ngxsmk-sc-ex button:focus-visible {
-      outline: 2px solid var(--ngxsmk-color-primary);
-      outline-offset: 2px;
-    }
-
-    .ngxsmk-sc-ex__copy-btn:hover {
-      background: var(--color-bg-card, #ffffff);
-      color: var(--brand-primary, #6366f1);
-      border-color: var(--brand-primary, #6366f1);
-      transform: translateY(-1px);
+      max-width: 380px;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--ngxsmk-color-outline);
+      background: var(--ngxsmk-color-surface);
+      box-shadow: var(--ngxsmk-shadow-md);
     }
 
     .ngxsmk-sc-ex__actions {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      padding: 0.55rem 1.15rem;
-      border-top: 1px solid var(--color-border, #e2e8f0);
-      background: var(--color-bg-elevated, #f1f5f9);
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      padding: 0.5rem 0.9rem;
+      border-top: 1px solid var(--color-border);
+      background: var(--color-bg-card);
     }
 
     .ngxsmk-sc-ex__tab {
       display: inline-flex;
       align-items: center;
-      gap: 0.45rem;
-      padding: 0.35rem 0.85rem;
-      border: none;
-      border-radius: 9999px;
+      gap: 0.35rem;
+      min-height: var(--ngxsmk-control-height-sm);
+      padding: var(--ngxsmk-space-1) var(--ngxsmk-space-3);
+      border-radius: 6px;
+      border: 1px solid transparent;
       background: transparent;
-      color: var(--color-text-muted, #334155);
-      font-family: var(--font-family-body, sans-serif);
-      font-size: 0.8rem;
-      font-weight: 600;
+      color: var(--color-text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.15s ease;
-      white-space: nowrap;
+      transition:
+        background-color var(--ngxsmk-duration-fast) ease,
+        color var(--ngxsmk-duration-fast) ease,
+        border-color var(--ngxsmk-duration-fast) ease;
     }
 
     .ngxsmk-sc-ex__tab:hover {
-      background: color-mix(in srgb, var(--brand-primary, #6366f1) 8%, transparent);
-      color: var(--color-text-main, #0f172a);
+      background: var(--color-bg-elevated);
+      color: var(--color-text-main);
     }
 
     .ngxsmk-sc-ex__tab--active {
-      background: linear-gradient(
-        135deg,
-        var(--brand-primary, #6366f1),
-        var(--brand-primary-dark, #4f46e5)
-      ) !important;
-      color: #ffffff !important;
-      font-weight: 700;
-      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
-    }
-
-    .ngxsmk-sc-ex__tab--active:hover {
-      background: linear-gradient(
-        135deg,
-        var(--brand-primary-light, #818cf8),
-        var(--brand-primary, #6366f1)
-      ) !important;
-    }
-
-    .ngxsmk-sc-ex__tab--stackblitz {
-      margin-left: auto;
-      color: var(--brand-primary, #6366f1);
+      background: var(--ngxsmk-color-surface-active);
+      border-color: var(--ngxsmk-color-outline);
+      color: var(--ngxsmk-color-primary);
       font-weight: 600;
     }
 
-    .ngxsmk-sc-ex__tab--stackblitz:hover {
-      background: rgba(99, 102, 241, 0.12);
-      color: var(--brand-primary, #6366f1);
+    .ngxsmk-sc-ex__copy-btn {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-sidebar);
+      color: var(--color-text-main);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition:
+        background-color var(--ngxsmk-duration-fast) ease,
+        border-color var(--ngxsmk-duration-fast) ease;
+    }
+
+    .ngxsmk-sc-ex__copy-btn:hover {
+      background: var(--color-bg-elevated);
+      border-color: var(--color-border-light);
     }
 
     .ngxsmk-sc-ex__code-wrap {
-      position: relative;
-      background: #0b0f19;
-      border-top: 1px solid #1e293b;
+      border-top: 1px solid var(--color-border);
+      background: var(--color-bg-code);
+      color: #e4e4e7;
     }
 
     .ngxsmk-sc-ex__code-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.55rem 1.25rem;
-      background: #070a10;
-      border-bottom: 1px solid #1e293b;
-      font-size: 0.72rem;
-      color: #94a3b8;
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .ngxsmk-sc-ex__code-tag {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      font-family: var(--font-family-mono, monospace);
-      font-weight: 600;
-      letter-spacing: 0.05em;
+      font-family: var(--font-family-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      color: #a1a1aa;
     }
 
     .ngxsmk-sc-ex__code-dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: #6366f1;
+      background: #34d399;
     }
 
     .ngxsmk-sc-ex__code-dot--amber {
@@ -790,176 +792,160 @@ type ApiPanel = 'code' | 'api' | 'customize';
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      padding: 0.25rem 0.65rem;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      background: #1e293b;
-      color: #cbd5e1;
-      font-family: var(--font-family-body, sans-serif);
+      padding: 0.25rem 0.55rem;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: transparent;
+      color: #e4e4e7;
       font-size: 0.72rem;
-      font-weight: 600;
       cursor: pointer;
-      z-index: 2;
-      transition:
-        background 0.15s,
-        color 0.15s,
-        border-color 0.15s;
     }
 
     .ngxsmk-sc-ex__code-copy:hover {
-      background: #334155;
-      color: #ffffff;
-      border-color: #6366f1;
+      background: rgba(255, 255, 255, 0.08);
     }
 
     .ngxsmk-sc-ex__code {
       margin: 0;
-      padding: 1.25rem 1.5rem;
-      background: #0b0f19;
-      color: #f8fafc;
-      font-family: var(--font-family-mono, monospace);
-      font-size: 0.82rem;
-      line-height: 1.65;
+      padding: 1rem 1.15rem;
       overflow-x: auto;
-      white-space: pre;
+      font-family: var(--font-family-mono);
+      font-size: 0.78rem;
+      line-height: 1.65;
+      color: #f4f4f5;
     }
 
     .ngxsmk-sc-ex__api {
-      padding: 1.25rem 1.5rem;
-      border-top: 1px solid var(--color-border, #e2e8f0);
-      background: var(--color-bg-card, #ffffff);
+      padding: 1.1rem 1.25rem;
+      border-top: 1px solid var(--color-border);
+      background: var(--color-bg-card);
     }
+      .ngxsmk-sc-ex__api-link { display: inline-block; margin-bottom: 1rem; color: var(--brand-accent); font-size: 0.85rem; font-weight: 600; }
 
-    .ngxsmk-sc-ex__api-title {
+    ngxsmk-heading.ngxsmk-sc-ex__api-title {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      margin: 0 0 0.75rem;
-      font-family: var(--font-family-display, sans-serif);
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--color-text-main, #0f172a);
+      gap: 0.45rem;
+      margin: 0 0 0.65rem;
+      font-family: var(--font-family-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-text-dim);
+    }
+
+    .ngxsmk-sc-ex__api-title:not(:first-child) {
+      margin-top: 1.25rem;
     }
 
     .ngxsmk-sc-ex__api-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: #6366f1;
+      background: var(--brand-accent);
     }
 
     .ngxsmk-sc-ex__api-dot--amber {
-      background: #f59e0b;
-    }
-
-    .ngxsmk-sc-ex__api-title + .ngxsmk-sc-ex__api-title {
-      margin-top: 1.5rem;
+      background: #d97706;
     }
 
     .ngxsmk-sc-ex__table-wrap {
       overflow-x: auto;
-      border: 1px solid var(--color-border, #e2e8f0);
-      border-radius: var(--radius-md, 12px);
-      margin-bottom: 1.25rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
     }
 
     .ngxsmk-sc-ex__table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
+      text-align: left;
     }
 
     .ngxsmk-sc-ex__table th,
     .ngxsmk-sc-ex__table td {
-      text-align: left;
-      padding: 0.65rem 0.95rem;
-      border-bottom: 1px solid var(--color-border, #e2e8f0);
-      color: var(--color-text-main, #0f172a);
-      white-space: nowrap;
-    }
-
-    .ngxsmk-sc-ex__table tr:last-child td {
-      border-bottom: none;
+      padding: 0.55rem 0.8rem;
+      border-bottom: 1px solid var(--color-border);
     }
 
     .ngxsmk-sc-ex__table th {
+      font-family: var(--font-family-mono);
+      font-size: 0.68rem;
       font-weight: 600;
-      color: var(--color-text-muted, #64748b);
-      background: var(--color-bg-elevated, #f1f5f9);
-      font-size: 0.78rem;
-      letter-spacing: 0.02em;
       text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-dim);
+      background: var(--color-bg-sidebar);
     }
 
-    .ngxsmk-sc-ex__table td code {
-      font-family: var(--font-family-mono, monospace);
-      font-size: 0.8rem;
-      background: rgba(99, 102, 241, 0.08);
-      color: #6366f1;
-      padding: 0.15rem 0.45rem;
-      border-radius: 6px;
+    .ngxsmk-sc-ex__table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ngxsmk-sc-ex__table code {
+      font-family: var(--font-family-mono);
+      font-size: 0.76rem;
+      color: var(--color-text-main);
     }
 
     .ngxsmk-sc-ex__badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.15rem 0.55rem;
-      border-radius: 9999px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      line-height: 1.4;
-      background: rgba(148, 163, 184, 0.15);
-      color: #64748b;
+      display: inline-block;
+      font-family: var(--font-family-mono);
+      font-size: 0.68rem;
+      padding: 0.1rem 0.42rem;
+      border-radius: 4px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-sidebar);
+      color: var(--color-text-muted);
     }
 
+    .ngxsmk-sc-ex__badge--signal,
     .ngxsmk-sc-ex__badge--model {
-      background: rgba(99, 102, 241, 0.12);
-      color: #6366f1;
-      border: 1px solid rgba(99, 102, 241, 0.25);
-    }
-
-    .ngxsmk-sc-ex__badge--signal {
-      background: rgba(16, 185, 129, 0.12);
-      color: #10b981;
-      border: 1px solid rgba(16, 185, 129, 0.25);
-    }
-
-    .ngxsmk-sc-ex__badge--event {
-      background: rgba(245, 158, 11, 0.12);
-      color: #f59e0b;
-      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-color: color-mix(in srgb, var(--brand-accent) 35%, transparent);
+      background: var(--brand-accent-soft);
+      color: var(--brand-accent);
     }
 
     .ngxsmk-sc-ex__api-note {
-      margin: 0.75rem 0 0;
-      font-size: 0.82rem;
-      line-height: 1.55;
-      color: var(--color-text-dim, #64748b);
+      margin: 0.9rem 0 0;
+      font-size: 0.78rem;
+      color: var(--color-text-dim);
+      line-height: 1.5;
     }
 
     .ngxsmk-sc-ex__api-note code {
-      font-family: var(--font-family-mono, monospace);
-      font-size: 0.8rem;
-      color: var(--brand-primary, #6366f1);
+      font-family: var(--font-family-mono);
+      font-size: 0.74rem;
+      color: var(--color-text-main);
     }
 
-    @media (max-width: 480px) {
+    .ngxsmk-sc-ex button:focus-visible {
+      outline: var(--ngxsmk-space-0-5) solid var(--ngxsmk-color-ring);
+      outline-offset: var(--ngxsmk-space-0-5);
+    }
+
+    @media (pointer: coarse) {
+      .ngxsmk-sc-ex__vp-btn,
+      .ngxsmk-sc-ex__tab,
+      .ngxsmk-sc-ex__selector-pill {
+        min-block-size: var(--ngxsmk-touch-target-min);
+        min-inline-size: var(--ngxsmk-touch-target-min);
+      }
+    }
+
+    @media (max-width: 640px) {
       .ngxsmk-sc-ex__head {
-        padding: 0.75rem 1rem;
+        padding: 0.9rem 1rem;
       }
-
+      .ngxsmk-sc-ex__viewports {
+        display: none;
+      }
       .ngxsmk-sc-ex__preview {
-        padding: 1.25rem;
+        padding: 1.15rem 0.85rem;
       }
-
       .ngxsmk-sc-ex__actions {
-        padding: 0.375rem 0.5rem;
-      }
-
-      .ngxsmk-sc-ex__code,
-      .ngxsmk-sc-ex__api {
-        padding: 0.75rem 1rem;
+        padding: 0.45rem 0.7rem;
       }
     }
   `,
@@ -976,6 +962,8 @@ export class ShowcaseExample {
    * extracted at runtime via `reflectComponentType`.
    */
   readonly component = input<Type<unknown> | null>(null);
+  /** Override the reflected selector; an empty string suppresses the API reference link. */
+  readonly apiSelector = input<string | null>(null);
   /** Optional customization snippet shown in the "Customize" panel. */
   readonly customize = input<string>('');
 
@@ -1023,40 +1011,21 @@ export class ShowcaseExample {
     return `<${sel}>`;
   });
 
-  protected copySelector(): void {
-    const sel = this.displaySelector();
-    if (!sel) return;
-    navigator.clipboard.writeText(sel).then(() => {
-      this.copiedSelector.set(true);
-      setTimeout(() => this.copiedSelector.set(false), 1500);
-    });
+  protected showCopied(flag: WritableSignal<boolean>): void {
+    flag.set(true);
+    setTimeout(() => flag.set(false), 1500);
   }
 
-  protected readonly elementId = computed(() => {
+  readonly elementId = computed(() => {
     return (
       this.anchor() ??
       this.title()
         .toLowerCase()
         .trim()
         .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
     );
   });
-
-  protected copyCode(): void {
-    if (!this.code()) return;
-    navigator.clipboard.writeText(this.code()).then(() => {
-      this.copiedCode.set(true);
-      setTimeout(() => this.copiedCode.set(false), 1500);
-    });
-  }
-
-  protected copyPreviewCode(): void {
-    if (!this.code()) return;
-    navigator.clipboard.writeText(this.code()).then(() => {
-      this.copiedPreview.set(true);
-      setTimeout(() => this.copiedPreview.set(false), 1500);
-    });
-  }
 
   protected openStackBlitz(): void {
     if (typeof document === 'undefined') return;

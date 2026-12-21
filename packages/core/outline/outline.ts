@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from '@ngxsmk/core/animation';
+import { prefersReducedMotion } from '@ngxsmk/core/animation-core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -61,6 +61,10 @@ import { DOCUMENT } from '@angular/common';
       border-inline-start-color: var(--ngxsmk-color-primary);
       font-weight: var(--ngxsmk-font-weight-medium, 500);
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -74,7 +78,10 @@ export class NgxsmkOutline implements OnInit, OnDestroy {
   ngOnInit(): void {
     if (typeof window === 'undefined') return;
 
-    const onScroll = () => {
+    let rafId: number | null = null;
+
+    const updateActive = () => {
+      rafId = null;
       const items = this.items();
       if (items.length === 0) return;
 
@@ -93,8 +100,19 @@ export class NgxsmkOutline implements OnInit, OnDestroy {
       }
     };
 
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(updateActive);
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    this.destroyFn = () => window.removeEventListener('scroll', onScroll);
+    this.destroyFn = () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
   }
 
   ngOnDestroy(): void {

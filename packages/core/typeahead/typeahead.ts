@@ -1,4 +1,4 @@
-﻿import {
+import {
   ChangeDetectionStrategy,
   Component,
   Directive,
@@ -90,7 +90,7 @@ export class NgxsmkTypeaheadItem {
       box-shadow: var(--ngxsmk-shadow-lg);
       max-height: 15rem;
       overflow-y: auto;
-      z-index: var(--ngxsmk-z-dropdown, 1000);
+      z-index: var(--ngxsmk-z-dropdown, 1200);
     }
     .ngxsmk-typeahead__option {
       display: block;
@@ -106,6 +106,10 @@ export class NgxsmkTypeaheadItem {
     .ngxsmk-typeahead__option:hover,
     .ngxsmk-typeahead__option[aria-selected='true'] {
       background: var(--ngxsmk-color-surface-hover);
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

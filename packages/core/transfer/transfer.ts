@@ -203,9 +203,25 @@ export type TransferDirection = 'left' | 'right';
       display: inline-flex;
       align-items: center;
       gap: var(--ngxsmk-space-4, 1rem);
+      max-width: 100%;
       font-family: var(--ngxsmk-font-sans, system-ui, sans-serif);
       font-size: var(--ngxsmk-text-body-sm-size, 0.875rem);
       color: var(--ngxsmk-color-on-surface);
+    }
+
+    @media (max-width: 640px) {
+      :host {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+      }
+      .ngxsmk-transfer__list {
+        width: 100%;
+        height: 220px;
+      }
+      .ngxsmk-transfer__actions {
+        flex-direction: row;
+      }
     }
 
     .ngxsmk-transfer__list {
@@ -333,6 +349,17 @@ export type TransferDirection = 'left' | 'right';
     .ngxsmk-transfer__btn:disabled {
       opacity: 0.4;
       cursor: not-allowed;
+    }
+    :host(:focus-visible),
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
+    :host([aria-invalid='true']),
+    :host(.ng-invalid.ng-touched) {
+      --ngxsmk-color-outline-strong: var(--ngxsmk-color-error);
+      --ngxsmk-color-outline: var(--ngxsmk-color-error);
+      --ngxsmk-focus-ring: var(--ngxsmk-focus-ring-error);
     }
   `,
 })

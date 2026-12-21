@@ -115,13 +115,13 @@ import { NgxsmkSelect, NgxsmkSelectOption } from '@ngxsmk/core/select';
 
     .ngxsmk-theme-builder__grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--ngxsmk-space-6);
     }
 
     @media (min-width: 768px) {
       .ngxsmk-theme-builder__grid {
-        grid-template-columns: 1fr 1.2fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
       }
     }
 
@@ -239,6 +239,10 @@ import { NgxsmkSelect, NgxsmkSelectOption } from '@ngxsmk/core/select';
     }
     .ngxsmk-theme-builder__copy-btn:hover {
       background: var(--ngxsmk-color-surface-hover);
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
