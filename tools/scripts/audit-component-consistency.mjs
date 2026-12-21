@@ -405,9 +405,7 @@ reportLines.push('## Detailed Findings & Action Items');
 reportLines.push('');
 
 if (allWarnings.length === 0) {
-  reportLines.push(
-    'No warnings from the static checks.',
-  );
+  reportLines.push('No warnings from the static checks.');
 } else {
   reportLines.push(`Found **${allWarnings.length}** item(s) for refinement:`);
   reportLines.push('');

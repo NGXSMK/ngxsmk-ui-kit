@@ -287,7 +287,11 @@ import {
       margin-bottom: 2rem;
       border: 1px solid var(--color-border);
       border-radius: var(--radius-lg);
-      background: linear-gradient(135deg, color-mix(in srgb, var(--brand-accent) 9%, var(--color-bg-card)), var(--color-bg-card) 60%);
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--brand-accent) 9%, var(--color-bg-card)),
+        var(--color-bg-card) 60%
+      );
     }
 
     .explorer-title {
@@ -691,7 +695,15 @@ export class ComponentExplorer {
     if (q) {
       const rank = (c: ComponentMetadata) => {
         const name = this.displayName(c).toLowerCase();
-        return name === q ? 0 : name.startsWith(q) ? 1 : name.includes(q) ? 2 : c.selector.toLowerCase().includes(q) ? 3 : 4;
+        return name === q
+          ? 0
+          : name.startsWith(q)
+            ? 1
+            : name.includes(q)
+              ? 2
+              : c.selector.toLowerCase().includes(q)
+                ? 3
+                : 4;
       };
       for (const group of groups) group.components.sort((a, b) => rank(a) - rank(b));
       groups.sort((a, b) => rank(a.components[0]) - rank(b.components[0]));

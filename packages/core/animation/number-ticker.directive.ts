@@ -90,18 +90,21 @@ export class NgxsmkNumberTicker {
   constructor() {
     const injector = inject(Injector);
     afterNextRender(() => {
-      effect((onCleanup) => {
-        const to = this.ngxsmkNumberTicker();
-        const from = this.numberTickerFrom();
-        const format = this.numberTickerFormat();
-        const prefix = this.numberTickerPrefix();
-        const suffix = this.numberTickerSuffix();
+      effect(
+        (onCleanup) => {
+          const to = this.ngxsmkNumberTicker();
+          const from = this.numberTickerFrom();
+          const format = this.numberTickerFormat();
+          const prefix = this.numberTickerPrefix();
+          const suffix = this.numberTickerSuffix();
 
-        untracked(() => {
-          this.animateNumber(from, to, format, prefix, suffix);
-        });
-        onCleanup(() => this.cancelAnimation());
-      }, { injector });
+          untracked(() => {
+            this.animateNumber(from, to, format, prefix, suffix);
+          });
+          onCleanup(() => this.cancelAnimation());
+        },
+        { injector },
+      );
     });
   }
 

@@ -915,42 +915,92 @@ ngxsmk-heading.card-title {
 }
 
 @keyframes home-ambient {
-  from { transform: translate3d(-4%, 0, 0) scale(0.95); }
-  to { transform: translate3d(4%, 3%, 0) scale(1.06); }
+  from {
+    transform: translate3d(-4%, 0, 0) scale(0.95);
+  }
+  to {
+    transform: translate3d(4%, 3%, 0) scale(1.06);
+  }
 }
 
 @keyframes home-orbit {
-  from { transform: rotate(-16deg); }
-  to { transform: rotate(8deg); }
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
 }
 
 @keyframes home-enter {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes home-reveal {
-  from { opacity: 0.75; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0.75;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-grid-bg::before { animation: home-ambient 12s ease-in-out infinite alternate; }
-  .hero-grid-bg::after { animation: home-orbit 16s ease-in-out infinite alternate; }
-  .hero-content { animation: home-enter 700ms ease-out backwards; }
-  .showcase-card { animation: home-enter 800ms ease-out 120ms backwards; }
-  .showcase-card { transition: box-shadow 300ms ease; }
-  .showcase-card:hover, .showcase-card:focus-within { box-shadow: 0 20px 55px -25px var(--brand-accent-soft); }
-  .directory-card__count, .card-icon { transition: transform 250ms ease; }
-  .directory-card:hover .directory-card__count, .directory-card:focus-visible .directory-card__count { transform: translateX(4px); }
-  .bento-card:hover .card-icon { transform: translateY(-3px) rotate(-6deg); }
+  .hero-grid-bg::before {
+    animation: home-ambient 12s ease-in-out infinite alternate;
+  }
+  .hero-grid-bg::after {
+    animation: home-orbit 16s ease-in-out infinite alternate;
+  }
+  .hero-content {
+    animation: home-enter 700ms ease-out backwards;
+  }
+  .showcase-card {
+    animation: home-enter 800ms ease-out 120ms backwards;
+  }
+  .showcase-card {
+    transition: box-shadow 300ms ease;
+  }
+  .showcase-card:hover,
+  .showcase-card:focus-within {
+    box-shadow: 0 20px 55px -25px var(--brand-accent-soft);
+  }
+  .directory-card__count,
+  .card-icon {
+    transition: transform 250ms ease;
+  }
+  .directory-card:hover .directory-card__count,
+  .directory-card:focus-visible .directory-card__count {
+    transform: translateX(4px);
+  }
+  .bento-card:hover .card-icon {
+    transform: translateY(-3px) rotate(-6deg);
+  }
 
   @supports (animation-timeline: view()) and (animation-range: entry 0% entry 35%) {
-    .metrics-strip, .section-header, .directory-grid, .bento-grid, .matrix-card, .cta-banner {
+    .metrics-strip,
+    .section-header,
+    .directory-grid,
+    .bento-grid,
+    .matrix-card,
+    .cta-banner {
       animation: home-reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 35%;
     }
-    .section-header:focus-within, .directory-grid:focus-within, .cta-banner:focus-within { animation: none; }
+    .section-header:focus-within,
+    .directory-grid:focus-within,
+    .cta-banner:focus-within {
+      animation: none;
+    }
   }
 }

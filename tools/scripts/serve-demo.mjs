@@ -3,6 +3,7 @@
  * Minimal static server for the built demo (dist/demo/browser) with SPA
  * fallback to index.html. Used by Playwright's webServer for visual tests.
  *
+ * Set NGXSMK_STATIC_ROOT to serve a different built Angular app.
  * Usage: node tools/scripts/serve-demo.mjs [port]   (default 4300)
  */
 import { createServer } from 'node:http';
@@ -11,11 +12,13 @@ import { existsSync, statSync } from 'node:fs';
 import { join, extname, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist', 'demo', 'browser');
+const root =
+  process.env.NGXSMK_STATIC_ROOT ||
+  join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist', 'demo', 'browser');
 const port = Number(process.argv[2]) || 4300;
 
 if (!existsSync(join(root, 'index.html'))) {
-  console.error(`Demo build not found at ${root} — run "npm run build:demo" first.`);
+  console.error(`Missing index.html in ${root} — build the application first.`);
   process.exit(1);
 }
 
@@ -66,4 +69,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(500).end();
   }
-}).listen(port, () => console.log(`Serving demo at http://localhost:${port}`));
+}).listen(port, () => console.log(`Serving application at http://localhost:${port}`));

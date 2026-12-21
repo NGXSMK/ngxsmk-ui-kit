@@ -42,7 +42,8 @@ import {
   INPUT_GROUP_LOADING_TEMPLATE,
 } from './input-group.api';
 // Angular 17/18 require an explicit opt-in for signal writes in effects.
-const effect: typeof angularEffect = (fn, options) => angularEffect(fn, Number(VERSION.major) < 19 ? { ...options, allowSignalWrites: true } : options);
+const effect: typeof angularEffect = (fn, options) =>
+  angularEffect(fn, Number(VERSION.major) < 19 ? { ...options, allowSignalWrites: true } : options);
 
 export * from './input-group.api';
 

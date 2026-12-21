@@ -117,7 +117,9 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx ng build --configuration production
-      - name: Exercise packed artifacts in Chrome
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium --only-shell
+      - name: Exercise packed artifacts in Chromium
         env:
           COMPAT_CONSUMER_DIR: ${{ runner.temp }}/compat/consumer
         run: npx playwright test -c tests/compat-consumer/playwright.config.ts

@@ -424,7 +424,13 @@ export class NgxsmkSelect extends CvaBase<string> implements NgxsmkFormFieldCont
       case 'End':
         event.preventDefault();
         if (!this.open()) this.openNow();
-        this.activeIndex.set(event.key === 'Home' ? (this.placeholder() ? -1 : this.firstEnabled()) : this.lastEnabled());
+        this.activeIndex.set(
+          event.key === 'Home'
+            ? this.placeholder()
+              ? -1
+              : this.firstEnabled()
+            : this.lastEnabled(),
+        );
         this.scrollActiveIntoView();
         break;
       case 'Escape':
@@ -570,7 +576,8 @@ export class NgxsmkSelect extends CvaBase<string> implements NgxsmkFormFieldCont
   private scrollActiveIntoView(): void {
     requestAnimationFrame(() => {
       const active = this.activeDescendant();
-      if (this.open() && active) this.document.getElementById(active)?.scrollIntoView({ block: 'nearest' });
+      if (this.open() && active)
+        this.document.getElementById(active)?.scrollIntoView({ block: 'nearest' });
     });
   }
 }

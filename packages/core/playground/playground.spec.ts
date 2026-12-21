@@ -27,6 +27,22 @@ describe('NgxsmkPlayground', () => {
     expect(frame.classList.contains('dark')).toBe(false);
   });
 
+  it('resets the local theme when the parent changes initialDark', () => {
+    const fixture = TestBed.createComponent(NgxsmkPlayground);
+    fixture.componentRef.setInput('initialDark', false);
+    fixture.detectChanges();
+    const frame = fixture.nativeElement.querySelector('.ngxsmk-playground');
+    frame.querySelector('button').click();
+    fixture.detectChanges();
+    expect(frame.classList.contains('dark')).toBe(true);
+
+    fixture.componentRef.setInput('initialDark', true);
+    fixture.detectChanges();
+    fixture.componentRef.setInput('initialDark', false);
+    fixture.detectChanges();
+    expect(frame.classList.contains('dark')).toBe(false);
+  });
+
   it('renders preview and knobs content', () => {
     const fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();

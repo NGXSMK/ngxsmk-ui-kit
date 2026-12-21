@@ -18,10 +18,13 @@ test('release artifact runs in Angular 17.3', async ({ page }) => {
   await page.keyboard.press('Control+k');
   const commandSearch = page.getByLabel('Search commands');
   await commandSearch.fill('query');
+  await expect(commandSearch).toHaveValue('query');
   await page.keyboard.press('Escape');
+  await expect(commandSearch).toBeHidden();
   await page.keyboard.press('Control+k');
   await expect(commandSearch).toHaveValue('');
   await page.keyboard.press('Escape');
+  await expect(commandSearch).toBeHidden();
 
   const group = page.locator('ngxsmk-input-group input');
   await expect(group).toBeVisible();

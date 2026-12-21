@@ -196,7 +196,8 @@ export class NgxsmkSegmentedControl extends CvaBase<string> implements NgxsmkFor
       const nextVal = opts[nextIdx].value;
       this.select(nextVal);
       const allIndex = this.options().findIndex((o) => o.value === nextVal);
-      this.el.nativeElement.querySelectorAll<HTMLButtonElement>('[role="radio"]')[allIndex]?.focus();
+      const buttons = this.el.nativeElement.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+      buttons[allIndex]?.focus();
     }
   }
 }

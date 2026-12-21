@@ -457,7 +457,8 @@ interface Option {
       <showcase-example
         title="Date Picker"
         description="Choose an appointment date using the ngxsmk-datepicker calendar."
-        [component]="NgxsmkDatepickerComponent" apiSelector=""
+        [component]="NgxsmkDatepickerComponent"
+        apiSelector=""
         [code]="pluginCode"
       >
         <div class="ngxsmk-sc-col">
@@ -479,7 +480,8 @@ interface Option {
       <showcase-example
         title="Telephone input"
         description="Select a country and enter a phone number to see its international format."
-        [component]="NgxsmkTelInputComponent" apiSelector=""
+        [component]="NgxsmkTelInputComponent"
+        apiSelector=""
         [code]="telephoneCode"
       >
         <div class="ngxsmk-sc-col">
@@ -656,7 +658,8 @@ interface Option {
       <showcase-example
         title="Date Range Picker"
         description="Choose the start and end dates for a booking."
-        [component]="NgxsmkDatepickerComponent" apiSelector=""
+        [component]="NgxsmkDatepickerComponent"
+        apiSelector=""
         [code]="codeDateRangePicker"
       >
         <div class="ngxsmk-sc-col">

@@ -1,13 +1,20 @@
 import ts from 'typescript';
 
-const literalText = (node) => ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) ? node.text : ts.isTemplateExpression(node) ? [node.head.text, ...node.templateSpans.map((span) => span.literal.text)].join('') : '';
+const literalText = (node) =>
+  ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)
+    ? node.text
+    : ts.isTemplateExpression(node)
+      ? [node.head.text, ...node.templateSpans.map((span) => span.literal.text)].join('')
+      : '';
 
 export function inlineStyles(content) {
   const source = ts.createSourceFile('component.ts', content, ts.ScriptTarget.Latest, true);
   const parts = [];
   const visit = (node) => {
     if (ts.isPropertyAssignment(node) && node.name.text === 'styles') {
-      const items = ts.isArrayLiteralExpression(node.initializer) ? node.initializer.elements : [node.initializer];
+      const items = ts.isArrayLiteralExpression(node.initializer)
+        ? node.initializer.elements
+        : [node.initializer];
       parts.push(...items.map(literalText));
     }
     ts.forEachChild(node, visit);

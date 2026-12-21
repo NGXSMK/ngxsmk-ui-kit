@@ -71,9 +71,13 @@ export class NgxsmkFocusTrap {
     const last = focusable[focusable.length - 1];
     const active = this.document.activeElement;
     // Programmatic focus can sit beyond the first or last tab stop.
-    const beforeFirst = active && this.host.nativeElement.contains(active) &&
+    const beforeFirst =
+      active &&
+      this.host.nativeElement.contains(active) &&
       (active.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-    const afterLast = active && this.host.nativeElement.contains(active) &&
+    const afterLast =
+      active &&
+      this.host.nativeElement.contains(active) &&
       (last.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
     if (event.shiftKey && (active === first || active === this.host.nativeElement || beforeFirst)) {

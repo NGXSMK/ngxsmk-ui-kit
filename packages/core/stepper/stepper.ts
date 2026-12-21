@@ -228,7 +228,9 @@ type StepView = NgxsmkStep & {
         min-width: 0;
         width: var(--ngxsmk-space-0-5);
         height: var(--ngxsmk-space-4);
-        margin-inline-start: calc(var(--ngxsmk-space-2) + var(--ngxsmk-stepper-marker-size, 1.75rem) / 2);
+        margin-inline-start: calc(
+          var(--ngxsmk-space-2) + var(--ngxsmk-stepper-marker-size, 1.75rem) / 2
+        );
       }
     }
 
