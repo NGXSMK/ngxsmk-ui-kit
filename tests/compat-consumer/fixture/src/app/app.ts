@@ -1,4 +1,5 @@
-﻿import { NgxsmkCommandPalette } from '@ngxsmk/core/command-palette';
+﻿import { NgxsmkCodeBlock } from '@ngxsmk/core/code-block';
+import { NgxsmkCommandPalette } from '@ngxsmk/core/command-palette';
 import { NgxsmkDataTable } from '@ngxsmk/core/data-table';
 import { NgxsmkChatLayout } from '@ngxsmk/core/chat-layout';
 import { NgxsmkInputGroup } from '@ngxsmk/core/input-group';
@@ -31,6 +32,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
   selector: 'app-root',
   imports: [
     NgxsmkCommandPalette,
+    NgxsmkCodeBlock,
     NgxsmkDataTable,
     NgxsmkChatLayout,
     NgxsmkInputGroup,
@@ -62,6 +64,8 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
           [collapsedWidth]="72"
         ></ngxsmk-chat-layout>
         <ngxsmk-command-palette></ngxsmk-command-palette>
+        <ngxsmk-code-block code="Angular compatibility" />
+        <ngxsmk-code-block code="Streaming example" [streaming]="true" />
         <ngxsmk-data-table></ngxsmk-data-table>
         <ngxsmk-h-stack justify="space-between">
           <h1 style="margin: 0">NGXSMK quickstart</h1>

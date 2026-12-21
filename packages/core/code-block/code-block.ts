@@ -149,19 +149,24 @@ export class NgxsmkCodeBlock implements AfterContentInit {
   private readonly source = computed(() => this.code() || this.projected());
 
   constructor() {
+    // Angular 17 and 18 disallow signal writes in effects; keep these writes untracked.
     effect((onCleanup) => {
       const full = this.source();
       const streaming = this.streaming();
       untracked(() => this.clearTimer());
 
       if (!streaming) {
-        this.displayed.set(full);
-        this.streamDone.set(true);
+        untracked(() => {
+          this.displayed.set(full);
+          this.streamDone.set(true);
+        });
         return;
       }
 
-      this.displayed.set('');
-      this.streamDone.set(false);
+      untracked(() => {
+        this.displayed.set('');
+        this.streamDone.set(false);
+      });
       let i = 0;
       const chunk = Math.max(1, this.streamChunk());
       const ms = Math.max(8, this.streamIntervalMs());
