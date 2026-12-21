@@ -839,7 +839,8 @@ ngxsmk-heading.card-title {
   gap: 0.55rem;
 }
 
-.cta-terminal {
+.cta-terminal.ngxsmk-button {
+  display: block;
   width: 100%;
   padding: 0;
   border-radius: var(--radius-md);
@@ -852,6 +853,7 @@ ngxsmk-heading.card-title {
   transition: border-color 0.14s ease;
 
   &:hover {
+    background: var(--color-bg-code);
     border-color: var(--color-border-light);
   }
 }
@@ -887,7 +889,10 @@ ngxsmk-heading.card-title {
 }
 
 .term-code {
-  color: #fafafa;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 0;
   overflow-x: auto;
 }
 /* A living backdrop for the component preview. */
