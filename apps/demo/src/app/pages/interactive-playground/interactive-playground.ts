@@ -1,3 +1,4 @@
+import { NgxsmkTableRow, NgxsmkTableHeaderCell, NgxsmkTableCell } from '@ngxsmk/core/table-cell';
 import { NgxsmkCodeBlock } from '@ngxsmk/core/code-block';
 import { NgxsmkCard } from '@ngxsmk/core/card';
 import { NgxsmkFlex } from '@ngxsmk/core/flex';
@@ -314,6 +315,9 @@ function buildCode(name: string, values: Record<string, unknown>): string {
   selector: 'app-interactive-playground',
   standalone: true,
   imports: [
+    NgxsmkTableRow,
+    NgxsmkTableHeaderCell,
+    NgxsmkTableCell,
     NgxsmkCodeBlock,
     NgxsmkCard,
     NgxsmkFlex,
@@ -463,34 +467,36 @@ function buildCode(name: string, values: Record<string, unknown>): string {
                   <div class="pg-table-wrap">
                     <table class="pg-table">
                       <thead>
-                        <tr>
-                          <th>{{ 'iplayground.thName' | translate }}</th>
-                          <th>{{ 'iplayground.thType' | translate }}</th>
-                          <th>{{ 'iplayground.thDefault' | translate }}</th>
-                          <th>{{ 'iplayground.thRequired' | translate }}</th>
-                          <th>{{ 'iplayground.thDescription' | translate }}</th>
+                        <tr ngxsmkTableRow>
+                          <th ngxsmkTableHeaderCell>{{ 'iplayground.thName' | translate }}</th>
+                          <th ngxsmkTableHeaderCell>{{ 'iplayground.thType' | translate }}</th>
+                          <th ngxsmkTableHeaderCell>{{ 'iplayground.thDefault' | translate }}</th>
+                          <th ngxsmkTableHeaderCell>{{ 'iplayground.thRequired' | translate }}</th>
+                          <th ngxsmkTableHeaderCell>
+                            {{ 'iplayground.thDescription' | translate }}
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
                         @for (input of comp.inputs; track input.name) {
-                          <tr>
-                            <td>
+                          <tr ngxsmkTableRow>
+                            <td ngxsmkTableCell>
                               <code ngxsmk-code>{{ input.name }}</code>
                             </td>
-                            <td>
+                            <td ngxsmkTableCell>
                               <code ngxsmk-code>{{ input.type }}</code>
                             </td>
-                            <td>
+                            <td ngxsmkTableCell>
                               <code ngxsmk-code>{{ input.defaultValue || '-' }}</code>
                             </td>
-                            <td>
+                            <td ngxsmkTableCell>
                               {{
                                 input.required
                                   ? ('iplayground.yes' | translate)
                                   : ('iplayground.no' | translate)
                               }}
                             </td>
-                            <td>{{ input.description }}</td>
+                            <td ngxsmkTableCell>{{ input.description }}</td>
                           </tr>
                         }
                       </tbody>
@@ -509,22 +515,24 @@ function buildCode(name: string, values: Record<string, unknown>): string {
                   <div class="pg-table-wrap">
                     <table class="pg-table">
                       <thead>
-                        <tr>
-                          <th>{{ 'iplayground.thName' | translate }}</th>
-                          <th>{{ 'iplayground.thType' | translate }}</th>
-                          <th>{{ 'iplayground.thDescription' | translate }}</th>
+                        <tr ngxsmkTableRow>
+                          <th ngxsmkTableHeaderCell>{{ 'iplayground.thName' | translate }}</th>
+                          <th ngxsmkTableHeaderCell>{{ 'iplayground.thType' | translate }}</th>
+                          <th ngxsmkTableHeaderCell>
+                            {{ 'iplayground.thDescription' | translate }}
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
                         @for (output of comp.outputs; track output.name) {
-                          <tr>
-                            <td>
+                          <tr ngxsmkTableRow>
+                            <td ngxsmkTableCell>
                               <code ngxsmk-code>{{ output.name }}</code>
                             </td>
-                            <td>
+                            <td ngxsmkTableCell>
                               <code ngxsmk-code>{{ output.type }}</code>
                             </td>
-                            <td>{{ output.description }}</td>
+                            <td ngxsmkTableCell>{{ output.description }}</td>
                           </tr>
                         }
                       </tbody>
@@ -543,30 +551,32 @@ function buildCode(name: string, values: Record<string, unknown>): string {
                   <div class="pg-table-wrap">
                     <table class="pg-table">
                       <thead>
-                        <tr>
-                          <th>{{ 'iplayground.thName' | translate }}</th>
-                          <th>{{ 'iplayground.thType' | translate }}</th>
-                          <th>{{ 'iplayground.thReadonly' | translate }}</th>
-                          <th>{{ 'iplayground.thDescription' | translate }}</th>
+                        <tr ngxsmkTableRow>
+                          <th ngxsmkTableHeaderCell>{{ 'iplayground.thName' | translate }}</th>
+                          <th ngxsmkTableHeaderCell>{{ 'iplayground.thType' | translate }}</th>
+                          <th ngxsmkTableHeaderCell>{{ 'iplayground.thReadonly' | translate }}</th>
+                          <th ngxsmkTableHeaderCell>
+                            {{ 'iplayground.thDescription' | translate }}
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
                         @for (sig of comp.signals; track sig.name) {
-                          <tr>
-                            <td>
+                          <tr ngxsmkTableRow>
+                            <td ngxsmkTableCell>
                               <code ngxsmk-code>{{ sig.name }}</code>
                             </td>
-                            <td>
+                            <td ngxsmkTableCell>
                               <code ngxsmk-code>{{ sig.type }}</code>
                             </td>
-                            <td>
+                            <td ngxsmkTableCell>
                               {{
                                 sig.readonly
                                   ? ('iplayground.yes' | translate)
                                   : ('iplayground.no' | translate)
                               }}
                             </td>
-                            <td>{{ sig.description }}</td>
+                            <td ngxsmkTableCell>{{ sig.description }}</td>
                           </tr>
                         }
                       </tbody>
@@ -585,26 +595,30 @@ function buildCode(name: string, values: Record<string, unknown>): string {
                   <div class="pg-table-wrap">
                     <table class="pg-table">
                       <thead>
-                        <tr>
-                          <th>{{ 'iplayground.thName' | translate }}</th>
-                          <th>{{ 'iplayground.thParameters' | translate }}</th>
-                          <th>{{ 'iplayground.thReturns' | translate }}</th>
-                          <th>{{ 'iplayground.thDescription' | translate }}</th>
+                        <tr ngxsmkTableRow>
+                          <th ngxsmkTableHeaderCell>{{ 'iplayground.thName' | translate }}</th>
+                          <th ngxsmkTableHeaderCell>
+                            {{ 'iplayground.thParameters' | translate }}
+                          </th>
+                          <th ngxsmkTableHeaderCell>{{ 'iplayground.thReturns' | translate }}</th>
+                          <th ngxsmkTableHeaderCell>
+                            {{ 'iplayground.thDescription' | translate }}
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
                         @for (method of comp.methods; track method.name) {
-                          <tr>
-                            <td>
+                          <tr ngxsmkTableRow>
+                            <td ngxsmkTableCell>
                               <code ngxsmk-code>{{ method.name }}</code>
                             </td>
-                            <td>
+                            <td ngxsmkTableCell>
                               <code ngxsmk-code>{{ method.parameters.join(', ') || '-' }}</code>
                             </td>
-                            <td>
+                            <td ngxsmkTableCell>
                               <code ngxsmk-code>{{ method.returnType }}</code>
                             </td>
-                            <td>{{ method.description }}</td>
+                            <td ngxsmkTableCell>{{ method.description }}</td>
                           </tr>
                         }
                       </tbody>

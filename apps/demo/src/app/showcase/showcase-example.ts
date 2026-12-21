@@ -1,3 +1,4 @@
+import { NgxsmkTableRow, NgxsmkTableHeaderCell, NgxsmkTableCell } from '@ngxsmk/core/table-cell';
 import { NgxsmkCopyToClipboard } from '@ngxsmk/core/copy-to-clipboard';
 import { NgxsmkButtonGroup } from '@ngxsmk/core/button-group';
 import { NgxsmkHeading } from '@ngxsmk/core/heading';
@@ -31,6 +32,9 @@ type ApiPanel = 'code' | 'api' | 'customize';
   selector: 'showcase-example',
   standalone: true,
   imports: [
+    NgxsmkTableRow,
+    NgxsmkTableHeaderCell,
+    NgxsmkTableCell,
     RouterLink,
     NgxsmkCopyToClipboard,
     NgxsmkButtonGroup,
@@ -413,7 +417,14 @@ type ApiPanel = 'code' | 'api' | 'customize';
 
       @if (panel() === 'api' && component()) {
         <div class="ngxsmk-sc-ex__api">
-        @if (apiSelector() ?? metadata()?.selector; as selector) { <a class="ngxsmk-sc-ex__api-link" [routerLink]="['/api']" [queryParams]="{ q: selector }">{{ 'api.title' | translate }} →</a> }
+          @if (apiSelector() ?? metadata()?.selector; as selector) {
+            <a
+              class="ngxsmk-sc-ex__api-link"
+              [routerLink]="['/api']"
+              [queryParams]="{ q: selector }"
+              >{{ 'api.title' | translate }} →</a
+            >
+          }
           @if (inputs().length) {
             <ngxsmk-heading level="h4" class="ngxsmk-sc-ex__api-title">
               <span class="ngxsmk-sc-ex__api-dot"></span>
@@ -422,22 +433,22 @@ type ApiPanel = 'code' | 'api' | 'customize';
             <div class="ngxsmk-sc-ex__table-wrap">
               <table class="ngxsmk-sc-ex__table">
                 <thead>
-                  <tr>
-                    <th>{{ 'showcaseExample.thProperty' | translate }}</th>
-                    <th>{{ 'showcaseExample.thAttribute' | translate }}</th>
-                    <th>{{ 'showcaseExample.thKind' | translate }}</th>
+                  <tr ngxsmkTableRow>
+                    <th ngxsmkTableHeaderCell>{{ 'showcaseExample.thProperty' | translate }}</th>
+                    <th ngxsmkTableHeaderCell>{{ 'showcaseExample.thAttribute' | translate }}</th>
+                    <th ngxsmkTableHeaderCell>{{ 'showcaseExample.thKind' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   @for (i of inputs(); track i.propName) {
-                    <tr>
-                      <td>
+                    <tr ngxsmkTableRow>
+                      <td ngxsmkTableCell>
                         <code ngxsmk-code>{{ i.propName }}</code>
                       </td>
-                      <td>
+                      <td ngxsmkTableCell>
                         <code ngxsmk-code>{{ i.templateName }}</code>
                       </td>
-                      <td>
+                      <td ngxsmkTableCell>
                         <ngxsmk-badge
                           variant="secondary"
                           class="ngxsmk-sc-ex__badge"
@@ -467,22 +478,22 @@ type ApiPanel = 'code' | 'api' | 'customize';
             <div class="ngxsmk-sc-ex__table-wrap">
               <table class="ngxsmk-sc-ex__table">
                 <thead>
-                  <tr>
-                    <th>{{ 'showcaseExample.thProperty' | translate }}</th>
-                    <th>{{ 'showcaseExample.thEvent' | translate }}</th>
-                    <th>{{ 'showcaseExample.thKind' | translate }}</th>
+                  <tr ngxsmkTableRow>
+                    <th ngxsmkTableHeaderCell>{{ 'showcaseExample.thProperty' | translate }}</th>
+                    <th ngxsmkTableHeaderCell>{{ 'showcaseExample.thEvent' | translate }}</th>
+                    <th ngxsmkTableHeaderCell>{{ 'showcaseExample.thKind' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   @for (o of outputs(); track o.propName) {
-                    <tr>
-                      <td>
+                    <tr ngxsmkTableRow>
+                      <td ngxsmkTableCell>
                         <code ngxsmk-code>{{ o.propName }}</code>
                       </td>
-                      <td>
+                      <td ngxsmkTableCell>
                         <code ngxsmk-code>{{ o.templateName }}</code>
                       </td>
-                      <td>
+                      <td ngxsmkTableCell>
                         <ngxsmk-badge
                           variant="secondary"
                           class="ngxsmk-sc-ex__badge ngxsmk-sc-ex__badge--event"
@@ -820,7 +831,13 @@ type ApiPanel = 'code' | 'api' | 'customize';
       border-top: 1px solid var(--color-border);
       background: var(--color-bg-card);
     }
-      .ngxsmk-sc-ex__api-link { display: inline-block; margin-bottom: 1rem; color: var(--brand-accent); font-size: 0.85rem; font-weight: 600; }
+    .ngxsmk-sc-ex__api-link {
+      display: inline-block;
+      margin-bottom: 1rem;
+      color: var(--brand-accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
 
     ngxsmk-heading.ngxsmk-sc-ex__api-title {
       display: flex;

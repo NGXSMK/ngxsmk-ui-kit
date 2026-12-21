@@ -600,24 +600,7 @@
               </div>
 
               @if (consoleStatus()) {
-                <div
-                  class="aiconsole-execution-banner"
-                  style="
-                    display: flex;
-                    align-items: center;
-                    gap: 0.5rem;
-                    padding: 0.5rem 0.75rem;
-                    background: color-mix(in srgb, #10b981 12%, transparent);
-                    border: 1px solid #10b981;
-                    border-radius: 6px;
-                    font-size: 0.75rem;
-                    color: #10b981;
-                    font-family: monospace;
-                  "
-                >
-                  <span>⚡</span>
-                  <span>{{ consoleStatus() }}</span>
-                </div>
+                <ngxsmk-alert variant="success">{{ consoleStatus() }}</ngxsmk-alert>
               }
             </div>
 
@@ -834,22 +817,7 @@
             </div>
 
             @if (landingToast()) {
-              <div
-                class="landing-action-banner"
-                style="
-                  margin: 0.5rem 1rem 0;
-                  padding: 0.4rem 0.75rem;
-                  background: color-mix(in srgb, var(--ngxsmk-color-primary) 12%, transparent);
-                  border: 1px solid var(--ngxsmk-color-primary);
-                  border-radius: 6px;
-                  font-size: 0.75rem;
-                  color: var(--ngxsmk-color-primary);
-                  text-align: center;
-                  font-weight: 600;
-                "
-              >
-                {{ landingToast() }}
-              </div>
+              <ngxsmk-alert variant="info">{{ landingToast() }}</ngxsmk-alert>
             }
 
             <div class="ngxsmk-mock-landing-hero">
@@ -1267,7 +1235,7 @@
                 <button
                   ngxsmk-button
                   style="width: 100%; margin-top: 0.5rem"
-                  [disabled]="authState() === 'loading'"
+                  [loading]="authState() === 'loading'"
                   (click)="submitAuth()"
                 >
                   @if (authState() === 'loading') {
@@ -1299,21 +1267,17 @@
               <div class="health-mini-stat">
                 <span class="label">{{ 'templates.mock.cpuUsage' | translate }}</span>
                 <span class="value">14.2%</span>
-                <div class="health-bar"><div class="fill" style="width: 14%"></div></div>
+                <ngxsmk-progress [value]="14.2" [label]="'templates.mock.cpuUsage' | translate" />
               </div>
               <div class="health-mini-stat">
                 <span class="label">{{ 'templates.mock.memoryRam' | translate }}</span>
                 <span class="value">64.8%</span>
-                <div class="health-bar">
-                  <div class="fill warning" style="width: 64.8%"></div>
-                </div>
+                <ngxsmk-progress [value]="64.8" [label]="'templates.mock.memoryRam' | translate" />
               </div>
               <div class="health-mini-stat">
                 <span class="label">{{ 'templates.mock.apiLatency' | translate }}</span>
                 <span class="value">24ms</span>
-                <div class="health-bar">
-                  <div class="fill success" style="width: 8%"></div>
-                </div>
+                <ngxsmk-progress [value]="8" [label]="'templates.mock.apiLatency' | translate" />
               </div>
             </div>
 
@@ -1500,25 +1464,9 @@
                 />
               </div>
               @if (checkoutSuccess()) {
-                <div
-                  style="
-                    display: flex;
-                    align-items: center;
-                    gap: 0.5rem;
-                    justify-content: center;
-                    padding: 0.6rem 1rem;
-                    background: color-mix(in srgb, #10b981 12%, transparent);
-                    border: 1px solid #10b981;
-                    border-radius: 8px;
-                    color: #10b981;
-                    font-weight: 600;
-                    font-size: 0.82rem;
-                    margin-top: 0.5rem;
-                  "
+                <ngxsmk-alert variant="success"
+                  >Payment approved! Order #NGX-9821 confirmed.</ngxsmk-alert
                 >
-                  <span>✓</span>
-                  <span>Payment Approved! Order #NGX-9821 Confirmed.</span>
-                </div>
               } @else {
                 <button
                   ngxsmk-button

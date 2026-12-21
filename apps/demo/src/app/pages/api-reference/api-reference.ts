@@ -1,3 +1,4 @@
+import { NgxsmkTableRow, NgxsmkTableHeaderCell, NgxsmkTableCell } from '@ngxsmk/core/table-cell';
 import { NgxsmkFlex } from '@ngxsmk/core/flex';
 import { NgxsmkInputDirective } from '@ngxsmk/core/input';
 import { NgxsmkText } from '@ngxsmk/core/text';
@@ -64,6 +65,9 @@ interface ApiDb {
   selector: 'api-reference-page',
   standalone: true,
   imports: [
+    NgxsmkTableRow,
+    NgxsmkTableHeaderCell,
+    NgxsmkTableCell,
     NgxsmkFlex,
     NgxsmkInputDirective,
     NgxsmkText,
@@ -233,16 +237,16 @@ interface ApiDb {
                     <div class="api-table-wrap">
                       <table class="api-table">
                         <thead>
-                          <tr>
-                            <th>{{ 'api.colName' | translate }}</th>
-                            <th>{{ 'api.colType' | translate }}</th>
-                            <th>{{ 'api.colDefault' | translate }}</th>
+                          <tr ngxsmkTableRow>
+                            <th ngxsmkTableHeaderCell>{{ 'api.colName' | translate }}</th>
+                            <th ngxsmkTableHeaderCell>{{ 'api.colType' | translate }}</th>
+                            <th ngxsmkTableHeaderCell>{{ 'api.colDefault' | translate }}</th>
                           </tr>
                         </thead>
                         <tbody>
                           @for (i of c.inputs; track i.name) {
-                            <tr>
-                              <td>
+                            <tr ngxsmkTableRow>
+                              <td ngxsmkTableCell>
                                 <code ngxsmk-code>{{
                                   i.twoWay ? '[(' + i.name + ')]' : '[' + i.name + ']'
                                 }}</code>
@@ -259,10 +263,10 @@ interface ApiDb {
                                   >
                                 }
                               </td>
-                              <td [attr.data-label]="'api.colType' | translate">
+                              <td ngxsmkTableCell [attr.data-label]="'api.colType' | translate">
                                 <code ngxsmk-code class="api-type">{{ i.type }}</code>
                               </td>
-                              <td [attr.data-label]="'api.colDefault' | translate">
+                              <td ngxsmkTableCell [attr.data-label]="'api.colDefault' | translate">
                                 @if (i.default) {
                                   <code ngxsmk-code>{{ i.default }}</code>
                                 } @else {
@@ -283,18 +287,18 @@ interface ApiDb {
                     <div class="api-table-wrap">
                       <table class="api-table">
                         <thead>
-                          <tr>
-                            <th>{{ 'api.colName' | translate }}</th>
-                            <th>{{ 'api.colEmits' | translate }}</th>
+                          <tr ngxsmkTableRow>
+                            <th ngxsmkTableHeaderCell>{{ 'api.colName' | translate }}</th>
+                            <th ngxsmkTableHeaderCell>{{ 'api.colEmits' | translate }}</th>
                           </tr>
                         </thead>
                         <tbody>
                           @for (o of c.outputs; track o.name) {
-                            <tr>
-                              <td>
+                            <tr ngxsmkTableRow>
+                              <td ngxsmkTableCell>
                                 <code ngxsmk-code>({{ o.name }})</code>
                               </td>
-                              <td [attr.data-label]="'api.colEmits' | translate">
+                              <td ngxsmkTableCell [attr.data-label]="'api.colEmits' | translate">
                                 <code ngxsmk-code class="api-type">{{ o.type }}</code>
                               </td>
                             </tr>
@@ -809,18 +813,24 @@ export class ApiReferencePage {
     const q = this.query().trim().toLowerCase();
     const selCat = this.selectedCategory();
     const normalizedSelector = q.replace(/\s*,\s*/g, ',');
-    const exactSelector = q ? data.components.filter((c) => c.selector.toLowerCase().replace(/\s*,\s*/g, ',') === normalizedSelector) : [];
-    const matches = exactSelector.length ? exactSelector : q
+    const exactSelector = q
       ? data.components.filter(
-          (c) =>
-            c.name.toLowerCase().includes(q) ||
-            c.selector.toLowerCase().includes(q) ||
-            c.entryPoint.toLowerCase().includes(q) ||
-            c.description.toLowerCase().includes(q) ||
-            c.inputs.some((i) => i.name.toLowerCase().includes(q)) ||
-            c.outputs.some((o) => o.name.toLowerCase().includes(q)),
+          (c) => c.selector.toLowerCase().replace(/\s*,\s*/g, ',') === normalizedSelector,
         )
-      : data.components;
+      : [];
+    const matches = exactSelector.length
+      ? exactSelector
+      : q
+        ? data.components.filter(
+            (c) =>
+              c.name.toLowerCase().includes(q) ||
+              c.selector.toLowerCase().includes(q) ||
+              c.entryPoint.toLowerCase().includes(q) ||
+              c.description.toLowerCase().includes(q) ||
+              c.inputs.some((i) => i.name.toLowerCase().includes(q)) ||
+              c.outputs.some((o) => o.name.toLowerCase().includes(q)),
+          )
+        : data.components;
     const filtered = selCat ? matches.filter((c) => this.categoryOf(c) === selCat) : matches;
 
     const groups = new Map<string, ApiEntry[]>();
@@ -833,7 +843,9 @@ export class ApiReferencePage {
   });
 
   constructor() {
-    inject(ActivatedRoute).queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => this.query.set(params.get('q') ?? ''));
+    inject(ActivatedRoute)
+      .queryParamMap.pipe(takeUntilDestroyed())
+      .subscribe((params) => this.query.set(params.get('q') ?? ''));
     effect(() => {
       this.filteredGroups();
       if (this.db()) {
