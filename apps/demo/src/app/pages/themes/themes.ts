@@ -1,3 +1,4 @@
+import { NgxsmkTableRow, NgxsmkTableHeaderCell, NgxsmkTableCell } from '@ngxsmk/core/table-cell';
 import { NgxsmkCode } from '@ngxsmk/core/code';
 import { NgxsmkButton } from '@ngxsmk/core/button';
 import { NgxsmkHeading } from '@ngxsmk/core/heading';
@@ -17,6 +18,9 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
   selector: 'themes-page',
   standalone: true,
   imports: [
+    NgxsmkTableRow,
+    NgxsmkTableHeaderCell,
+    NgxsmkTableCell,
     NgxsmkCode,
     NgxsmkButton,
     NgxsmkHeading,
@@ -256,22 +260,22 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
         <div class="ngxsmk-token-table-wrap">
           <table class="ngxsmk-token-table">
             <thead>
-              <tr>
-                <th>Token</th>
-                <th>Value</th>
-                <th>Preview</th>
+              <tr ngxsmkTableRow>
+                <th ngxsmkTableHeaderCell>Token</th>
+                <th ngxsmkTableHeaderCell>Value</th>
+                <th ngxsmkTableHeaderCell>Preview</th>
               </tr>
             </thead>
             <tbody>
               @for (token of tokenReference(); track token.name) {
-                <tr>
-                  <td>
+                <tr ngxsmkTableRow>
+                  <td ngxsmkTableCell>
                     <code ngxsmk-code>{{ token.name }}</code>
                   </td>
-                  <td>
+                  <td ngxsmkTableCell>
                     <code ngxsmk-code>{{ token.value }}</code>
                   </td>
-                  <td>
+                  <td ngxsmkTableCell>
                     @if (token.type === 'color') {
                       <div
                         class="ngxsmk-token-preview ngxsmk-token-preview--color"

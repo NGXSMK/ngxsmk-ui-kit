@@ -632,26 +632,26 @@
       <div class="matrix-table-wrap">
         <table class="matrix-table">
           <thead>
-            <tr>
-              <th scope="col">Capability</th>
-              <th scope="col" class="highlight-col">NGXSMK</th>
-              <th scope="col">Angular Material</th>
-              <th scope="col">PrimeNG</th>
+            <tr ngxsmkTableRow>
+              <th ngxsmkTableHeaderCell scope="col">Capability</th>
+              <th ngxsmkTableHeaderCell scope="col" class="highlight-col">NGXSMK</th>
+              <th ngxsmkTableHeaderCell scope="col">Angular Material</th>
+              <th ngxsmkTableHeaderCell scope="col">PrimeNG</th>
             </tr>
           </thead>
           <tbody>
             @for (row of comparisonRows; track row.capability) {
-              <tr>
-                <td class="feature-col">{{ row.capability }}</td>
-                <td class="highlight-col">
+              <tr ngxsmkTableRow>
+                <td ngxsmkTableCell class="feature-col">{{ row.capability }}</td>
+                <td ngxsmkTableCell class="highlight-col">
                   <ngxsmk-badge variant="success" class="badge-yes">{{ row.ngxsmk }}</ngxsmk-badge>
                 </td>
-                <td>
+                <td ngxsmkTableCell>
                   <ngxsmk-badge variant="warning" class="badge-mid">{{
                     row.material
                   }}</ngxsmk-badge>
                 </td>
-                <td>
+                <td ngxsmkTableCell>
                   <ngxsmk-badge variant="error" class="badge-no">{{ row.primeng }}</ngxsmk-badge>
                 </td>
               </tr>

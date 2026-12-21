@@ -1,3 +1,4 @@
+import { NgxsmkTableRow, NgxsmkTableHeaderCell, NgxsmkTableCell } from '@ngxsmk/core/table-cell';
 import { NgxsmkFlex } from '@ngxsmk/core/flex';
 import { NgxsmkButtonGroup } from '@ngxsmk/core/button-group';
 import { NgxsmkStatusDot } from '@ngxsmk/core/status-dot';
@@ -37,6 +38,9 @@ import { NgxsmkToast } from '@ngxsmk/core/toast';
   selector: 'home-page',
   standalone: true,
   imports: [
+    NgxsmkTableRow,
+    NgxsmkTableHeaderCell,
+    NgxsmkTableCell,
     NgxsmkFlex,
     NgxsmkButtonGroup,
     NgxsmkStatusDot,

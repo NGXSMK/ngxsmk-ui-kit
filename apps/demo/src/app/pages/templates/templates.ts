@@ -1,3 +1,5 @@
+import { NgxsmkAlert } from '@ngxsmk/core/alert';
+import { NgxsmkProgress } from '@ngxsmk/core/progress';
 import { NgxsmkEmptyState } from '@ngxsmk/core/empty-state';
 import { NgxsmkAvatar } from '@ngxsmk/core/avatar';
 import { NgxsmkVisuallyHidden } from '@ngxsmk/core/visually-hidden';
@@ -58,6 +60,8 @@ interface TemplateItem {
   selector: 'templates-page',
   standalone: true,
   imports: [
+    NgxsmkAlert,
+    NgxsmkProgress,
     NgxsmkEmptyState,
     NgxsmkAvatar,
     NgxsmkVisuallyHidden,
