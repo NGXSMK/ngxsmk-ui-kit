@@ -40,16 +40,12 @@ if (existsSync(sitemapPath)) {
     'sitemap.xml is valid urlset XML',
     sitemapContent.includes('<urlset') && sitemapContent.includes('</urlset>'),
   );
-  check(
-    'sitemap.xml includes root URL',
-    sitemapContent.includes('<loc>https://ngxsmk.github.io/ngxsmk-ui-kit/</loc>'),
-  );
-  check('sitemap.xml includes docs URL', sitemapContent.includes('/docs</loc>'));
-  check(
-    'sitemap.xml includes showcase explorer',
-    sitemapContent.includes('/showcase/explorer</loc>'),
-  );
-  check('sitemap.xml includes AI showcase', sitemapContent.includes('/showcase/ai</loc>'));
+  const hasRoute = (path) =>
+    sitemapContent.includes(`<loc>https://ngxsmk.github.io/ngxsmk-ui-kit/${path}</loc>`);
+  check('sitemap.xml includes root URL', hasRoute(''));
+  check('sitemap.xml includes docs URL', hasRoute('docs/'));
+  check('sitemap.xml includes showcase explorer', hasRoute('showcase/explorer/'));
+  check('sitemap.xml includes AI showcase', hasRoute('showcase/ai/'));
 }
 
 // 3. Check machine-readable AI files + social/PWA assets

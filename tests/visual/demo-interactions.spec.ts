@@ -141,7 +141,9 @@ test('template preview opens via keyboard and closes with Escape', async ({ page
 });
 test('showcase API link opens the matching reference', async ({ page }) => {
   await page.goto('showcase/forms#select');
-  const example = page.locator('showcase-example').filter({ has: page.locator('#example-color-label') });
+  const example = page
+    .locator('showcase-example')
+    .filter({ has: page.locator('#example-color-label') });
   await example.getByRole('button', { name: 'API', exact: true }).click();
   const link = example.getByRole('link', { name: /API Reference/ });
   await expect(link).toHaveAttribute('href', '/api?q=ngxsmk-select');
@@ -156,7 +158,9 @@ test('showcase API link opens the matching reference', async ({ page }) => {
 
 test('number input showcase links to its API', async ({ page }) => {
   await page.goto('showcase/forms');
-  const example = page.locator('showcase-example').filter({ has: page.locator('ngxsmk-number-input') });
+  const example = page
+    .locator('showcase-example')
+    .filter({ has: page.locator('ngxsmk-number-input') });
   await example.getByRole('button', { name: 'API', exact: true }).click();
   const link = example.getByRole('link', { name: /API Reference/ });
   await expect(link).toHaveAttribute('href', '/api?q=ngxsmk-number-input');
@@ -167,12 +171,16 @@ test('number input showcase links to its API', async ({ page }) => {
 
 test('button directive showcase links to its API', async ({ page }) => {
   await page.goto('/showcase/forms');
-  const example = page.locator('showcase-example').filter({ has: page.getByRole('heading', { name: 'Button', exact: true }) });
+  const example = page
+    .locator('showcase-example')
+    .filter({ has: page.getByRole('heading', { name: 'Button', exact: true }) });
   await example.getByRole('button', { name: 'API', exact: true }).click();
   const link = example.getByRole('link', { name: /API Reference/ });
   await expect(link).toBeVisible();
   await link.click();
-  await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('button[ngxsmk-button], a[ngxsmk-button]');
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get('q'))
+    .toBe('button[ngxsmk-button], a[ngxsmk-button]');
   await expect(page.locator('.api-entry')).toHaveCount(1);
   await expect(page.locator('.api-entry').first()).toContainText('NgxsmkButton');
   await expect(page.locator('.api-entry').first()).toContainText('[variant]');
@@ -181,28 +189,54 @@ test('button directive showcase links to its API', async ({ page }) => {
 test('input directive showcases link to their API', async ({ page }) => {
   for (const title of ['Input', 'Textarea']) {
     await page.goto('/showcase/forms');
-    const example = page.locator('showcase-example').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+    const example = page
+      .locator('showcase-example')
+      .filter({ has: page.getByRole('heading', { name: title, exact: true }) });
     await example.getByRole('button', { name: 'API', exact: true }).click();
     const link = example.getByRole('link', { name: /API Reference/ });
     await expect(link).toBeVisible();
     await link.click();
-    await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('input[ngxsmkInput], textarea[ngxsmkInput]');
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get('q'))
+      .toBe('input[ngxsmkInput], textarea[ngxsmkInput]');
     await expect(page.locator('.api-entry')).toHaveCount(1);
     await expect(page.locator('.api-entry').first()).toContainText('NgxsmkInputDirective');
   }
 });
-  const correctedShowcaseApiLinks = [
-    { route: 'overlay', title: 'Alert Dialog', selector: 'ngxsmk-alert-dialog', entry: 'NgxsmkAlertDialog' },
-    { route: 'overlay', title: 'Tooltip', selector: '[ngxsmkTooltip]', entry: 'NgxsmkTooltip' },
-    { route: 'overlay', title: 'Sheet', selector: 'ngxsmk-sheet', entry: 'NgxsmkSheet' },
-    { route: 'utilities', title: 'Visually Hidden', selector: '[ngxsmkVisuallyHidden]', entry: 'NgxsmkVisuallyHidden' },
-    { route: 'utilities', title: 'Copy to Clipboard', selector: '[ngxsmkCopyToClipboard]', entry: 'NgxsmkCopyToClipboard' },
-    { route: 'utilities', title: 'Scroll Lock', selector: '[ngxsmkScrollLock]', entry: 'NgxsmkScrollLock' },
-  ];
+const correctedShowcaseApiLinks = [
+  {
+    route: 'overlay',
+    title: 'Alert Dialog',
+    selector: 'ngxsmk-alert-dialog',
+    entry: 'NgxsmkAlertDialog',
+  },
+  { route: 'overlay', title: 'Tooltip', selector: '[ngxsmkTooltip]', entry: 'NgxsmkTooltip' },
+  { route: 'overlay', title: 'Sheet', selector: 'ngxsmk-sheet', entry: 'NgxsmkSheet' },
+  {
+    route: 'utilities',
+    title: 'Visually Hidden',
+    selector: '[ngxsmkVisuallyHidden]',
+    entry: 'NgxsmkVisuallyHidden',
+  },
+  {
+    route: 'utilities',
+    title: 'Copy to Clipboard',
+    selector: '[ngxsmkCopyToClipboard]',
+    entry: 'NgxsmkCopyToClipboard',
+  },
+  {
+    route: 'utilities',
+    title: 'Scroll Lock',
+    selector: '[ngxsmkScrollLock]',
+    entry: 'NgxsmkScrollLock',
+  },
+];
 for (const { route, title, selector, entry } of correctedShowcaseApiLinks) {
   test(`${title} showcase links to its own API`, async ({ page }) => {
     await page.goto(`/showcase/${route}`);
-    const example = page.locator('showcase-example').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+    const example = page
+      .locator('showcase-example')
+      .filter({ has: page.getByRole('heading', { name: title, exact: true }) });
     await example.getByRole('button', { name: 'API', exact: true }).click();
     const link = example.getByRole('link', { name: /API Reference/ });
     await expect(link).toBeVisible();
@@ -212,8 +246,20 @@ for (const { route, title, selector, entry } of correctedShowcaseApiLinks) {
     await expect(page.locator('.api-entry').first()).toContainText(entry);
   });
 }
- const showcaseRoutes = ['content-typography', 'navigation', 'layout', 'forms', 'feedback', 'data-display', 'overlay', 'charts', 'ai', 'enterprise', 'utilities'];
- for (const route of showcaseRoutes) {
+const showcaseRoutes = [
+  'content-typography',
+  'navigation',
+  'layout',
+  'forms',
+  'feedback',
+  'data-display',
+  'overlay',
+  'charts',
+  'ai',
+  'enterprise',
+  'utilities',
+];
+for (const route of showcaseRoutes) {
   test(`${route} showcase API links resolve to generated entries`, async ({ page, request }) => {
     const response = await request.get('/component-api.json');
     expect(response.ok()).toBeTruthy();
@@ -221,15 +267,19 @@ for (const { route, title, selector, entry } of correctedShowcaseApiLinks) {
     const normalize = (selector: string) => selector.toLowerCase().replace(/\s*,\s*/g, ',');
     const selectors = new Set(db.components.map((entry) => normalize(entry.selector)));
     await page.goto(`/showcase/${route}`);
-    const buttons = page.locator('showcase-example').getByRole('button', { name: 'API', exact: true });
+    const buttons = page
+      .locator('showcase-example')
+      .getByRole('button', { name: 'API', exact: true });
     await expect(buttons.first()).toBeVisible();
     await buttons.evaluateAll((nodes) => nodes.forEach((node) => (node as HTMLElement).click()));
     const links = page.locator('showcase-example a.ngxsmk-sc-ex__api-link');
     await expect(links.first()).toBeVisible();
-    const queries = await links.evaluateAll((nodes) => nodes.map((node) => new URL((node as HTMLAnchorElement).href).searchParams.get('q')));
+    const queries = await links.evaluateAll((nodes) =>
+      nodes.map((node) => new URL((node as HTMLAnchorElement).href).searchParams.get('q')),
+    );
     expect(queries.filter((query) => !query || !selectors.has(normalize(query)))).toEqual([]);
-    });
-  }
+  });
+}
 test('API reference resolves reflected selector lists', async ({ page }) => {
   const query = 'ngxsmk-button-group,[ngxsmkButtonGroup]';
   await page.goto(`/api?q=${encodeURIComponent(query)}`);
@@ -242,7 +292,10 @@ test('focus trap wraps around real browser tab stops', async ({ page }) => {
   const box = page.locator('.ngxsmk-trap-box');
   await box.evaluate((el) => {
     el.insertAdjacentHTML('afterbegin', '<button id="trap-before" tabindex="-1">Before</button>');
-    el.insertAdjacentHTML('beforeend', '<button id="trap-fixed" style="position:fixed;top:0;left:0">Fixed</button><fieldset disabled><button>Disabled</button></fieldset><button id="trap-after" tabindex="-1">After</button>');
+    el.insertAdjacentHTML(
+      'beforeend',
+      '<button id="trap-fixed" style="position:fixed;top:0;left:0">Fixed</button><fieldset disabled><button>Disabled</button></fieldset><button id="trap-after" tabindex="-1">After</button>',
+    );
   });
   const first = box.locator('button').nth(1);
   const link = box.locator('a');

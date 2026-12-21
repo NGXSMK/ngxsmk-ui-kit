@@ -130,8 +130,7 @@ export const inkPreset: ThemeConfig = {
       '--ngxsmk-color-backdrop': 'rgb(10 11 14 / 0.48)',
       '--ngxsmk-color-ring': '#0F766E',
       // Precision focus — tighter than Classic double ring.
-      '--ngxsmk-shadow-focus':
-        '0 0 0 1px #FFFFFF, 0 0 0 3px #0F766E',
+      '--ngxsmk-shadow-focus': '0 0 0 1px #FFFFFF, 0 0 0 3px #0F766E',
       '--ngxsmk-switch-width': '2.5rem',
       '--ngxsmk-switch-height': '1.5rem',
       '--ngxsmk-switch-thumb-size': '1.125rem',
@@ -213,8 +212,7 @@ export const inkPreset: ThemeConfig = {
       '--ngxsmk-color-outline-strong': 'rgb(222 239 238 / 0.34)',
       '--ngxsmk-color-outline-variant': 'rgb(246 247 248 / 0.08)',
       '--ngxsmk-color-backdrop': 'rgb(0 0 0 / 0.62)',
-      '--ngxsmk-shadow-focus':
-        '0 0 0 1px #12141A, 0 0 0 3px #5EEAD4',
+      '--ngxsmk-shadow-focus': '0 0 0 1px #12141A, 0 0 0 3px #5EEAD4',
       '--ngxsmk-hover-lift': 'none',
       '--ngxsmk-control-height': '2.5rem',
       '--ngxsmk-control-height-sm': '2rem',

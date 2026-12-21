@@ -66,13 +66,20 @@ describe('NgxsmkSelect', () => {
     fixture.detectChanges();
     expect(end.defaultPrevented).toBe(true);
     expect(triggerBtn.getAttribute('aria-expanded')).toBe('true');
-    const activeText = () => document.getElementById(triggerBtn.getAttribute('aria-activedescendant') ?? '')?.textContent?.trim();
+    const activeText = () =>
+      document
+        .getElementById(triggerBtn.getAttribute('aria-activedescendant') ?? '')
+        ?.textContent?.trim();
     expect(activeText()).toBe('Cherry');
     expect(fixture.componentInstance.value).toBe('');
-    triggerBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
+    triggerBtn.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }),
+    );
     fixture.detectChanges();
     expect(activeText()).toBe('Select an option');
-    triggerBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+    triggerBtn.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }),
+    );
     fixture.detectChanges();
     triggerBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, input, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnChanges,
+  SimpleChanges,
+  booleanAttribute,
+  input,
+  signal,
+} from '@angular/core';
 
 export type ViewportSize = 'full' | 'mobile' | 'tablet' | 'desktop';
 
@@ -314,12 +322,16 @@ export type ViewportSize = 'full' | 'mobile' | 'tablet' | 'desktop';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NgxsmkPlayground {
+export class NgxsmkPlayground implements OnChanges {
   readonly initialDark = input(false, { transform: booleanAttribute });
 
-  protected readonly isDark = linkedSignal(() => this.initialDark());
+  protected readonly isDark = signal(false);
   protected readonly isRtl = signal(false);
   protected readonly viewportSize = signal<ViewportSize>('full');
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['initialDark']) this.isDark.set(this.initialDark());
+  }
 
   protected toggleTheme(): void {
     this.isDark.update((d) => !d);

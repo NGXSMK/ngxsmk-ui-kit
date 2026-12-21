@@ -13,9 +13,13 @@ export const FOCUSABLE_SELECTOR = [
 export function getFocusable(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
     (el) =>
-       (!el.hasAttribute('tabindex') || el.tabIndex >= 0) &&
+      (!el.hasAttribute('tabindex') || el.tabIndex >= 0) &&
       !el.matches(':disabled') &&
-       (el.offsetParent !== null || el.getClientRects().length > 0 || el === el.ownerDocument.activeElement) &&
-      !['hidden', 'collapse'].includes(el.ownerDocument.defaultView?.getComputedStyle(el).visibility ?? ''),
+      (el.offsetParent !== null ||
+        el.getClientRects().length > 0 ||
+        el === el.ownerDocument.activeElement) &&
+      !['hidden', 'collapse'].includes(
+        el.ownerDocument.defaultView?.getComputedStyle(el).visibility ?? '',
+      ),
   );
 }

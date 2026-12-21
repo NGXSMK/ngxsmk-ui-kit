@@ -106,12 +106,18 @@ describe('NgxsmkFocusTrap', () => {
   });
   it('wraps from non-tabbable elements at the trap boundaries', () => {
     const { fixture, first, third } = setup();
-    const [before, after] = fixture.nativeElement.querySelectorAll('button[tabindex="-1"]') as NodeListOf<HTMLButtonElement>;
+    const [before, after] = fixture.nativeElement.querySelectorAll(
+      'button[tabindex="-1"]',
+    ) as NodeListOf<HTMLButtonElement>;
     before.focus();
-    before.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
+    before.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }),
+    );
     expect(document.activeElement).toBe(third);
     after.focus();
-    after.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    after.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }),
+    );
     expect(document.activeElement).toBe(first);
     const middle = document.createElement('button');
     middle.tabIndex = -1;
@@ -120,7 +126,12 @@ describe('NgxsmkFocusTrap', () => {
     const middleTab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
     middle.dispatchEvent(middleTab);
     expect(middleTab.defaultPrevented).toBe(false);
-    const middleShiftTab = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
+    const middleShiftTab = new KeyboardEvent('keydown', {
+      key: 'Tab',
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
     middle.dispatchEvent(middleShiftTab);
     expect(middleShiftTab.defaultPrevented).toBe(false);
   });

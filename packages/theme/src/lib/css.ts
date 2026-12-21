@@ -364,8 +364,14 @@ function lightVars(theme: ResolvedTheme): Vars {
 
     '--ngxsmk-color-secondary': theme.secondaryBase,
     '--ngxsmk-color-on-secondary': secondaryText,
-    '--ngxsmk-color-secondary-hover': shiftLightness(theme.secondaryBase, secondaryDirection * 0.08),
-    '--ngxsmk-color-secondary-active': shiftLightness(theme.secondaryBase, secondaryDirection * 0.14),
+    '--ngxsmk-color-secondary-hover': shiftLightness(
+      theme.secondaryBase,
+      secondaryDirection * 0.08,
+    ),
+    '--ngxsmk-color-secondary-active': shiftLightness(
+      theme.secondaryBase,
+      secondaryDirection * 0.14,
+    ),
     '--ngxsmk-color-secondary-container': theme.secondary[100],
     '--ngxsmk-color-on-secondary-container': theme.secondary[900],
 
