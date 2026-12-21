@@ -77,7 +77,7 @@ const PATTERNS: Record<NgxsmkPinInputType, RegExp> = {
     }
     .ngxsmk-pin-input__cell {
       width: var(--ngxsmk-pin-size, 2.75rem);
-      height: var(--ngxsmk-pin-size, 2.75rem);
+      height: var(--ngxsmk-pin-size, var(--ngxsmk-control-height-md, 2.75rem));
       padding: 0;
       text-align: center;
       font-size: var(--ngxsmk-text-title-md-size, 1.125rem);
@@ -112,6 +112,17 @@ const PATTERNS: Record<NgxsmkPinInputType, RegExp> = {
       .ngxsmk-pin-input__cell {
         transition: none;
       }
+    }
+    :host([aria-disabled='true']),
+    :is(button, input, select, textarea):disabled {
+      opacity: var(--ngxsmk-opacity-disabled, 0.5);
+      cursor: not-allowed;
+    }
+    :host([aria-invalid='true']),
+    :host(.ng-invalid.ng-touched) {
+      --ngxsmk-color-outline-strong: var(--ngxsmk-color-error);
+      --ngxsmk-color-outline: var(--ngxsmk-color-error);
+      --ngxsmk-focus-ring: var(--ngxsmk-focus-ring-error);
     }
   `,
   providers: [

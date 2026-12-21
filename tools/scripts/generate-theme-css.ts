@@ -34,13 +34,33 @@ const banner = `\n/* ===========================================================
 const build = (config: Parameters<typeof buildThemeCss>[0]): string =>
   `${buildThemeCss(config).trimEnd()}\n${banner}${coreStyles}`;
 
+/** Lightweight CSS minifier for shipping compact `.min.css` preset variants. */
+const minifyCss = (css: string): string =>
+  css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{};,>~])\s*/g, '$1')
+    .replace(/:\s+/g, ':')
+    .replace(/;}/g, '}')
+    .trim() + '\n';
+
 for (const [name, config] of Object.entries(presets)) {
+  const full = build(config);
   const file = join(outDir, `ngxsmk.${name}.css`);
-  writeFileSync(file, build(config), 'utf8');
+  writeFileSync(file, full, 'utf8');
   console.log(`wrote ${file}`);
+
+  const minFile = join(outDir, `ngxsmk.${name}.min.css`);
+  writeFileSync(minFile, minifyCss(full), 'utf8');
+  console.log(`wrote ${minFile}`);
 }
 
 // The default stylesheet is the emerald preset.
+const defaultFull = build(presets['emerald']);
 const defaultFile = join(outDir, 'ngxsmk.css');
-writeFileSync(defaultFile, build(presets['emerald']), 'utf8');
+writeFileSync(defaultFile, defaultFull, 'utf8');
 console.log(`wrote ${defaultFile}`);
+
+const defaultMinFile = join(outDir, 'ngxsmk.min.css');
+writeFileSync(defaultMinFile, minifyCss(defaultFull), 'utf8');
+console.log(`wrote ${defaultMinFile}`);

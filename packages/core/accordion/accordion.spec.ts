@@ -37,6 +37,18 @@ describe('NgxsmkAccordion', () => {
     return { fixture, item1Trigger, item2Trigger, item1Host, item2Host };
   }
 
+  it('keeps collapsed content out of keyboard navigation', () => {
+    const { fixture, item1Trigger, item2Trigger, item1Host } = setup();
+    const panel = item1Host.querySelector('[role="region"]')!;
+    expect(panel.hasAttribute('inert')).toBe(true);
+    item1Trigger.click();
+    fixture.detectChanges();
+    expect(panel.hasAttribute('inert')).toBe(false);
+    item2Trigger.click();
+    fixture.detectChanges();
+    expect(panel.hasAttribute('inert')).toBe(true);
+  });
+
   it('renders elements and sets ARIA attributes correctly', () => {
     const { item1Trigger, item1Host } = setup();
     expect(item1Trigger).toBeTruthy();

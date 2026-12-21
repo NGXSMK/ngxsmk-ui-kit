@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { hasFocusCandidate, inlineStyles } from './consistency-focus.mjs';
 
 const CORE_DIR = resolve('packages/core');
 const REPORT_DIR = resolve('tools/reports');
@@ -164,23 +165,18 @@ function analyzeComponent(compName, compDir) {
     }
 
     // 7. Focus Rings
-    if (
-      content.includes('button') ||
-      content.includes('input') ||
-      content.includes('select') ||
-      content.includes('interactive') ||
-      content.includes('tabindex')
-    ) {
+    if (hasFocusCandidate(content)) {
       categories.focusRings.checks++;
+      const focusStyles = inlineStyles(content);
       if (
-        styles.includes(':focus-visible') ||
-        styles.includes(':focus') ||
+        focusStyles.includes(':focus-visible') ||
+        focusStyles.includes(':focus') ||
         content.includes('FocusRing') ||
         content.includes('ngxsmkFocusRing')
       ) {
         categories.focusRings.passes++;
       } else {
-        const issue = `${compName}: Missing explicit :focus-visible focus ring declaration`;
+        const issue = `${compName} (${file}): No focus indicator pattern found (heuristic)`;
         categories.focusRings.warnings.push(issue);
         compIssues.push(issue);
       }
@@ -365,8 +361,9 @@ console.log('===============================================================');
 console.log(`Total Core Components Scanned: ${totalComponents}`);
 console.log(`Total Token Rule Checks:       ${totalChecks}`);
 console.log(`Passed Checks:                 ${totalPasses}`);
-console.log(`Overall Health Score:          ${overallScore}%`);
+console.log(`Heuristic Match Rate:          ${overallScore}%`);
 console.log('---------------------------------------------------------------');
+console.log('Static text heuristics only; review findings manually.');
 
 for (const key of Object.keys(categories)) {
   const cat = categories[key];
@@ -381,20 +378,23 @@ console.log('===============================================================\n')
 const reportLines = [
   '# NGXSMK Component Consistency Audit Report',
   '',
+  '> **Scope:** Static text heuristics can produce false positives and negatives; scores are not an accessibility or compliance assessment. Review findings manually.',
+  '> **Focus:** File-level source signals and inline literal styles only; external templates and styles, dynamic code, and rendered behavior are not assessed.',
+  '',
   `> Generated on: ${new Date().toISOString()}  `,
-  `> Overall Design System Health Score: **${overallScore}%** (${totalPasses}/${totalChecks} checks passing)  `,
+  `> Overall heuristic match rate: **${overallScore}%** (${totalPasses}/${totalChecks} checks passing)  `,
   `> Scanned Components: **${totalComponents}**`,
   '',
-  '## Category Health Scorecard',
+  '## Category Match Rates',
   '',
-  '| Category | Compliance | Passed / Total | Status |',
+  '| Category | Match rate | Passed / Total | Status |',
   '|---|---|---|---|',
 ];
 
 for (const key of Object.keys(categories)) {
   const cat = categories[key];
   const rate = cat.checks > 0 ? Math.round((cat.passes / cat.checks) * 100) : 100;
-  const status = rate >= 90 ? '✅ Excellent' : rate >= 70 ? '⚠️ Needs Review' : '❌ Non-Compliant';
+  const status = rate >= 90 ? '✅ High match' : rate >= 70 ? '⚠️ Needs Review' : '❌ Low match';
   reportLines.push(
     `| **${cat.name}** | **${rate}%** | ${cat.passes} / ${cat.checks} | ${status} |`,
   );
@@ -406,7 +406,7 @@ reportLines.push('');
 
 if (allWarnings.length === 0) {
   reportLines.push(
-    '🎉 **No consistency violations found!** All components strictly adhere to NGXSMK design tokens and conventions.',
+    'No warnings from the static checks.',
   );
 } else {
   reportLines.push(`Found **${allWarnings.length}** item(s) for refinement:`);

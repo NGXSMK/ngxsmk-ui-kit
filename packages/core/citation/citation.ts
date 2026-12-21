@@ -58,6 +58,10 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     .ngxsmk-citation__link:hover {
       opacity: 1;
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

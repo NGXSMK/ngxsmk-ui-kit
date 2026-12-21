@@ -1,3 +1,7 @@
+import { NgxsmkSegmentedControl } from '@ngxsmk/core/segmented-control';
+import { NgxsmkInputDirective } from '@ngxsmk/core/input';
+import { NgxsmkColorPicker } from '@ngxsmk/core/color-picker';
+import { NgxsmkSelect } from '@ngxsmk/core/select';
 import { NgxsmkCard } from '@ngxsmk/core/card';
 import { NgxsmkAvatar } from '@ngxsmk/core/avatar';
 import { NgxsmkBadge } from '@ngxsmk/core/badge';
@@ -27,7 +31,7 @@ import {
   inject,
 } from '@angular/core';
 import { NgStyle } from '@angular/common';
-import { TranslatePipe } from '@ngx-translate/core';
+import { translate, TranslatePipe } from '@ngx-translate/core';
 import { AppNav } from '../../nav/nav';
 import { NgxsmkThemeService } from '@ngxsmk/theme';
 
@@ -414,17 +418,16 @@ function parseJSX(code: string, offset = 0): ASTNode[] {
     }
     .inspect-wrapper.inspecting:hover,
     .inspect-wrapper.hovered {
-      outline: 2px solid var(--ngxsmk-color-primary, #7c3aed);
+      outline: 2px solid var(--brand-accent);
       outline-offset: 2px;
       border-radius: var(--ngxsmk-radius-sm);
     }
     /* Pinned by click: stays outlined after the pointer leaves. */
     .inspect-wrapper.selected {
-      outline: 2px solid var(--ngxsmk-color-primary, #7c3aed);
+      outline: 2px solid var(--brand-accent);
       outline-offset: 2px;
       border-radius: var(--ngxsmk-radius-sm);
-      box-shadow: 0 0 0 4px
-        color-mix(in srgb, var(--ngxsmk-color-primary, #7c3aed) 20%, transparent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-accent) 20%, transparent);
     }
     .inspect-label {
       position: absolute;
@@ -742,6 +745,12 @@ type RadiusKey = keyof typeof RADII;
   selector: 'playground-page',
   standalone: true,
   imports: [
+    NgxsmkSegmentedControl,
+    NgxsmkInputDirective,
+    NgxsmkDivider,
+    NgxsmkColorPicker,
+    NgxsmkSelect,
+    NgxsmkHeading,
     NgStyle,
     AppNav,
     NgxsmkButton,
@@ -754,10 +763,13 @@ type RadiusKey = keyof typeof RADII;
   template: `
     <app-nav />
 
-    <div class="pg-container">
+    <div id="main-content" tabindex="-1" class="pg-container">
       <!-- LEFT SIDENAV (ngxsmk views selectors) -->
       <aside class="pg-sidenav">
         <button
+          ngxsmk-button
+          variant="ghost"
+          size="sm"
           type="button"
           [attr.aria-label]="'playground.codeEditor' | translate"
           class="sidenav-btn"
@@ -783,6 +795,9 @@ type RadiusKey = keyof typeof RADII;
           </svg>
         </button>
         <button
+          ngxsmk-button
+          variant="ghost"
+          size="sm"
           type="button"
           [attr.aria-label]="'playground.themeEditor' | translate"
           class="sidenav-btn"
@@ -818,11 +833,6 @@ type RadiusKey = keyof typeof RADII;
         <header class="panel-head">
           <ngxsmk-h-stack justify="space-between" align="center" style="width: 100%;">
             <div class="panel-brand">
-              <div class="traffic-lights">
-                <span class="light red"></span>
-                <span class="light yellow"></span>
-                <span class="light green"></span>
-              </div>
               <h1 class="panel-title">{{ 'playground.title' | translate }}</h1>
             </div>
 
@@ -894,6 +904,7 @@ type RadiusKey = keyof typeof RADII;
               <div class="textarea-wrapper">
                 <pre class="highlight-pre" #highlightPreEl [innerHTML]="highlightedCode()"></pre>
                 <textarea
+                  ngxsmkInput
                   class="editor-textarea"
                   [value]="editorCode()"
                   (input)="onCodeChange($any($event.target).value)"
@@ -911,6 +922,9 @@ type RadiusKey = keyof typeof RADII;
           <div class="panel-content theme-panel">
             <nav class="theme-tabs">
               <button
+                ngxsmk-button
+                variant="ghost"
+                size="sm"
                 type="button"
                 class="theme-tab-btn"
                 [class.active]="themeTab() === 'base'"
@@ -919,6 +933,9 @@ type RadiusKey = keyof typeof RADII;
                 {{ 'playground.tab.baseStyles' | translate }}
               </button>
               <button
+                ngxsmk-button
+                variant="ghost"
+                size="sm"
                 type="button"
                 class="theme-tab-btn"
                 [class.active]="themeTab() === 'components'"
@@ -927,6 +944,9 @@ type RadiusKey = keyof typeof RADII;
                 {{ 'nav.components' | translate }}
               </button>
               <button
+                ngxsmk-button
+                variant="ghost"
+                size="sm"
                 type="button"
                 class="theme-tab-btn"
                 [class.active]="themeTab() === 'advanced'"
@@ -949,27 +969,18 @@ type RadiusKey = keyof typeof RADII;
                     />
                   </div>
 
-                  <div class="control-divider"></div>
+                  <ngxsmk-divider class="control-divider"></ngxsmk-divider>
 
                   <!-- ACCENT -->
                   <div class="theme-control-row">
                     <span class="control-label">{{
                       'playground.control.colorAccent' | translate
                     }}</span>
-                    <div class="color-picker-container">
-                      <input
-                        type="color"
-                        class="color-swatch"
-                        [value]="accent()"
-                        (input)="accent.set($any($event.target).value)"
-                      />
-                      <input
-                        type="text"
-                        class="color-input"
-                        [value]="accent()"
-                        (input)="accent.set($any($event.target).value)"
-                      />
-                    </div>
+                    <ngxsmk-color-picker
+                      [showPresets]="false"
+                      [ariaLabel]="'playground.control.colorAccent' | translate"
+                      [(value)]="accent"
+                    />
                   </div>
 
                   <!-- NEUTRAL -->
@@ -977,20 +988,11 @@ type RadiusKey = keyof typeof RADII;
                     <span class="control-label">{{
                       'playground.control.colorNeutral' | translate
                     }}</span>
-                    <div class="color-picker-container">
-                      <input
-                        type="color"
-                        class="color-swatch"
-                        [value]="neutral()"
-                        (input)="neutral.set($any($event.target).value)"
-                      />
-                      <input
-                        type="text"
-                        class="color-input"
-                        [value]="neutral()"
-                        (input)="neutral.set($any($event.target).value)"
-                      />
-                    </div>
+                    <ngxsmk-color-picker
+                      [showPresets]="false"
+                      [ariaLabel]="'playground.control.colorNeutral' | translate"
+                      [(value)]="neutral"
+                    />
                   </div>
 
                   <!-- CARD -->
@@ -998,20 +1000,11 @@ type RadiusKey = keyof typeof RADII;
                     <span class="control-label">{{
                       'playground.control.colorCard' | translate
                     }}</span>
-                    <div class="color-picker-container">
-                      <input
-                        type="color"
-                        class="color-swatch"
-                        [value]="cardBg()"
-                        (input)="cardBg.set($any($event.target).value)"
-                      />
-                      <input
-                        type="text"
-                        class="color-input"
-                        [value]="cardBg()"
-                        (input)="cardBg.set($any($event.target).value)"
-                      />
-                    </div>
+                    <ngxsmk-color-picker
+                      [showPresets]="false"
+                      [ariaLabel]="'playground.control.colorCard' | translate"
+                      [(value)]="cardBg"
+                    />
                   </div>
 
                   <!-- SURFACE / BACKGROUND -->
@@ -1019,20 +1012,11 @@ type RadiusKey = keyof typeof RADII;
                     <span class="control-label">{{
                       'playground.control.colorSurface' | translate
                     }}</span>
-                    <div class="color-picker-container">
-                      <input
-                        type="color"
-                        class="color-swatch"
-                        [value]="appBg()"
-                        (input)="appBg.set($any($event.target).value)"
-                      />
-                      <input
-                        type="text"
-                        class="color-input"
-                        [value]="appBg()"
-                        (input)="appBg.set($any($event.target).value)"
-                      />
-                    </div>
+                    <ngxsmk-color-picker
+                      [showPresets]="false"
+                      [ariaLabel]="'playground.control.colorSurface' | translate"
+                      [(value)]="appBg"
+                    />
                   </div>
 
                   <!-- TEXT -->
@@ -1040,116 +1024,66 @@ type RadiusKey = keyof typeof RADII;
                     <span class="control-label">{{
                       'playground.control.colorTextPrimary' | translate
                     }}</span>
-                    <div class="color-picker-container">
-                      <input
-                        type="color"
-                        class="color-swatch"
-                        [value]="text()"
-                        (input)="text.set($any($event.target).value)"
-                      />
-                      <input
-                        type="text"
-                        class="color-input"
-                        [value]="text()"
-                        (input)="text.set($any($event.target).value)"
-                      />
-                    </div>
+                    <ngxsmk-color-picker
+                      [showPresets]="false"
+                      [ariaLabel]="'playground.control.colorTextPrimary' | translate"
+                      [(value)]="text"
+                    />
                   </div>
 
-                  <div class="control-divider"></div>
+                  <ngxsmk-divider class="control-divider"></ngxsmk-divider>
 
                   <!-- DENSITY PRESET -->
                   <div class="theme-control-row col">
                     <span class="control-label">{{
                       'playground.control.presetDensity' | translate
                     }}</span>
-                    <div class="segmented-control">
-                      <button
-                        type="button"
-                        class="seg-btn"
-                        [class.active]="density() === 'compact'"
-                        (click)="density.set('compact')"
-                      >
-                        {{ 'playground.density.compact' | translate }}
-                      </button>
-                      <button
-                        type="button"
-                        class="seg-btn"
-                        [class.active]="density() === 'default'"
-                        (click)="density.set('default')"
-                      >
-                        {{ 'playground.density.default' | translate }}
-                      </button>
-                      <button
-                        type="button"
-                        class="seg-btn"
-                        [class.active]="density() === 'comfortable'"
-                        (click)="density.set('comfortable')"
-                      >
-                        {{ 'playground.density.comfortable' | translate }}
-                      </button>
-                      <button
-                        type="button"
-                        class="seg-btn"
-                        [class.active]="density() === 'gigantic'"
-                        (click)="density.set('gigantic')"
-                      >
-                        {{ 'playground.density.gigantic' | translate }}
-                      </button>
-                    </div>
+                    <ngxsmk-segmented-control [options]="densityOptions()" [(value)]="density" />
                   </div>
 
-                  <div class="control-divider"></div>
+                  <ngxsmk-divider class="control-divider"></ngxsmk-divider>
 
                   <!-- HEADING FONT -->
                   <div class="theme-control-row">
-                    <span class="control-label">{{
+                    <span class="control-label" id="headingFont-label">{{
                       'playground.control.headingFont' | translate
                     }}</span>
-                    <select
+                    <ngxsmk-select
                       class="theme-select"
-                      [value]="headingFont()"
-                      (change)="headingFont.set($any($event.target).value)"
-                    >
-                      @for (f of fonts; track f.value) {
-                        <option [value]="f.value">{{ f.label }}</option>
-                      }
-                    </select>
+                      ariaLabelledby="headingFont-label"
+                      [options]="fonts"
+                      [(value)]="headingFont"
+                    />
                   </div>
 
                   <!-- BODY FONT -->
                   <div class="theme-control-row">
-                    <span class="control-label">{{
+                    <span class="control-label" id="bodyFont-label">{{
                       'playground.control.bodyFont' | translate
                     }}</span>
-                    <select
+                    <ngxsmk-select
                       class="theme-select"
-                      [value]="bodyFont()"
-                      (change)="bodyFont.set($any($event.target).value)"
-                    >
-                      @for (f of fonts; track f.value) {
-                        <option [value]="f.value">{{ f.label }}</option>
-                      }
-                    </select>
+                      ariaLabelledby="bodyFont-label"
+                      [options]="fonts"
+                      [(value)]="bodyFont"
+                    />
                   </div>
 
                   <!-- TYPE SCALE -->
                   <div class="theme-control-row">
-                    <span class="control-label">{{
+                    <span class="control-label" id="typeScale-label">{{
                       'playground.control.typeScale' | translate
                     }}</span>
-                    <select
+                    <ngxsmk-select
                       class="theme-select"
-                      [value]="scale()"
-                      (change)="scale.set(+$any($event.target).value)"
-                    >
-                      @for (s of scales; track s.value) {
-                        <option [value]="s.value">{{ s.label | translate }}</option>
-                      }
-                    </select>
+                      ariaLabelledby="typeScale-label"
+                      [options]="scaleOptions()"
+                      [value]="scale().toString()"
+                      (changed)="scale.set(+$event)"
+                    />
                   </div>
 
-                  <div class="control-divider"></div>
+                  <ngxsmk-divider class="control-divider"></ngxsmk-divider>
 
                   <!-- CORNER RADIUS -->
                   <div class="theme-control-row col">
@@ -1159,6 +1093,9 @@ type RadiusKey = keyof typeof RADII;
                     <div class="segmented-control">
                       @for (r of radii; track r.key) {
                         <button
+                          ngxsmk-button
+                          variant="ghost"
+                          size="sm"
                           type="button"
                           class="seg-btn"
                           [class.active]="radius() === r.key"
@@ -1203,6 +1140,9 @@ type RadiusKey = keyof typeof RADII;
           <!-- ZOOM -->
           <ngxsmk-h-stack gap="var(--ngxsmk-space-2)">
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               type="button"
               class="toolbar-btn"
               [class.active]="scaleZoom() === '0.5x'"
@@ -1211,6 +1151,9 @@ type RadiusKey = keyof typeof RADII;
               0.5×
             </button>
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               type="button"
               class="toolbar-btn"
               [class.active]="scaleZoom() === '1x'"
@@ -1219,6 +1162,9 @@ type RadiusKey = keyof typeof RADII;
               1×
             </button>
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               type="button"
               class="toolbar-btn"
               [class.active]="scaleZoom() === '1.5x'"
@@ -1227,6 +1173,9 @@ type RadiusKey = keyof typeof RADII;
               1.5×
             </button>
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               type="button"
               class="toolbar-btn"
               [class.active]="scaleZoom() === '2x'"
@@ -1239,6 +1188,9 @@ type RadiusKey = keyof typeof RADII;
           <!-- RESPONSIVE VIEWPORTS -->
           <ngxsmk-h-stack gap="var(--ngxsmk-space-2)" class="center-controls">
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               type="button"
               class="toolbar-btn text-btn"
               [class.active]="viewportMode() === 'desktop'"
@@ -1247,6 +1199,9 @@ type RadiusKey = keyof typeof RADII;
               {{ 'playground.viewport.desktop' | translate }}
             </button>
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               type="button"
               class="toolbar-btn text-btn"
               [class.active]="viewportMode() === 'phone'"
@@ -1255,6 +1210,9 @@ type RadiusKey = keyof typeof RADII;
               {{ 'playground.viewport.phone' | translate }}
             </button>
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               type="button"
               class="toolbar-btn text-btn"
               [class.active]="viewportMode() === 'expand'"
@@ -1268,6 +1226,10 @@ type RadiusKey = keyof typeof RADII;
           <ngxsmk-h-stack gap="var(--ngxsmk-space-2)">
             <!-- GRID TOGGLE -->
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
+              iconOnly
               type="button"
               class="toolbar-btn icon-btn"
               [class.active]="showGrid()"
@@ -1295,6 +1257,10 @@ type RadiusKey = keyof typeof RADII;
             </button>
             <!-- INSPECTOR TOGGLE -->
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
+              iconOnly
               type="button"
               class="toolbar-btn icon-btn"
               [class.active]="inspectMode()"
@@ -1325,6 +1291,10 @@ type RadiusKey = keyof typeof RADII;
             </button>
             <!-- DARK MODE -->
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
+              iconOnly
               type="button"
               class="toolbar-btn icon-btn"
               (click)="toggleDarkMode()"
@@ -1370,7 +1340,14 @@ type RadiusKey = keyof typeof RADII;
                 </svg>
               }
             </button>
-            <button type="button" class="toolbar-btn text-btn" (click)="copyLink()">
+            <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
+              type="button"
+              class="toolbar-btn text-btn"
+              (click)="copyLink()"
+            >
               {{
                 linkCopied()
                   ? ('playground.copied' | translate)
@@ -1378,6 +1355,9 @@ type RadiusKey = keyof typeof RADII;
               }}
             </button>
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               type="button"
               class="toolbar-btn text-btn primary"
               (click)="showDownloadModal.set(true)"
@@ -1421,19 +1401,27 @@ type RadiusKey = keyof typeof RADII;
         <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
         <div class="modal-card" (click)="$event.stopPropagation()">
           <header class="modal-head">
-            <div class="traffic-lights">
-              <span class="light red"></span>
-              <span class="light yellow"></span>
-              <span class="light green"></span>
-            </div>
-            <h3 class="modal-title">{{ 'playground.export.title' | translate }}</h3>
-            <button type="button" class="close-btn" (click)="showDownloadModal.set(false)">
+            <ngxsmk-heading level="h3" class="modal-title">{{
+              'playground.export.title' | translate
+            }}</ngxsmk-heading>
+            <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
+              iconOnly
+              type="button"
+              class="close-btn"
+              (click)="showDownloadModal.set(false)"
+            >
               &times;
             </button>
           </header>
 
           <nav class="modal-tabs">
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               type="button"
               class="modal-tab-btn"
               [class.active]="exportFormat() === 'css'"
@@ -1442,6 +1430,9 @@ type RadiusKey = keyof typeof RADII;
               {{ 'playground.export.css' | translate }}
             </button>
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               type="button"
               class="modal-tab-btn"
               [class.active]="exportFormat() === 'scss'"
@@ -1450,6 +1441,9 @@ type RadiusKey = keyof typeof RADII;
               SCSS
             </button>
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               type="button"
               class="modal-tab-btn"
               [class.active]="exportFormat() === 'tailwind'"
@@ -1458,6 +1452,9 @@ type RadiusKey = keyof typeof RADII;
               {{ 'playground.export.tailwind' | translate }}
             </button>
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               type="button"
               class="modal-tab-btn"
               [class.active]="exportFormat() === 'stylex'"
@@ -1466,6 +1463,9 @@ type RadiusKey = keyof typeof RADII;
               {{ 'playground.export.stylex' | translate }}
             </button>
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               type="button"
               class="modal-tab-btn"
               [class.active]="exportFormat() === 'figma'"
@@ -1541,7 +1541,7 @@ type RadiusKey = keyof typeof RADII;
     .pg-container {
       display: flex;
       flex-direction: row;
-      height: calc(100vh - 3.5rem);
+      height: calc(100dvh - var(--header-height));
       background-color: var(--ngxsmk-color-background, #fafafa);
       background-image: radial-gradient(var(--ngxsmk-color-outline, #e4e4e7) 1px, transparent 1px);
       background-size: 24px 24px;
@@ -1599,9 +1599,11 @@ type RadiusKey = keyof typeof RADII;
 
     /* ---- CONFIG PANEL (Obsidian Glassmorphism) ---- */
     .pg-panel {
+      background: var(--color-bg-card);
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      width: 440px;
+      width: clamp(340px, 33vw, 480px);
       backdrop-filter: blur(12px);
       border-right: 1px solid var(--ngxsmk-color-outline);
       border-radius: 0;
@@ -1633,7 +1635,7 @@ type RadiusKey = keyof typeof RADII;
       margin: 0;
       font-size: 1.05rem;
       font-weight: 700;
-      font-family: var(--font-display, 'Plus Jakarta Sans', system-ui, sans-serif);
+      font-family: var(--font-family-display);
       color: var(--ngxsmk-color-on-surface);
       letter-spacing: -0.015em;
     }
@@ -1721,7 +1723,7 @@ type RadiusKey = keyof typeof RADII;
       font-weight: 600;
     }
     ::ng-deep .hl-tag {
-      color: #818cf8 !important;
+      color: var(--brand-accent) !important;
     }
     ::ng-deep .hl-tag-html {
       color: #fb7185 !important;
@@ -1817,111 +1819,23 @@ type RadiusKey = keyof typeof RADII;
       color: var(--ngxsmk-color-on-surface);
     }
 
-    .color-picker-container {
-      display: flex;
-      align-items: center;
-      gap: var(--ngxsmk-space-2);
-      border: 1px solid var(--ngxsmk-color-outline);
-      border-radius: var(--ngxsmk-radius-md);
-      padding: 2px var(--ngxsmk-space-2) 2px 2px;
-      background: var(--ngxsmk-color-surface);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
-      transition: border-color 0.2s ease;
+    .theme-control-row:has(ngxsmk-color-picker) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
     }
-
-    .color-picker-container:hover {
-      border-color: var(--ngxsmk-color-outline-strong);
-    }
-
-    .color-swatch {
-      width: 1.75rem;
-      height: 1.75rem;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      background: none;
-      padding: 0;
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05);
-    }
-
-    .color-swatch::-webkit-color-swatch-wrapper {
-      padding: 0;
-    }
-
-    .color-swatch::-webkit-color-swatch {
-      border: none;
-      border-radius: 4px;
-    }
-
-    .color-input {
-      width: 5rem;
-      border: none;
-      background: transparent;
-      color: var(--ngxsmk-color-on-surface);
-      font-family: var(--ngxsmk-font-mono);
-      font-size: var(--ngxsmk-text-body-sm-size);
-      outline: none;
-    }
-
     .control-divider {
       height: 1px;
       background: var(--ngxsmk-color-outline-variant);
       margin: var(--ngxsmk-space-2) 0;
     }
 
-    .segmented-control {
-      display: flex;
-      width: 100%;
-      background: var(--ngxsmk-color-surface-variant);
-      border-radius: var(--ngxsmk-radius-md);
-      padding: 2px;
-      gap: 2px;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    ngxsmk-segmented-control {
+      max-width: 100%;
+      overflow-x: auto;
     }
-
-    .seg-btn {
-      flex: 1;
-      padding: var(--ngxsmk-space-2);
-      border: none;
-      background: transparent;
-      border-radius: calc(var(--ngxsmk-radius-md) - 2px);
-      font-family: inherit;
-      font-size: var(--ngxsmk-text-body-sm-size);
-      font-weight: 600;
-      color: var(--ngxsmk-color-on-surface-variant);
-      cursor: pointer;
-      transition:
-        background var(--ngxsmk-duration-normal, 200ms) var(--ngxsmk-ease-in-out),
-        color var(--ngxsmk-duration-normal, 200ms) var(--ngxsmk-ease-in-out),
-        box-shadow var(--ngxsmk-duration-normal, 200ms) var(--ngxsmk-ease-in-out);
-    }
-
-    .seg-btn:focus-visible {
-      outline: none;
-      box-shadow: var(--ngxsmk-focus-ring, var(--ngxsmk-shadow-focus));
-    }
-
-    .seg-btn.active {
-      background: var(--ngxsmk-color-surface);
-      color: var(--ngxsmk-color-on-surface);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    }
-
     .theme-select {
       width: 10rem;
-      padding: var(--ngxsmk-space-2);
-      border: 1px solid var(--ngxsmk-color-outline);
-      border-radius: var(--ngxsmk-radius-md);
-      background: var(--ngxsmk-color-surface);
-      color: var(--ngxsmk-color-on-surface);
-      font-size: var(--ngxsmk-text-body-sm-size);
-      outline: none;
-      cursor: pointer;
-      transition: border-color 0.2s ease;
-    }
-
-    .theme-select:hover {
-      border-color: var(--ngxsmk-color-outline-strong);
+      max-width: 60%;
     }
 
     .theme-group.empty-state {
@@ -1998,16 +1912,16 @@ type RadiusKey = keyof typeof RADII;
     .toolbar-btn.active,
     .toolbar-btn.text-btn.active,
     .toolbar-btn.icon-btn.active {
-      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      background: var(--brand-accent);
       color: #ffffff;
-      border-color: #6366f1;
-      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
+      border-color: var(--brand-accent);
+      box-shadow: 0 2px 10px color-mix(in srgb, var(--brand-accent) 35%, transparent);
     }
 
     .toolbar-btn.active:hover,
     .toolbar-btn.text-btn.active:hover {
-      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
-      color: #ffffff;
+      background: var(--brand-primary);
+      color: var(--brand-on-primary);
     }
 
     .toolbar-btn.text-btn {
@@ -2017,16 +1931,16 @@ type RadiusKey = keyof typeof RADII;
     }
 
     .toolbar-btn.text-btn.primary {
-      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      background: var(--brand-accent);
       color: #ffffff;
-      border-color: #6366f1;
+      border-color: var(--brand-accent);
       border-radius: var(--radius-full, 9999px);
-      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.25);
+      box-shadow: 0 2px 10px color-mix(in srgb, var(--brand-accent) 25%, transparent);
     }
 
     .toolbar-btn.text-btn.primary:hover {
-      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
-      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+      background: var(--brand-primary-light);
+      box-shadow: var(--shadow-sm);
     }
 
     .toolbar-btn.icon-btn {
@@ -2040,10 +1954,19 @@ type RadiusKey = keyof typeof RADII;
       background: var(--ngxsmk-color-surface);
     }
 
+    .preview-toolbar {
+      gap: var(--ngxsmk-space-2);
+      flex-wrap: wrap;
+    }
+    .preview-toolbar > ngxsmk-h-stack,
+    .panel-head > ngxsmk-h-stack {
+      max-width: 100%;
+      flex-wrap: wrap;
+      row-gap: var(--ngxsmk-space-2);
+    }
     .center-controls {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
+      padding-inline: var(--ngxsmk-space-1);
+      border-inline: 1px solid var(--color-border);
     }
 
     /* ---- FIGMA DOT-GRID BACKGROUND ---- */
@@ -2081,7 +2004,7 @@ type RadiusKey = keyof typeof RADII;
       border-radius: var(--radius-xl, 22px);
       box-shadow:
         0 20px 40px -15px rgba(0, 0, 0, 0.08),
-        0 0 0 1px rgba(99, 102, 241, 0.1);
+        0 0 0 1px color-mix(in srgb, var(--brand-accent) 10%, transparent);
       width: 100%;
       max-width: 900px;
       min-height: 500px;
@@ -2100,13 +2023,13 @@ type RadiusKey = keyof typeof RADII;
       border-color: rgba(255, 255, 255, 0.08);
       box-shadow:
         0 20px 40px -15px rgba(0, 0, 0, 0.4),
-        0 0 0 1px rgba(99, 102, 241, 0.2);
+        0 0 0 1px color-mix(in srgb, var(--brand-accent) 20%, transparent);
     }
     .canvas-viewport:hover {
-      border-color: rgba(99, 102, 241, 0.4);
+      border-color: color-mix(in srgb, var(--brand-accent) 40%, transparent);
       box-shadow:
-        0 24px 48px -15px rgba(99, 102, 241, 0.15),
-        0 0 0 1px rgba(99, 102, 241, 0.3);
+        0 24px 48px -15px color-mix(in srgb, var(--brand-accent) 15%, transparent),
+        0 0 0 1px color-mix(in srgb, var(--brand-accent) 30%, transparent);
     }
 
     .canvas-viewport.phone {
@@ -2147,7 +2070,7 @@ type RadiusKey = keyof typeof RADII;
       max-width: 90vw;
       box-shadow:
         0 25px 50px -12px rgba(0, 0, 0, 0.25),
-        0 0 0 1px rgba(99, 102, 241, 0.15);
+        0 0 0 1px color-mix(in srgb, var(--brand-accent) 15%, transparent);
       display: flex;
       flex-direction: column;
       animation: slideIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
@@ -2158,7 +2081,7 @@ type RadiusKey = keyof typeof RADII;
       border-color: rgba(255, 255, 255, 0.08);
       box-shadow:
         0 25px 50px -12px rgba(0, 0, 0, 0.6),
-        0 0 0 1px rgba(99, 102, 241, 0.25);
+        0 0 0 1px color-mix(in srgb, var(--brand-accent) 25%, transparent);
     }
 
     .modal-head {
@@ -2173,11 +2096,11 @@ type RadiusKey = keyof typeof RADII;
       background: #0b0f19;
     }
 
-    .modal-title {
+    ngxsmk-heading.modal-title {
       margin: 0;
       font-size: 1.1rem;
       font-weight: 700;
-      font-family: var(--font-display, 'Plus Jakarta Sans', system-ui, sans-serif);
+      font-family: var(--font-family-display);
       color: var(--ngxsmk-color-on-surface);
       flex: 1;
     }
@@ -2227,19 +2150,19 @@ type RadiusKey = keyof typeof RADII;
 
     .modal-tab-btn:focus-visible {
       outline: none;
-      box-shadow: 0 0 0 2px #6366f1;
+      box-shadow: 0 0 0 2px var(--brand-accent);
     }
 
     .modal-tab-btn.active {
       background: var(--ngxsmk-color-surface);
-      color: #6366f1;
-      border-color: rgba(99, 102, 241, 0.2);
+      color: var(--brand-accent);
+      border-color: color-mix(in srgb, var(--brand-accent) 20%, transparent);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
     }
     :root.dark .modal-tab-btn.active {
-      background: rgba(99, 102, 241, 0.15);
+      background: color-mix(in srgb, var(--brand-accent) 15%, transparent);
       color: #a5b4fc;
-      border-color: rgba(99, 102, 241, 0.35);
+      border-color: color-mix(in srgb, var(--brand-accent) 35%, transparent);
     }
 
     .modal-body {
@@ -2290,14 +2213,47 @@ type RadiusKey = keyof typeof RADII;
     @media (max-width: 1024px) {
       .pg-container {
         flex-direction: column;
+        height: auto;
+      }
+      .pg-sidenav {
+        flex-direction: row;
+        justify-content: center;
+        width: 100%;
+        padding: var(--ngxsmk-space-2);
+      }
+      .sidenav-btn {
+        width: auto;
+        padding-inline: var(--ngxsmk-space-3);
+        gap: var(--ngxsmk-space-2);
+      }
+      .sidenav-btn::after {
+        content: attr(aria-label);
+      }
+      .sidenav-btn.active {
+        box-shadow: inset 0 -2px var(--brand-accent);
       }
       .pg-panel {
         width: 100%;
-        height: auto;
+        height: clamp(20rem, 48dvh, 32rem);
       }
-      .center-controls {
-        position: static;
-        transform: none;
+      .panel-head,
+      .preview-toolbar,
+      .canvas-scroll-area {
+        padding: var(--ngxsmk-space-3);
+      }
+      .preview-toolbar {
+        justify-content: center;
+      }
+      .canvas-viewport {
+        min-height: 20rem;
+        padding: var(--ngxsmk-space-3);
+      }
+      .canvas-scroll-area {
+        justify-content: safe center;
+        align-items: safe center;
+      }
+      .pg-main-preview {
+        min-height: 28rem;
       }
     }
   `,
@@ -2330,6 +2286,16 @@ export class PlaygroundPage {
   protected readonly cardBg = signal('#ffffff');
   protected readonly appBg = signal('#fafafa');
   protected readonly text = signal('#09090b');
+  private readonly densities = ['compact', 'default', 'comfortable', 'gigantic'];
+  private readonly densityLabels = translate(
+    this.densities.map((key) => 'playground.density.' + key),
+  );
+  protected readonly densityOptions = computed(() =>
+    this.densities.map((value) => ({
+      value,
+      label: (this.densityLabels() as Record<string, string>)['playground.density.' + value],
+    })),
+  );
   protected readonly density = signal<'compact' | 'default' | 'comfortable' | 'gigantic'>(
     'default',
   );
@@ -2429,6 +2395,13 @@ export class PlaygroundPage {
     { value: 1.5, label: 'playground.scales.perfectFifth' },
     { value: 1.618, label: 'playground.scales.goldenRatio' },
   ];
+  private readonly scaleLabels = translate(this.scales.map((s) => s.label));
+  protected readonly scaleOptions = computed(() =>
+    this.scales.map((s) => ({
+      value: String(s.value),
+      label: (this.scaleLabels() as Record<string, string>)[s.label],
+    })),
+  );
 
   protected readonly radii: { key: RadiusKey; label: string }[] = [
     { key: 'sm', label: 'S' },

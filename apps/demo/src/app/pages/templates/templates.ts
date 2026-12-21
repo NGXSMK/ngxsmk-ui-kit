@@ -1,3 +1,11 @@
+import { NgxsmkEmptyState } from '@ngxsmk/core/empty-state';
+import { NgxsmkAvatar } from '@ngxsmk/core/avatar';
+import { NgxsmkVisuallyHidden } from '@ngxsmk/core/visually-hidden';
+import { NgxsmkLink } from '@ngxsmk/core/link';
+import { NgxsmkCode } from '@ngxsmk/core/code';
+import { NgxsmkCheckbox } from '@ngxsmk/core/checkbox';
+import { NgxsmkCard } from '@ngxsmk/core/card';
+import { NgxsmkStatusDot } from '@ngxsmk/core/status-dot';
 import { NgxsmkHeading } from '@ngxsmk/core/heading';
 import { NgxsmkText } from '@ngxsmk/core/text';
 import { NgxsmkDialog } from '@ngxsmk/core/dialog';
@@ -23,12 +31,14 @@ import { NgxsmkDock } from '@ngxsmk/core/dock';
 import { NgxsmkCalendarHeatmap } from '@ngxsmk/core/calendar-heatmap';
 import { NgxsmkVirtualScroll } from '@ngxsmk/core/virtual-scroll';
 import { NgxsmkPinInput } from '@ngxsmk/core/pin-input';
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PageHeading } from '../../core/page-heading';
 import { AppNav } from '../../nav/nav';
+import { DemoFooter } from '../../core/demo-footer';
 import { APP_VERSION } from '../../core/version';
 
 type TemplateCategory =
@@ -44,9 +54,18 @@ interface TemplateItem {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'templates-page',
   standalone: true,
   imports: [
+    NgxsmkEmptyState,
+    NgxsmkAvatar,
+    NgxsmkVisuallyHidden,
+    NgxsmkLink,
+    NgxsmkCode,
+    NgxsmkCheckbox,
+    NgxsmkCard,
+    NgxsmkStatusDot,
     NgxsmkButton,
     NgxsmkHeading,
     NgxsmkText,
@@ -77,7 +96,9 @@ interface TemplateItem {
     FormsModule,
     RouterLink,
     TranslatePipe,
+    PageHeading,
     AppNav,
+    DemoFooter,
   ],
   templateUrl: './templates.html',
   styleUrl: './templates.scss',

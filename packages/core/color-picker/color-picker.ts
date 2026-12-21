@@ -114,7 +114,9 @@ export type ColorFormat = 'hex' | 'hsl' | 'rgb';
       border: 1px solid var(--ngxsmk-color-outline);
       border-radius: var(--ngxsmk-radius-xl, 0.75rem);
       background: var(--ngxsmk-color-surface);
-      width: 260px;
+      width: min(260px, calc(100vw - 1.5rem));
+      max-width: 100%;
+      box-sizing: border-box;
       box-shadow: var(--ngxsmk-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
     }
 
@@ -203,7 +205,7 @@ export type ColorFormat = 'hex' | 'hsl' | 'rgb';
 
     .ngxsmk-color-picker__presets {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 0.375rem;
       padding-top: 0.25rem;
       border-top: 1px solid var(--ngxsmk-color-outline);
@@ -233,6 +235,16 @@ export type ColorFormat = 'hex' | 'hsl' | 'rgb';
     :host(.ngxsmk-color-picker--disabled) {
       opacity: 0.5;
       pointer-events: none;
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
+    :host([aria-invalid='true']),
+    :host(.ng-invalid.ng-touched) {
+      --ngxsmk-color-outline-strong: var(--ngxsmk-color-error);
+      --ngxsmk-color-outline: var(--ngxsmk-color-error);
+      --ngxsmk-focus-ring: var(--ngxsmk-focus-ring-error);
     }
   `,
 })

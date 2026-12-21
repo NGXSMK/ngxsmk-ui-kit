@@ -126,6 +126,10 @@ import { ChangeDetectionStrategy, Component, computed, input, model, signal } fr
       white-space: pre;
       overflow-x: auto;
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -8,8 +8,8 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { createPresence } from '@ngxsmk/cdk';
-import { NgxsmkAnimate, NgxsmkMotionState, playExit } from '@ngxsmk/core/animation';
+import { createPresence } from '@ngxsmk/cdk/state-machine';
+import { NgxsmkAnimate, NgxsmkMotionState, playExit } from '@ngxsmk/core/animation-core';
 
 export interface NgxsmkContextMenuItem {
   label: string;
@@ -58,6 +58,9 @@ export interface NgxsmkContextMenuItem {
         position: fixed;
         z-index: var(--ngxsmk-z-popover, 1500);
         min-width: 10rem;
+        max-width: calc(100vw - 1.5rem);
+        max-height: calc(100dvh - 2rem);
+        overflow-y: auto;
         padding: var(--ngxsmk-space-1);
         border: 1px solid var(--ngxsmk-menu-border, var(--ngxsmk-color-outline));
         border-radius: var(--ngxsmk-menu-radius, var(--ngxsmk-radius-md));

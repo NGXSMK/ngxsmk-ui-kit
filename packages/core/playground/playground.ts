@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, input, linkedSignal, signal } from '@angular/core';
 
 export type ViewportSize = 'full' | 'mobile' | 'tablet' | 'desktop';
 
@@ -119,6 +119,7 @@ export type ViewportSize = 'full' | 'mobile' | 'tablet' | 'desktop';
     :host {
       display: block;
       width: 100%;
+      container-type: inline-size;
       height: 100%;
       box-sizing: border-box;
     }
@@ -140,6 +141,8 @@ export type ViewportSize = 'full' | 'mobile' | 'tablet' | 'desktop';
     .ngxsmk-playground__header {
       display: flex;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--ngxsmk-space-3);
       align-items: center;
       padding: var(--ngxsmk-space-3) var(--ngxsmk-space-6);
       background: var(--ngxsmk-color-surface);
@@ -159,6 +162,7 @@ export type ViewportSize = 'full' | 'mobile' | 'tablet' | 'desktop';
 
     .ngxsmk-playground__actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: var(--ngxsmk-space-3);
     }
@@ -241,32 +245,53 @@ export type ViewportSize = 'full' | 'mobile' | 'tablet' | 'desktop';
       justify-content: center;
       padding: var(--ngxsmk-space-6);
       box-sizing: border-box;
+      max-width: 100%;
       overflow: auto;
     }
 
     .ngxsmk-playground__viewport--mobile {
-      width: 375px;
+      width: min(375px, 100%);
       height: 667px;
     }
 
     .ngxsmk-playground__viewport--tablet {
-      width: 768px;
+      width: min(768px, 100%);
       height: 1024px;
     }
 
     .ngxsmk-playground__viewport--desktop {
-      width: 1200px;
+      width: min(1200px, 100%);
       height: 800px;
     }
 
     .ngxsmk-playground__sidebar {
-      width: 320px;
+      width: min(320px, 100%);
       background: var(--ngxsmk-color-surface);
       border-inline-start: 1px solid var(--ngxsmk-color-outline);
       display: flex;
       flex-direction: column;
       overflow: hidden;
       box-shadow: var(--ngxsmk-shadow-sm);
+    }
+
+    @container (max-width: 48rem) {
+      .ngxsmk-playground__header {
+        padding: var(--ngxsmk-space-3);
+      }
+      .ngxsmk-playground__actions {
+        gap: var(--ngxsmk-space-2);
+      }
+      .ngxsmk-playground__body {
+        flex-direction: column;
+      }
+      .ngxsmk-playground__sidebar {
+        width: 100%;
+        border-inline-start: none;
+        border-top: 1px solid var(--ngxsmk-color-outline);
+      }
+      .ngxsmk-playground__viewport-container {
+        padding: var(--ngxsmk-space-3);
+      }
     }
 
     .ngxsmk-playground__sidebar-title {
@@ -282,19 +307,19 @@ export type ViewportSize = 'full' | 'mobile' | 'tablet' | 'desktop';
       padding: var(--ngxsmk-space-6);
       overflow-y: auto;
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NgxsmkPlayground {
   readonly initialDark = input(false, { transform: booleanAttribute });
 
-  protected readonly isDark = signal(false);
+  protected readonly isDark = linkedSignal(() => this.initialDark());
   protected readonly isRtl = signal(false);
   protected readonly viewportSize = signal<ViewportSize>('full');
-
-  constructor() {
-    this.isDark.set(this.initialDark());
-  }
 
   protected toggleTheme(): void {
     this.isDark.update((d) => !d);

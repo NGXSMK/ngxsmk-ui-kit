@@ -85,6 +85,10 @@ import {
     .ngxsmk-overflow-list[data-max='10']:not(.expanded) [item]:nth-child(n + 11) {
       display: none !important;
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

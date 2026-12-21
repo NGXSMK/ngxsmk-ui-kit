@@ -1,3 +1,4 @@
+import { NgxsmkText } from '@ngxsmk/core/text';
 import { NgxsmkScheduler } from '@ngxsmk/core/scheduler';
 import type { SchedulerEvent, ViewType } from '@ngxsmk/cdk/scheduler';
 import {
@@ -22,14 +23,18 @@ import { NgxsmkTerminal } from '@ngxsmk/core/terminal';
 import { NgxsmkOrgChart, type OrgNode } from '@ngxsmk/core/org-chart';
 import { type KanbanColumn, NgxsmkKanbanBoard } from '@ngxsmk/core/kanban-board';
 import { NgxsmkInputGroup } from '@ngxsmk/core/input-group';
-import { Component, signal } from '@angular/core';
+import { viewChildren, Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { CategoryHeading } from '../../showcase/category-heading';
 import { ShowcaseExample } from '../../showcase/showcase-example';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'enterprise-page',
   standalone: true,
   imports: [
+    NgxsmkText,
+    CategoryHeading,
     ShowcaseExample,
     NgxsmkKanbanBoard,
     NgxsmkScheduler,
@@ -48,12 +53,12 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
     TranslatePipe,
   ],
   template: `
-    <header class="category-intro">
+    <demo-category-heading [examples]="examples()">
       <h1 class="ngxsmk-page-title">{{ 'category.enterprise' | translate }}</h1>
-      <p class="ngxsmk-page-desc">
+      <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-page-desc">
         {{ 'enterprise.pageDesc' | translate }}
-      </p>
-    </header>
+      </ngxsmk-text>
+    </demo-category-heading>
 
     <showcase-example
       title="Kanban Board"
@@ -75,12 +80,16 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [customize]="customizeNgxsmkScheduler"
     >
       <div class="ngxsmk-sc-surface" style="height:340px;overflow:hidden;">
-        <ngxsmk-scheduler
-          [events]="schedulerEvents()"
-          [view]="schedulerView()"
-          (viewChange)="schedulerView.set($event.view)"
-          (eventCreate)="onSchedulerCreate($event)"
-        />
+        @defer (on viewport) {
+          <ngxsmk-scheduler
+            [events]="schedulerEvents()"
+            [view]="schedulerView()"
+            (viewChange)="schedulerView.set($event.view)"
+            (eventCreate)="onSchedulerCreate($event)"
+          />
+        } @placeholder {
+          <div style="height:340px;"></div>
+        }
       </div>
     </showcase-example>
 
@@ -104,7 +113,11 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [customize]="customizeNgxsmkWorkflowBuilder"
     >
       <div style="height:420px;overflow:auto;">
-        <ngxsmk-workflow-builder [nodes]="workflowNodes" [edges]="workflowEdges" />
+        @defer (on viewport) {
+          <ngxsmk-workflow-builder [nodes]="workflowNodes" [edges]="workflowEdges" />
+        } @placeholder {
+          <div style="height:420px;"></div>
+        }
       </div>
     </showcase-example>
 
@@ -128,7 +141,11 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [customize]="customizeNgxsmkSpreadsheet"
     >
       <div style="height:260px;overflow:auto;width:100%;">
-        <ngxsmk-spreadsheet [columns]="spreadsheetColumns" [rows]="spreadsheetRows" />
+        @defer (on viewport) {
+          <ngxsmk-spreadsheet [columns]="spreadsheetColumns" [rows]="spreadsheetRows" />
+        } @placeholder {
+          <div style="height:260px;"></div>
+        }
       </div>
     </showcase-example>
 
@@ -140,7 +157,11 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [customize]="customizeNgxsmkPivotTable"
     >
       <div style="height:280px;overflow:auto;width:100%;">
-        <ngxsmk-pivot-table [rows]="pivotRows" [columns]="pivotColumns" rowLabel="Quarter" />
+        @defer (on viewport) {
+          <ngxsmk-pivot-table [rows]="pivotRows" [columns]="pivotColumns" rowLabel="Quarter" />
+        } @placeholder {
+          <div style="height:280px;"></div>
+        }
       </div>
     </showcase-example>
 
@@ -152,16 +173,24 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [customize]="customizeNgxsmkDiagramBuilder"
     >
       <div class="ngxsmk-sc-surface" style="height:280px;overflow:hidden;">
-        <ngxsmk-diagram-builder
-          [nodes]="diagramNodes"
-          [edges]="diagramEdges"
-          (selected)="selectedNode.set($event)"
-        />
+        @defer (on viewport) {
+          <ngxsmk-diagram-builder
+            [nodes]="diagramNodes"
+            [edges]="diagramEdges"
+            (selected)="selectedNode.set($event)"
+          />
+        } @placeholder {
+          <div style="height:280px;"></div>
+        }
       </div>
       @if (selectedNode()) {
-        <p style="margin:0.5rem 0 0;font-size:var(--ngxsmk-text-body-sm-size);">
+        <ngxsmk-text
+          variant="inherit"
+          color="inherit"
+          style="margin:0.5rem 0 0;font-size:var(--ngxsmk-text-body-sm-size);"
+        >
           {{ 'enterprise.selectedNode' | translate }} <strong>{{ selectedNode() }}</strong>
-        </p>
+        </ngxsmk-text>
       }
     </showcase-example>
 
@@ -173,7 +202,11 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [customize]="customizeNgxsmkFlowEditor"
     >
       <div style="height:420px;">
-        <ngxsmk-flow-editor title="Onboarding Flow" [nodes]="flowNodes" style="height:100%;" />
+        @defer (on viewport) {
+          <ngxsmk-flow-editor title="Onboarding Flow" [nodes]="flowNodes" style="height:100%;" />
+        } @placeholder {
+          <div style="height:420px;"></div>
+        }
       </div>
     </showcase-example>
 
@@ -209,7 +242,11 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [customize]="customizeNgxsmkOrgChart"
     >
       <div style="height:320px;overflow:auto;width:100%;">
-        <ngxsmk-org-chart [nodes]="orgNodes" />
+        @defer (on viewport) {
+          <ngxsmk-org-chart [nodes]="orgNodes" />
+        } @placeholder {
+          <div style="height:320px;"></div>
+        }
       </div>
     </showcase-example>
 
@@ -274,6 +311,7 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
   `,
 })
 export class EnterprisePage {
+  protected readonly examples = viewChildren(ShowcaseExample);
   protected readonly apiKey = signal('sk-live-demo-key-1234567890');
   protected readonly NgxsmkKanbanBoard = NgxsmkKanbanBoard;
   protected readonly customizeNgxsmkKanbanBoard = `/* Theme <ngxsmk-kanban-board> via design tokens */

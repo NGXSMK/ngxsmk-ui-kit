@@ -7,8 +7,8 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { NgxsmkLiveAnnouncer } from '@ngxsmk/cdk';
-import { NgxsmkMotionState, prefersReducedMotion } from '@ngxsmk/core/animation';
+import { NgxsmkLiveAnnouncer } from '@ngxsmk/cdk/live-announcer';
+import { NgxsmkMotionState, prefersReducedMotion } from '@ngxsmk/core/animation-core';
 
 export type NgxsmkToastVariant = 'default' | 'success' | 'error' | 'warning' | 'info';
 

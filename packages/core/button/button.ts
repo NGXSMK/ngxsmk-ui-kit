@@ -54,10 +54,14 @@ export class NgxsmkButton {
   private readonly renderer = inject(NGXSMK_BUTTON_RENDERER);
 
   constructor() {
+    let spinnerActive = false;
     effect(() => {
-      if (this.loading()) {
+      const isLoading = this.loading();
+      if (isLoading && !spinnerActive) {
+        spinnerActive = true;
         this.renderer.createSpinner(this.el.nativeElement);
-      } else {
+      } else if (!isLoading && spinnerActive) {
+        spinnerActive = false;
         this.renderer.removeSpinner(this.el.nativeElement);
       }
     });

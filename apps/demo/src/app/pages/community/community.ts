@@ -1,65 +1,130 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { NgxsmkHeading } from '@ngxsmk/core/heading';
+import { NgxsmkText } from '@ngxsmk/core/text';
+import { NgxsmkLink } from '@ngxsmk/core/link';
+import { NgxsmkCard } from '@ngxsmk/core/card';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title, Meta } from '@angular/platform-browser';
+import { PageHeading } from '../../core/page-heading';
 import { AppNav } from '../../nav/nav';
+import { DemoFooter } from '../../core/demo-footer';
 import { NgxsmkButton } from '@ngxsmk/core/button';
 import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'community-page',
   standalone: true,
-  imports: [AppNav, NgxsmkButton, TranslatePipe],
+  imports: [
+    NgxsmkHeading,
+    NgxsmkText,
+    NgxsmkLink,
+    NgxsmkCard,
+    PageHeading,
+    AppNav,
+    DemoFooter,
+    NgxsmkButton,
+    TranslatePipe,
+  ],
   template: `
     <app-nav />
 
-    <div class="co">
+    <main id="main-content" tabindex="-1" class="co">
       <!-- ═══════════════ HERO ═══════════════ -->
-      <header class="co-hero">
-        <div class="co-hero__inner">
-          <div class="version-badge">
-            <span class="pulse-dot"></span>
-            <span class="badge-tag">Community</span>
-            <span class="badge-divider"></span>
-            <span class="badge-text">{{ 'community.pill' | translate }}</span>
-          </div>
-          <h1 class="co-hero__title">Join the <span class="highlight">Ecosystem</span></h1>
-          <p class="co-hero__sub">
-            {{ 'community.subtitle' | translate }}
-          </p>
-          <div class="co-hero__stats">
-            <div class="co-hero__stat">
-              <span class="co-hero__stat-val">{{ 'community.statOpen' | translate }}</span>
-              <span class="co-hero__stat-label">{{ 'community.statSource' | translate }}</span>
-            </div>
-            <div class="co-hero__stat">
-              <span class="co-hero__stat-val">{{ 'community.statMit' | translate }}</span>
-              <span class="co-hero__stat-label">{{ 'community.statLicense' | translate }}</span>
-            </div>
-            <div class="co-hero__stat">
-              <span class="co-hero__stat-val">150+</span>
-              <span class="co-hero__stat-label">{{ 'community.statComponents' | translate }}</span>
-            </div>
-          </div>
-        </div>
-      </header>
+      <demo-page-heading icon="community" heading="Community" eyebrow="Open source &middot; MIT">{{
+        'community.subtitle' | translate
+      }}</demo-page-heading>
 
       <!-- ═══════════════ CHANNELS ═══════════════ -->
       <section class="co-section">
-        <h2 class="co-section__title">{{ 'community.channelTitle' | translate }}</h2>
-        <p class="co-section__sub">
+        <ngxsmk-heading level="h2" class="co-section__title">{{
+          'community.channelTitle' | translate
+        }}</ngxsmk-heading>
+        <ngxsmk-text variant="inherit" color="inherit" class="co-section__sub">
           {{ 'community.channelSub' | translate }}
-        </p>
+        </ngxsmk-text>
 
         <div class="co-channels">
           @for (ch of channels; track ch.titleKey) {
-            <a class="co-channel" [href]="ch.href" target="_blank" rel="noopener">
-              <div class="traffic-lights">
-                <span class="light red"></span>
-                <span class="light yellow"></span>
-                <span class="light green"></span>
+            <a ngxsmk-link [external]="true" class="co-channel" [href]="ch.href">
+              <div class="co-channel__icon" aria-hidden="true">
+                @switch (ch.titleKey) {
+                  @case ('community.channelGithubTitle') {
+                    <svg viewBox="0 0 24 24" fill="none" width="22" height="22">
+                      <path
+                        d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.009-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.607.069-.607 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.03-2.683-.103-.253-.447-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.748-1.025 2.748-1.025.546 1.377.203 2.394.1 2.647.64.699 1.026 1.592 1.026 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  }
+                  @case ('community.channelPrTitle') {
+                    <svg viewBox="0 0 24 24" fill="none" width="22" height="22">
+                      <circle cx="18" cy="18" r="3" stroke="currentColor" stroke-width="1.5" />
+                      <circle cx="6" cy="6" r="3" stroke="currentColor" stroke-width="1.5" />
+                      <circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="1.5" />
+                      <path
+                        d="M6 9v6M18 9c0 6-12 6-12 6"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  }
+                  @case ('community.channelEmailTitle') {
+                    <svg viewBox="0 0 24 24" fill="none" width="22" height="22">
+                      <rect
+                        x="2"
+                        y="4"
+                        width="20"
+                        height="16"
+                        rx="2"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                      />
+                      <path
+                        d="M2 7l10 6 10-6"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  }
+                  @case ('community.channelWhatsappTitle') {
+                    <svg viewBox="0 0 24 24" fill="none" width="22" height="22">
+                      <path
+                        d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414-.074-.124-.272-.198-.57-.347z"
+                        fill="currentColor"
+                      />
+                      <path
+                        d="M12 2C6.477 2 2 6.477 2 12c0 2.159.685 4.158 1.854 5.8L2.5 21.5l3.826-1.312A9.954 9.954 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18c-1.782 0-3.435-.468-4.869-1.284l-.349-.2-.228.078-2.259.775.789-2.203.084-.236-.217-.358A7.954 7.954 0 014 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  }
+                  @case ('community.channelDocsTitle') {
+                    <svg viewBox="0 0 24 24" fill="none" width="22" height="22">
+                      <path
+                        d="M4 4h16v16H4z"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M8 8h8M8 12h6M8 16h4"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  }
+                }
               </div>
-              <div class="co-channel__icon" [innerHTML]="ch.icon"></div>
-              <h3 class="co-channel__title">{{ ch.titleKey | translate }}</h3>
-              <p class="co-channel__desc">{{ ch.descKey | translate }}</p>
+              <ngxsmk-heading level="h3" class="co-channel__title">{{
+                ch.titleKey | translate
+              }}</ngxsmk-heading>
+              <ngxsmk-text variant="inherit" color="inherit" class="co-channel__desc">{{
+                ch.descKey | translate
+              }}</ngxsmk-text>
               <span class="co-channel__link">
                 {{ ch.ctaKey | translate }}
                 <svg viewBox="0 0 16 16" fill="none" width="12" height="12">
@@ -79,18 +144,24 @@ import { TranslatePipe } from '@ngx-translate/core';
 
       <!-- ═══════════════ GUIDELINES ═══════════════ -->
       <section class="co-section">
-        <h2 class="co-section__title">{{ 'community.guidelinesTitle' | translate }}</h2>
-        <p class="co-section__sub">
+        <ngxsmk-heading level="h2" class="co-section__title">{{
+          'community.guidelinesTitle' | translate
+        }}</ngxsmk-heading>
+        <ngxsmk-text variant="inherit" color="inherit" class="co-section__sub">
           {{ 'community.guidelinesSub' | translate }}
-        </p>
+        </ngxsmk-text>
 
         <div class="co-rules">
           @for (rule of rules; track rule.titleKey) {
             <div class="co-rule">
               <span class="co-rule__num">{{ rule.num }}</span>
               <div class="co-rule__body">
-                <h4 class="co-rule__title">{{ rule.titleKey | translate }}</h4>
-                <p class="co-rule__desc">{{ rule.descKey | translate }}</p>
+                <ngxsmk-heading level="h4" class="co-rule__title">{{
+                  rule.titleKey | translate
+                }}</ngxsmk-heading>
+                <ngxsmk-text variant="inherit" color="inherit" class="co-rule__desc">{{
+                  rule.descKey | translate
+                }}</ngxsmk-text>
               </div>
             </div>
           }
@@ -117,17 +188,19 @@ import { TranslatePipe } from '@ngx-translate/core';
             </svg>
           </div>
           <div class="co-coc__text">
-            <h3 class="co-coc__title">{{ 'community.cocTitle' | translate }}</h3>
-            <p class="co-coc__desc">
+            <ngxsmk-heading level="h3" class="co-coc__title">{{
+              'community.cocTitle' | translate
+            }}</ngxsmk-heading>
+            <ngxsmk-text variant="inherit" color="inherit" class="co-coc__desc">
               {{ 'community.cocDesc' | translate }}
-            </p>
+            </ngxsmk-text>
           </div>
         </div>
       </section>
 
       <!-- ═══════════════ FOOTER CTA ═══════════════ -->
       <section class="co-footer">
-        <div class="co-footer__card">
+        <ngxsmk-card class="co-footer__card">
           <div class="co-footer__icon">
             <svg viewBox="0 0 24 24" fill="none" width="28" height="28">
               <path
@@ -136,12 +209,14 @@ import { TranslatePipe } from '@ngx-translate/core';
               />
             </svg>
           </div>
-          <h3 class="co-footer__title">{{ 'community.footerTitle' | translate }}</h3>
-          <p class="co-footer__sub">
+          <ngxsmk-heading level="h3" class="co-footer__title">{{
+            'community.footerTitle' | translate
+          }}</ngxsmk-heading>
+          <ngxsmk-text variant="inherit" color="inherit" class="co-footer__sub">
             {{ 'community.footerSub' | translate }}
             <strong>{{ 'community.footerGoodFirst' | translate }}</strong>
             {{ 'community.footerSub2' | translate }}
-          </p>
+          </ngxsmk-text>
           <div class="co-footer__actions">
             <a
               ngxsmk-button
@@ -152,9 +227,10 @@ import { TranslatePipe } from '@ngx-translate/core';
               {{ 'community.footerCta' | translate }}
             </a>
           </div>
-        </div>
+        </ngxsmk-card>
       </section>
-    </div>
+    </main>
+    <demo-footer />
   `,
   styles: `
     :host {
@@ -165,89 +241,18 @@ import { TranslatePipe } from '@ngx-translate/core';
     }
 
     /* ═══════════════ HERO ═══════════════ */
-    .co-hero {
-      position: relative;
-      overflow: hidden;
-      padding: clamp(3.5rem, 7vw, 5.5rem) 1.5rem clamp(2.5rem, 5vw, 3.5rem);
-      text-align: center;
-      background-color: var(--color-bg-canvas, #f8fafc);
-      background-image: radial-gradient(
-        var(--color-border-card, rgba(148, 163, 184, 0.25)) 1px,
-        transparent 1px
-      );
-      background-size: 24px 24px;
-    }
-    .co-hero::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background: radial-gradient(55% 55% at 50% 0%, rgba(99, 102, 241, 0.12), transparent 70%);
-    }
-    .co-hero__inner {
-      position: relative;
-      z-index: 1;
-      max-width: 44rem;
+    demo-page-heading {
+      max-width: var(--co-max);
       margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      padding-inline: var(--ngxsmk-space-6);
     }
-    .co-hero__title {
-      font-family: var(--font-display, 'Plus Jakarta Sans', system-ui, sans-serif);
-      font-size: clamp(2.25rem, 5vw, 3.25rem);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 1.15;
-      margin: 0.75rem 0 1rem;
-      color: var(--color-text-main, #0f172a);
-    }
-    .highlight {
-      background: linear-gradient(135deg, #6366f1 0%, #f59e0b 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .co-hero__sub {
-      font-size: 1.0625rem;
-      color: var(--color-text-secondary, #64748b);
-      line-height: 1.65;
-      margin: 0 0 2rem;
-      max-width: 36rem;
-    }
-    .co-hero__stats {
-      display: flex;
-      gap: 3rem;
-    }
-    .co-hero__stat {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.2rem;
-    }
-    .co-hero__stat-val {
-      font-family: var(--font-display, 'Plus Jakarta Sans', system-ui, sans-serif);
-      font-size: 1.75rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #6366f1;
-    }
-    .co-hero__stat-label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--color-text-muted, #94a3b8);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    /* ═══════════════ SECTIONS ═══════════════ */
     .co-section {
       max-width: var(--co-max);
       margin: 0 auto;
-      padding: 2.5rem 1.5rem;
+      padding: 1.25rem 1.5rem 2rem;
     }
-    .co-section__title {
-      font-family: var(--font-display, 'Plus Jakarta Sans', system-ui, sans-serif);
+    ngxsmk-heading.co-section__title {
+      font-family: var(--font-family-display);
       font-size: 1.5rem;
       font-weight: 700;
       letter-spacing: -0.02em;
@@ -272,7 +277,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       flex-direction: column;
       padding: 1.5rem;
       background: var(--color-bg-card, #ffffff);
-      border: 1px solid var(--color-border-card, rgba(148, 163, 184, 0.2));
+      border: 1px solid var(--color-border);
       border-radius: var(--radius-xl, 22px);
       text-decoration: none;
       color: inherit;
@@ -283,27 +288,28 @@ import { TranslatePipe } from '@ngx-translate/core';
         border-color 0.22s;
     }
     .co-channel:hover {
-      box-shadow: 0 16px 32px -12px rgba(99, 102, 241, 0.2);
+      box-shadow: 0 16px 32px -12px color-mix(in srgb, var(--brand-accent) 20%, transparent);
       transform: translateY(-3px);
-      border-color: rgba(99, 102, 241, 0.45);
+      border-color: color-mix(in srgb, var(--brand-accent) 45%, transparent);
     }
     .co-channel .traffic-lights {
       margin-bottom: 1rem;
     }
     .co-channel__icon {
+      color: var(--brand-accent);
       display: flex;
       align-items: center;
       justify-content: center;
       width: 48px;
       height: 48px;
       border-radius: 14px;
-      background: rgba(99, 102, 241, 0.1);
-      color: #6366f1;
+      background: color-mix(in srgb, var(--brand-accent) 10%, transparent);
+      color: var(--brand-accent);
       margin-bottom: 1rem;
       font-size: 1.35rem;
     }
-    .co-channel__title {
-      font-family: var(--font-display, 'Plus Jakarta Sans', system-ui, sans-serif);
+    ngxsmk-heading.co-channel__title {
+      font-family: var(--font-family-display);
       font-size: 1.1rem;
       font-weight: 700;
       margin: 0 0 0.35rem;
@@ -323,7 +329,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       margin-top: 1rem;
       font-size: 0.85rem;
       font-weight: 600;
-      color: #6366f1;
+      color: var(--brand-accent);
     }
 
     /* ═══════════════ RULES ═══════════════ */
@@ -359,7 +365,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     .co-rule__body {
       flex: 1;
     }
-    .co-rule__title {
+    ngxsmk-heading.co-rule__title {
       font-size: var(--ngxsmk-text-body-sm-size, 0.8125rem);
       font-weight: 700;
       margin: 0 0 0.15rem;
@@ -387,7 +393,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       color: #22c55e;
       margin-top: 0.1rem;
     }
-    .co-coc__title {
+    ngxsmk-heading.co-coc__title {
       font-size: var(--ngxsmk-text-body-md-size, 0.9375rem);
       font-weight: 700;
       margin: 0 0 0.25rem;
@@ -425,7 +431,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       color: var(--ngxsmk-color-primary);
       margin-bottom: var(--ngxsmk-space-4, 1rem);
     }
-    .co-footer__title {
+    ngxsmk-heading.co-footer__title {
       font-family: 'Outfit', var(--ngxsmk-font-sans), system-ui, sans-serif;
       font-size: var(--ngxsmk-text-headline-sm-size, 1.25rem);
       font-weight: 700;
@@ -477,35 +483,30 @@ export class CommunityPage implements OnInit {
       descKey: 'community.channelGithubDesc',
       ctaKey: 'community.channelGithubCta',
       href: 'https://github.com/ngxsmk/ngxsmk-ui-kit/issues',
-      icon: '<svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.009-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.607.069-.607 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.03-2.683-.103-.253-.447-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.748-1.025 2.748-1.025.546 1.377.203 2.394.1 2.647.64.699 1.026 1.592 1.026 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z" fill="currentColor"/></svg>',
     },
     {
       titleKey: 'community.channelPrTitle',
       descKey: 'community.channelPrDesc',
       ctaKey: 'community.channelPrCta',
       href: 'https://github.com/ngxsmk/ngxsmk-ui-kit/pulls',
-      icon: '<svg viewBox="0 0 24 24" fill="none" width="22" height="22"><circle cx="18" cy="18" r="3" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="6" r="3" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M6 9v6M18 9c0 6-12 6-12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
     },
     {
       titleKey: 'community.channelEmailTitle',
       descKey: 'community.channelEmailDesc',
       ctaKey: 'community.channelEmailCta',
       href: 'mailto:ngxsmk@gmail.com?subject=NGXSMK%20feedback',
-      icon: '<svg viewBox="0 0 24 24" fill="none" width="22" height="22"><rect x="2" y="4" width="20" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2 7l10 6 10-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     },
     {
       titleKey: 'community.channelWhatsappTitle',
       descKey: 'community.channelWhatsappDesc',
       ctaKey: 'community.channelWhatsappCta',
       href: 'https://whatsapp.com/channel/0029Vb8PWpz1XquUOnGPUM2p',
-      icon: '<svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414-.074-.124-.272-.198-.57-.347z" fill="currentColor"/><path d="M12 2C6.477 2 2 6.477 2 12c0 2.159.685 4.158 1.854 5.8L2.5 21.5l3.826-1.312A9.954 9.954 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18c-1.782 0-3.435-.468-4.869-1.284l-.349-.2-.228.078-2.259.775.789-2.203.084-.236-.217-.358A7.954 7.954 0 014 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z" fill="currentColor"/></svg>',
     },
     {
       titleKey: 'community.channelDocsTitle',
       descKey: 'community.channelDocsDesc',
       ctaKey: 'community.channelDocsCta',
       href: 'https://github.com/ngxsmk/ngxsmk-ui-kit/tree/main/docs',
-      icon: '<svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M4 4h16v16H4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 8h8M8 12h6M8 16h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
     },
   ];
 

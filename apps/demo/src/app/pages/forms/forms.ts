@@ -1,3 +1,5 @@
+import { NgxsmkText } from '@ngxsmk/core/text';
+import { NgxsmkLink } from '@ngxsmk/core/link';
 import { NgxsmkButtonGroup } from '@ngxsmk/core/button-group';
 import { NgxsmkToggleButton } from '@ngxsmk/core/toggle-button';
 import { NgxsmkToggleButtonGroup } from '@ngxsmk/core/toggle-button-group';
@@ -39,12 +41,21 @@ import { NgxsmkTreeSelect, type TreeNode } from '@ngxsmk/core/tree-select';
 import { NgxsmkTimePicker } from '@ngxsmk/core/time-picker';
 import { NgxsmkInputMask } from '@ngxsmk/core/input-mask';
 import { NgxsmkIcon } from '@ngxsmk/core/icon';
+import { NgxsmkPinInput } from '@ngxsmk/core/pin-input';
+import { NgxsmkRating } from '@ngxsmk/core/rating';
+import { NgxsmkRichTextEditor } from '@ngxsmk/core/rich-text-editor';
+import { NgxsmkSplitButton } from '@ngxsmk/core/split-button';
+import { NgxsmkFab } from '@ngxsmk/core/fab';
+import { NgxsmkExpandingArrowButton } from '@ngxsmk/core/expanding-arrow-button';
+import { NgxsmkDatePicker } from '@ngxsmk/core/date-picker';
+import { NgxsmkDateRangePicker, type DateRange } from '@ngxsmk/core/date-range-picker';
 import { NgxsmkTelInputComponent } from 'ngxsmk-tel-input';
 import { NgxsmkDatepickerComponent } from 'ngxsmk-datepicker';
 import { NgxsmkThemeService } from '@ngxsmk/theme';
-import { Component, inject, signal } from '@angular/core';
+import { viewChildren, Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import { CategoryHeading } from '../../showcase/category-heading';
 import { ShowcaseExample } from '../../showcase/showcase-example';
 
 interface Option {
@@ -53,9 +64,13 @@ interface Option {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'forms-page',
   standalone: true,
   imports: [
+    NgxsmkText,
+    NgxsmkLink,
+    CategoryHeading,
     ShowcaseExample,
     FormsModule,
     TranslatePipe,
@@ -103,14 +118,22 @@ interface Option {
     NgxsmkCreditCardInput,
     NgxsmkPasswordStrengthMeter,
     NgxsmkTreeSelect,
+    NgxsmkPinInput,
+    NgxsmkRating,
+    NgxsmkRichTextEditor,
+    NgxsmkSplitButton,
+    NgxsmkFab,
+    NgxsmkExpandingArrowButton,
+    NgxsmkDatePicker,
+    NgxsmkDateRangePicker,
   ],
   template: `
-    <header class="category-intro">
+    <demo-category-heading [examples]="examples()">
       <h1 class="ngxsmk-page-title">{{ 'category.forms' | translate }}</h1>
-      <p class="ngxsmk-page-desc">
+      <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-page-desc">
         {{ 'forms.intro' | translate }}
-      </p>
-    </header>
+      </ngxsmk-text>
+    </demo-category-heading>
 
     <div class="ngxsmk-sc-col">
       <showcase-example
@@ -118,6 +141,7 @@ interface Option {
         [description]="'forms.buttonDesc' | translate"
         [code]="codeButton"
         [component]="NgxsmkButton"
+        apiSelector="button[ngxsmk-button], a[ngxsmk-button]"
       >
         <span class="ngxsmk-sc-wrap">
           <button ngxsmk-button>{{ 'forms.primary' | translate }}</button>
@@ -178,10 +202,11 @@ interface Option {
         [description]="'forms.inputDesc' | translate"
         [code]="codeInput"
         [component]="NgxsmkInputDirective"
+        apiSelector="input[ngxsmkInput], textarea[ngxsmkInput]"
         [customize]="customizeNgxsmkInput"
       >
         <div class="ngxsmk-sc-col" style="width: 100%; max-width: 320px">
-          <label for="example-email">{{ 'forms.emailLabel' | translate }}</label>
+          <label ngxsmkFieldLabel for="example-email">{{ 'forms.emailLabel' | translate }}</label>
           <input
             id="example-email"
             ngxsmkInput
@@ -198,6 +223,7 @@ interface Option {
         [description]="'forms.textareaDesc' | translate"
         [code]="codeTextarea"
         [component]="NgxsmkInputDirective"
+        apiSelector="input[ngxsmkInput], textarea[ngxsmkInput]"
         [customize]="customizeNgxsmkTextarea"
       >
         <textarea
@@ -397,6 +423,7 @@ interface Option {
         description="Pattern mask with 0 / A / * tokens on a native input."
         [code]="codeInputMask"
         [component]="NgxsmkInputMask"
+        apiSelector="input[ngxsmkInputMask]"
       >
         <div class="ngxsmk-sc-col" style="width: 100%; max-width: 280px">
           <input
@@ -430,11 +457,11 @@ interface Option {
       <showcase-example
         title="Date Picker"
         description="Choose an appointment date using the ngxsmk-datepicker calendar."
-        [component]="NgxsmkDatepickerComponent"
+        [component]="NgxsmkDatepickerComponent" apiSelector=""
         [code]="pluginCode"
       >
         <div class="ngxsmk-sc-col">
-          <label for="appointment-calendar">Appointment date</label>
+          <label ngxsmkFieldLabel for="appointment-calendar">Appointment date</label>
           <ngxsmk-datepicker
             inputId="appointment-calendar"
             mode="single"
@@ -443,14 +470,16 @@ interface Option {
             [appendToBody]="true"
             [(ngModel)]="appointment"
           />
-          <a href="https://github.com/NGXSMK/ngxsmk-datepicker">Datepicker plugin documentation</a>
+          <a ngxsmk-link href="https://github.com/NGXSMK/ngxsmk-datepicker"
+            >Datepicker plugin documentation</a
+          >
         </div>
       </showcase-example>
 
       <showcase-example
         title="Telephone input"
         description="Select a country and enter a phone number to see its international format."
-        [component]="NgxsmkTelInputComponent"
+        [component]="NgxsmkTelInputComponent" apiSelector=""
         [code]="telephoneCode"
       >
         <div class="ngxsmk-sc-col">
@@ -462,7 +491,7 @@ interface Option {
           @if (telephone()) {
             <small>International number: {{ telephone() }}</small>
           }
-          <a href="https://github.com/NGXSMK/ngxsmk-tel-input"
+          <a ngxsmk-link href="https://github.com/NGXSMK/ngxsmk-tel-input"
             >Telephone input plugin documentation</a
           >
         </div>
@@ -627,11 +656,11 @@ interface Option {
       <showcase-example
         title="Date Range Picker"
         description="Choose the start and end dates for a booking."
-        [component]="NgxsmkDatepickerComponent"
+        [component]="NgxsmkDatepickerComponent" apiSelector=""
         [code]="codeDateRangePicker"
       >
         <div class="ngxsmk-sc-col">
-          <label for="booking-calendar">Booking dates</label>
+          <label ngxsmkFieldLabel for="booking-calendar">Booking dates</label>
           <ngxsmk-datepicker
             inputId="booking-calendar"
             mode="range"
@@ -726,10 +755,172 @@ interface Option {
           />
         </div>
       </showcase-example>
+
+      <showcase-example
+        title="Pin Input"
+        description="Accessible multi-cell PIN and verification code input with paste and auto-advance support."
+        [code]="codePinInput"
+        [component]="NgxsmkPinInput"
+      >
+        <div class="ngxsmk-sc-col">
+          <ngxsmk-pin-input [(value)]="pinCode" [length]="4" label="Security PIN" />
+          <small>Entered PIN: {{ pinCode() || '—' }}</small>
+        </div>
+      </showcase-example>
+
+      <showcase-example
+        title="Rating"
+        description="Interactive star rating control supporting half-stars, keyboard arrows, and readonly display."
+        [code]="codeRating"
+        [component]="NgxsmkRating"
+      >
+        <div class="ngxsmk-sc-col">
+          <ngxsmk-rating [(value)]="ratingValue" [allowHalf]="true" label="Product rating" />
+          <small>Rating: {{ ratingValue() }} / 5</small>
+        </div>
+      </showcase-example>
+
+      <showcase-example
+        title="Rich Text Editor"
+        description="Formatted document editor with bold, italic, lists, and heading toolbar controls."
+        [code]="codeRichTextEditor"
+        [component]="NgxsmkRichTextEditor"
+      >
+        <div style="width: 100%;">
+          <ngxsmk-rich-text-editor
+            [(value)]="richTextHtml"
+            [minHeight]="160"
+            placeholder="Write release notes…"
+          />
+        </div>
+      </showcase-example>
+
+      <showcase-example
+        title="Split Button"
+        description="Primary action button paired with a secondary dropdown menu trigger for related actions."
+        [code]="codeSplitButton"
+        [component]="NgxsmkSplitButton"
+      >
+        <div class="ngxsmk-sc-col">
+          <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+            <ngxsmk-split-button
+              label="Deploy"
+              variant="primary"
+              (action)="onSplitAction('Deploy')"
+            >
+              <button
+                ngxsmk-button
+                variant="ghost"
+                size="sm"
+                type="button"
+                role="menuitem"
+                (click)="onSplitAction('Deploy to Staging')"
+              >
+                Deploy to Staging
+              </button>
+              <button
+                ngxsmk-button
+                variant="ghost"
+                size="sm"
+                type="button"
+                role="menuitem"
+                (click)="onSplitAction('Schedule Deploy')"
+              >
+                Schedule Deploy
+              </button>
+            </ngxsmk-split-button>
+            <ngxsmk-split-button
+              label="Export"
+              variant="outline"
+              (action)="onSplitAction('Export CSV')"
+            >
+              <button
+                ngxsmk-button
+                variant="ghost"
+                size="sm"
+                type="button"
+                role="menuitem"
+                (click)="onSplitAction('Export JSON')"
+              >
+                Export JSON
+              </button>
+              <button
+                ngxsmk-button
+                variant="ghost"
+                size="sm"
+                type="button"
+                role="menuitem"
+                (click)="onSplitAction('Export PDF')"
+              >
+                Export PDF
+              </button>
+            </ngxsmk-split-button>
+          </div>
+          @if (lastSplitAction()) {
+            <small>Last action: {{ lastSplitAction() }}</small>
+          }
+        </div>
+      </showcase-example>
+
+      <showcase-example
+        title="FAB"
+        description="Floating Action Button directive for primary screen actions in compact or extended form."
+        [code]="codeFab"
+        [component]="NgxsmkFab"
+        apiSelector="button[ngxsmkFab], a[ngxsmkFab]"
+      >
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+          <button ngxsmkFab size="sm" aria-label="Add item">+</button>
+          <button ngxsmkFab size="md" aria-label="Create">+</button>
+          <button ngxsmkFab size="lg" variant="secondary" aria-label="Edit">✎</button>
+          <button ngxsmkFab [extended]="true">+ New Project</button>
+        </div>
+      </showcase-example>
+
+      <showcase-example
+        title="Expanding Arrow Button"
+        description="Accent-tile button that expands into a dotted arrow trail on hover or keyboard focus."
+        [code]="codeExpandingArrowButton"
+        [component]="NgxsmkExpandingArrowButton"
+      >
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+          <ngxsmk-expanding-arrow-button>Book a demo</ngxsmk-expanding-arrow-button>
+          <ngxsmk-expanding-arrow-button accentBg="#18181b" accentColor="#fafafa">
+            Explore docs
+          </ngxsmk-expanding-arrow-button>
+        </div>
+      </showcase-example>
+
+      <showcase-example
+        title="Signal Date Picker"
+        anchor="signal-date-picker"
+        description="Zero-dependency signal-native date picker input with min/max bounds."
+        [code]="codeSignalDatePicker"
+        [component]="NgxsmkDatePicker"
+      >
+        <div class="ngxsmk-sc-col" style="max-width: 280px;">
+          <ngxsmk-date-picker [(value)]="signalDate" ariaLabel="Launch date" />
+          <small>Selected: {{ signalDate() || '—' }}</small>
+        </div>
+      </showcase-example>
+
+      <showcase-example
+        title="Signal Date Range Picker"
+        anchor="signal-date-range-picker"
+        description="Zero-dependency signal-native date range picker with quick preset ranges."
+        [code]="codeSignalDateRangePicker"
+        [component]="NgxsmkDateRangePicker"
+      >
+        <div class="ngxsmk-sc-col" style="width: 100%; max-width: 520px;">
+          <ngxsmk-date-range-picker [(range)]="signalDateRange" [showPresets]="true" />
+          <small>Range: {{ signalDateRange().start }} → {{ signalDateRange().end }}</small>
+        </div>
+      </showcase-example>
     </div>
   `,
 })
 export class FormsPage {
+  protected readonly examples = viewChildren(ShowcaseExample);
   protected readonly NgxsmkButton = NgxsmkButton;
   protected readonly NgxsmkButtonGroup = NgxsmkButtonGroup;
   protected readonly customizeNgxsmkButtonGroup = `/* Theme <ngxsmk-button-group> via design tokens */
@@ -1314,4 +1505,38 @@ ngxsmk-checkbox-list-item {
   protected readonly codeCreditCard = `<ngxsmk-credit-card-input [(value)]="cardNumber" />`;
   protected readonly codePasswordStrength = `<ngxsmk-password-strength-meter [(password)]="passVal" />`;
   protected readonly codeTreeSelect = `<ngxsmk-tree-select [nodes]="treeSelectNodes" [(selectedKeys)]="selectedTreeKeys" placeholder="Select categories..." />`;
+
+  protected readonly NgxsmkPinInput = NgxsmkPinInput;
+  protected readonly NgxsmkRating = NgxsmkRating;
+  protected readonly NgxsmkRichTextEditor = NgxsmkRichTextEditor;
+  protected readonly NgxsmkSplitButton = NgxsmkSplitButton;
+  protected readonly NgxsmkFab = NgxsmkFab;
+  protected readonly NgxsmkExpandingArrowButton = NgxsmkExpandingArrowButton;
+  protected readonly NgxsmkDatePicker = NgxsmkDatePicker;
+  protected readonly NgxsmkDateRangePicker = NgxsmkDateRangePicker;
+
+  protected readonly pinCode = signal('1942');
+  protected readonly ratingValue = signal(4.5);
+  protected readonly richTextHtml = signal(
+    '<p><strong>NGXSMK v1.13</strong> ships signals-native, zoneless Angular components.</p>',
+  );
+  protected readonly lastSplitAction = signal('');
+  protected readonly signalDate = signal('2026-06-15');
+  protected readonly signalDateRange = signal<DateRange>({
+    start: '2026-06-01',
+    end: '2026-06-15',
+  });
+
+  protected onSplitAction(action: string): void {
+    this.lastSplitAction.set(action);
+  }
+
+  protected readonly codePinInput = `<ngxsmk-pin-input [(value)]="pinCode" [length]="4" label="Security PIN" />`;
+  protected readonly codeRating = `<ngxsmk-rating [(value)]="ratingValue" [allowHalf]="true" label="Product rating" />`;
+  protected readonly codeRichTextEditor = `<ngxsmk-rich-text-editor [(value)]="richTextHtml" [minHeight]="160" placeholder="Write release notes…" />`;
+  protected readonly codeSplitButton = `<ngxsmk-split-button label="Deploy" variant="primary" (action)="onDeploy()">\n  <button type="button" role="menuitem">Deploy to Staging</button>\n  <button type="button" role="menuitem">Schedule Deploy</button>\n</ngxsmk-split-button>`;
+  protected readonly codeFab = `<button ngxsmkFab size="md" aria-label="Create">+</button>\n<button ngxsmkFab [extended]="true">+ New Project</button>`;
+  protected readonly codeExpandingArrowButton = `<ngxsmk-expanding-arrow-button>Book a demo</ngxsmk-expanding-arrow-button>`;
+  protected readonly codeSignalDatePicker = `<ngxsmk-date-picker [(value)]="signalDate" ariaLabel="Launch date" />`;
+  protected readonly codeSignalDateRangePicker = `<ngxsmk-date-range-picker [(range)]="signalDateRange" [showPresets]="true" />`;
 }

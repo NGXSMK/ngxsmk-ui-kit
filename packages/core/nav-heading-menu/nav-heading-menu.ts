@@ -61,6 +61,10 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
       gap: var(--ngxsmk-space-1);
       padding: var(--ngxsmk-space-1) 0 var(--ngxsmk-space-1) var(--ngxsmk-space-4);
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

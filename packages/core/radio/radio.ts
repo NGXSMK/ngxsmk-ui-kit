@@ -40,6 +40,17 @@ import { CvaBase } from '@ngxsmk/cdk/cva-base';
       flex-direction: column;
       gap: var(--ngxsmk-space-2);
     }
+    :host([aria-disabled='true']),
+    :is(button, input, select, textarea):disabled {
+      opacity: var(--ngxsmk-opacity-disabled, 0.5);
+      cursor: not-allowed;
+    }
+    :host([aria-invalid='true']),
+    :host(.ng-invalid.ng-touched) {
+      --ngxsmk-color-outline-strong: var(--ngxsmk-color-error);
+      --ngxsmk-color-outline: var(--ngxsmk-color-error);
+      --ngxsmk-focus-ring: var(--ngxsmk-focus-ring-error);
+    }
   `,
   providers: [
     {

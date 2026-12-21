@@ -59,6 +59,46 @@ describe('NgxsmkSelect', () => {
     expect(triggerBtn).toBeTruthy();
     expect(valueEl.textContent?.trim()).toBe('Select an option');
   });
+  it('navigates to the ends from the combobox trigger', () => {
+    const { fixture, triggerBtn } = setup();
+    const end = new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true });
+    triggerBtn.dispatchEvent(end);
+    fixture.detectChanges();
+    expect(end.defaultPrevented).toBe(true);
+    expect(triggerBtn.getAttribute('aria-expanded')).toBe('true');
+    const activeText = () => document.getElementById(triggerBtn.getAttribute('aria-activedescendant') ?? '')?.textContent?.trim();
+    expect(activeText()).toBe('Cherry');
+    expect(fixture.componentInstance.value).toBe('');
+    triggerBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(activeText()).toBe('Select an option');
+    triggerBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    triggerBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.value).toBe('cherry');
+  });
+  it('scrolls the active overlay option into view', async () => {
+    const { fixture, triggerBtn } = setup();
+    triggerBtn.click();
+    fixture.detectChanges();
+    const options = document.querySelectorAll<HTMLElement>('.ngxsmk-select__option');
+    const scroll = vi.spyOn(options[3], 'scrollIntoView');
+    triggerBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    fixture.detectChanges();
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
+  });
+  it('omits the active descendant when there is no option', () => {
+    const { fixture, triggerBtn } = setup();
+    fixture.componentInstance.placeholder.set('');
+    fixture.componentInstance.options.splice(0);
+    fixture.detectChanges();
+    triggerBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    fixture.detectChanges();
+    expect(triggerBtn.getAttribute('aria-activedescendant')).toBeNull();
+    expect(triggerBtn.getAttribute('aria-expanded')).toBe('true');
+  });
 
   it('opens and closes dropdown on click', () => {
     const { fixture, triggerBtn } = setup();

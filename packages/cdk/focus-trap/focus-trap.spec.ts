@@ -9,9 +9,11 @@ import { NgxsmkFocusTrap } from './focus-trap';
   template: `
     <button id="external-button">External</button>
     <div [ngxsmkFocusTrap]="active()" [ngxsmkFocusTrapAutoCapture]="autoCapture()">
+      <button tabindex="-1">Before</button>
       <button id="first">First</button>
       <input id="second" type="text" />
       <button id="third">Third</button>
+      <button tabindex="-1">After</button>
     </div>
   `,
 })
@@ -101,5 +103,61 @@ describe('NgxsmkFocusTrap', () => {
     // Shouldn't warp back to first since we bypassed trap
     expect(document.activeElement).toBe(third);
     expect(preventDefaultSpy).not.toHaveBeenCalled();
+  });
+  it('wraps from non-tabbable elements at the trap boundaries', () => {
+    const { fixture, first, third } = setup();
+    const [before, after] = fixture.nativeElement.querySelectorAll('button[tabindex="-1"]') as NodeListOf<HTMLButtonElement>;
+    before.focus();
+    before.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(third);
+    after.focus();
+    after.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(first);
+    const middle = document.createElement('button');
+    middle.tabIndex = -1;
+    first.after(middle);
+    middle.focus();
+    const middleTab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    middle.dispatchEvent(middleTab);
+    expect(middleTab.defaultPrevented).toBe(false);
+    const middleShiftTab = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
+    middle.dispatchEvent(middleShiftTab);
+    expect(middleShiftTab.defaultPrevented).toBe(false);
+  });
+  it('restores focus after auto-capture even if the input changes', async () => {
+    const trigger = document.createElement('button');
+    document.body.appendChild(trigger);
+    trigger.focus();
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.componentInstance.autoCapture.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const first = fixture.nativeElement.querySelector('#first');
+    const captured = document.activeElement === first;
+    fixture.componentInstance.autoCapture.set(false);
+    fixture.detectChanges();
+    fixture.destroy();
+    const restored = document.activeElement === trigger;
+    trigger.remove();
+    expect(captured).toBe(true);
+    expect(restored).toBe(true);
+  });
+
+  it('does not restore when auto-capture did not run', async () => {
+    const trigger = document.createElement('button');
+    const other = document.createElement('button');
+    document.body.append(trigger, other);
+    trigger.focus();
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    other.focus();
+    fixture.componentInstance.autoCapture.set(true);
+    fixture.detectChanges();
+    fixture.destroy();
+    const stayed = document.activeElement === other;
+    trigger.remove();
+    other.remove();
+    expect(stayed).toBe(true);
   });
 });

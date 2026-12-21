@@ -1,4 +1,5 @@
 import { Directive, inject, output, ElementRef, DestroyRef } from '@angular/core';
+import { NgxsmkIntersectionObserverPool } from '@ngxsmk/cdk/intersection-observer';
 
 @Directive({
   standalone: true,
@@ -7,17 +8,13 @@ import { Directive, inject, output, ElementRef, DestroyRef } from '@angular/core
 export class NgxsmkIntersectionObserver {
   private readonly el = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly pool = inject(NgxsmkIntersectionObserverPool);
   readonly intersected = output<boolean>();
 
-  private readonly io: IntersectionObserver;
-
   constructor() {
-    this.io = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        this.intersected.emit(entry.isIntersecting);
-      }
+    const unobserve = this.pool.observe(this.el.nativeElement, {}, (entry) => {
+      this.intersected.emit(entry.isIntersecting);
     });
-    this.io.observe(this.el.nativeElement);
-    this.destroyRef.onDestroy(() => this.io.disconnect());
+    this.destroyRef.onDestroy(unobserve);
   }
 }

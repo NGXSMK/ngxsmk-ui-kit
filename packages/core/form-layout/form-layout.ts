@@ -13,7 +13,7 @@ export type NgxsmkFormLayoutColumns = 1 | 2 | 3 | 4;
   styles: `
     :host {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--ngxsmk-space-4) var(--ngxsmk-space-6);
     }
   `,

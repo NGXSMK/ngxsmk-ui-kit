@@ -167,19 +167,21 @@ export const SHADOW: Record<string, string> = {
 };
 
 /**
- * Stacking ladder for overlay components. Anchored popups sit lowest;
- * tooltips always win. Components must use these instead of ad-hoc values
- * so overlays never fight each other.
+ * Strictly ascending stacking ladder for overlay components:
+ * `sticky < banner < dropdown < overlay < modal < popover < toast < tooltip < tour`.
+ * Components must use these tokens instead of ad-hoc values so dropdowns clear
+ * sticky headers, popovers work inside modals, and toasts/tooltips always win.
  */
 export const Z_INDEX: Record<string, string> = {
-  dropdown: '1000',
-  sticky: '1100',
-  banner: '1200',
+  sticky: '1000',
+  banner: '1100',
+  dropdown: '1200',
   overlay: '1300',
   modal: '1400',
   popover: '1500',
   toast: '1600',
   tooltip: '1700',
+  tour: '1800',
 };
 
 export const DURATION: Record<string, string> = {

@@ -67,6 +67,31 @@ module.exports = tseslint.config(
     },
   },
   {
+    // Prevent root barrel imports inside @ngxsmk/core entry points so tree-shaking
+    // and FESM chunk boundaries stay minimal.
+    files: ['packages/core/**/*.ts'],
+    ignores: ['packages/core/public-api.ts', 'packages/core/**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@ngxsmk/cdk',
+              message:
+                'Import from a secondary entry point (e.g. @ngxsmk/cdk/focus-trap) instead of the root barrel.',
+            },
+            {
+              name: '@ngxsmk/core',
+              message:
+                'Import from a secondary entry point (e.g. @ngxsmk/core/button) instead of the root barrel.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Demo app uses various non-standard prefixes for pages and components
     files: ['apps/demo/**/*.ts'],
     rules: {

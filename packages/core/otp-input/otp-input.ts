@@ -90,7 +90,7 @@ import { NGXSMK_FORM_FIELD_CONTROL, NgxsmkFormFieldControl } from '@ngxsmk/core/
 
     .ngxsmk-otp-input__slot {
       width: 2.75rem;
-      height: 3.25rem;
+      height: var(--ngxsmk-control-height-lg, 3.25rem);
       text-align: center;
       font-family: var(--ngxsmk-font-mono, monospace);
       font-size: 1.25rem;
@@ -127,6 +127,10 @@ import { NGXSMK_FORM_FIELD_CONTROL, NgxsmkFormFieldControl } from '@ngxsmk/core/
     .ngxsmk-otp-input__slot:disabled {
       opacity: 0.5;
       cursor: not-allowed;
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

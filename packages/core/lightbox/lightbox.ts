@@ -13,7 +13,8 @@ import {
   model,
   untracked,
 } from '@angular/core';
-import { NgxsmkFocusTrap, NgxsmkScrollLock } from '@ngxsmk/cdk';
+import { NgxsmkFocusTrap } from '@ngxsmk/cdk/focus-trap';
+import { NgxsmkScrollLock } from '@ngxsmk/cdk/scroll-lock';
 
 export interface NgxsmkLightboxImage {
   src: string;

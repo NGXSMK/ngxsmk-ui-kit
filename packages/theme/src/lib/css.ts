@@ -1,4 +1,4 @@
-import { deriveScale, rotateHue, shiftLightness } from './color';
+import { contrastingText, deriveScale, rotateHue, shiftLightness } from './color';
 import { resolveTheme } from './define-config';
 import { ColorScale, ResolvedTheme, ThemeConfig, TypeRoleSize, TypeStyle } from './types';
 import {
@@ -255,6 +255,9 @@ function staticVars(theme: ResolvedTheme): Vars {
     '--ngxsmk-radius-base': theme.radius[theme.radiusBase],
     '--ngxsmk-control-height': CONTROL_HEIGHT,
 
+    '--ngxsmk-color-amber': 'var(--ngxsmk-color-warning)',
+    '--ngxsmk-color-disabled': 'var(--ngxsmk-color-on-surface-muted)',
+
     // Motion Tokens
     '--ngxsmk-motion-duration': 'var(--ngxsmk-duration-normal)',
     '--ngxsmk-motion-ease': 'var(--ngxsmk-ease-in-out)',
@@ -344,20 +347,25 @@ function staticVars(theme: ResolvedTheme): Vars {
 
 /** Semantic role tokens for light mode. */
 function lightVars(theme: ResolvedTheme): Vars {
+  // Lightness is normalized. Move away from the foreground to preserve contrast.
+  const primaryText = contrastingText(theme.brandBase);
+  const secondaryText = contrastingText(theme.secondaryBase);
+  const primaryDirection = primaryText === '#FFFFFF' ? -1 : 1;
+  const secondaryDirection = secondaryText === '#FFFFFF' ? -1 : 1;
   const vars: Vars = {
     'color-scheme': 'light',
 
     '--ngxsmk-color-primary': theme.brandBase,
-    '--ngxsmk-color-on-primary': '#FFFFFF',
-    '--ngxsmk-color-primary-hover': shiftLightness(theme.brandBase, -8),
-    '--ngxsmk-color-primary-active': shiftLightness(theme.brandBase, -14),
+    '--ngxsmk-color-on-primary': primaryText,
+    '--ngxsmk-color-primary-hover': shiftLightness(theme.brandBase, primaryDirection * 0.08),
+    '--ngxsmk-color-primary-active': shiftLightness(theme.brandBase, primaryDirection * 0.14),
     '--ngxsmk-color-primary-container': theme.brand[100],
     '--ngxsmk-color-on-primary-container': theme.brand[900],
 
     '--ngxsmk-color-secondary': theme.secondaryBase,
-    '--ngxsmk-color-on-secondary': '#FFFFFF',
-    '--ngxsmk-color-secondary-hover': shiftLightness(theme.secondaryBase, -8),
-    '--ngxsmk-color-secondary-active': shiftLightness(theme.secondaryBase, -14),
+    '--ngxsmk-color-on-secondary': secondaryText,
+    '--ngxsmk-color-secondary-hover': shiftLightness(theme.secondaryBase, secondaryDirection * 0.08),
+    '--ngxsmk-color-secondary-active': shiftLightness(theme.secondaryBase, secondaryDirection * 0.14),
     '--ngxsmk-color-secondary-container': theme.secondary[100],
     '--ngxsmk-color-on-secondary-container': theme.secondary[900],
 
@@ -408,14 +416,14 @@ function lightVars(theme: ResolvedTheme): Vars {
 
   const tertiary = deriveScale(rotateHue(theme.brandBase, 64));
   vars['--ngxsmk-color-tertiary'] = tertiary[500];
-  vars['--ngxsmk-color-on-tertiary'] = '#FFFFFF';
+  vars['--ngxsmk-color-on-tertiary'] = contrastingText(tertiary[500]);
   vars['--ngxsmk-color-tertiary-container'] = tertiary[100];
   vars['--ngxsmk-color-on-tertiary-container'] = tertiary[900];
 
   for (const [name, hex] of Object.entries(theme.semantic)) {
     const scale = deriveScale(hex);
     vars[`--ngxsmk-color-${name}`] = hex;
-    vars[`--ngxsmk-color-on-${name}`] = '#FFFFFF';
+    vars[`--ngxsmk-color-on-${name}`] = contrastingText(hex);
     vars[`--ngxsmk-color-${name}-container`] = scale[100];
     vars[`--ngxsmk-color-on-${name}-container`] = scale[800];
   }
@@ -429,14 +437,14 @@ function darkVars(theme: ResolvedTheme): Vars {
     'color-scheme': 'dark',
 
     '--ngxsmk-color-primary': theme.brand[400],
-    '--ngxsmk-color-on-primary': '#FFFFFF',
+    '--ngxsmk-color-on-primary': contrastingText(theme.brand[400]),
     '--ngxsmk-color-primary-hover': theme.brand[300],
     '--ngxsmk-color-primary-active': theme.brand[200],
     '--ngxsmk-color-primary-container': theme.brand[900],
     '--ngxsmk-color-on-primary-container': theme.brand[100],
 
     '--ngxsmk-color-secondary': theme.secondary[400],
-    '--ngxsmk-color-on-secondary': '#FFFFFF',
+    '--ngxsmk-color-on-secondary': contrastingText(theme.secondary[400]),
     '--ngxsmk-color-secondary-hover': theme.secondary[300],
     '--ngxsmk-color-secondary-active': theme.secondary[200],
     '--ngxsmk-color-secondary-container': theme.secondary[900],
@@ -520,20 +528,22 @@ export function buildThemeCss(config: ThemeConfig | ResolvedTheme): string {
       ? (config as ResolvedTheme)
       : resolveTheme(config as ThemeConfig);
 
-  const root = block(':root', { ...staticVars(theme), ...lightVars(theme) });
+  // Opt in to a more specific root when a plugin also defines tokens on :root.
+  const rootSelector = ':root.ngxsmk-theme, :root';
+  const root = block(rootSelector, { ...staticVars(theme), ...lightVars(theme) });
   const dark = darkVars(theme);
 
   let darkBlock: string;
   switch (theme.darkMode.strategy) {
     case 'media':
-      darkBlock = `@media (prefers-color-scheme: dark) {\n${block(':root', dark, '  ')}\n}`;
+      darkBlock = `@media (prefers-color-scheme: dark) {\n${block(rootSelector, dark, '  ')}\n}`;
       break;
     case 'system': {
       // `light-dark()` support is per-property; the class block still serves
       // as the override hook, so `system` behaves as media + class.
       const cn = theme.darkMode.className;
       darkBlock = [
-        `@media (prefers-color-scheme: dark) {\n${block(':root', dark, '  ')}\n}`,
+        `@media (prefers-color-scheme: dark) {\n${block(rootSelector, dark, '  ')}\n}`,
         block(`:root.${cn}, :root.${cn} body, .${cn}`, dark),
       ].join('\n\n');
       break;
@@ -561,7 +571,7 @@ export function buildThemeCss(config: ThemeConfig | ResolvedTheme): string {
     reducedVars[`--ngxsmk-duration-${key}`] = '0ms';
   }
   const reducedMotion = [
-    `@media (prefers-reduced-motion: reduce) {\n${block(':root', reducedVars, '  ')}\n}`,
+    `@media (prefers-reduced-motion: reduce) {\n${block(rootSelector, reducedVars, '  ')}\n}`,
     block(':root.ngxsmk-reduce-motion, .ngxsmk-reduce-motion', reducedVars),
   ].join('\n\n');
   return `/* Generated by @ngxsmk/theme — do not edit by hand. */\n${root}\n\n${darkBlock}\n\n${reducedMotion}\n`;

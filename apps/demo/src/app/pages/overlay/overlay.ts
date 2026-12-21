@@ -1,3 +1,5 @@
+import { NgxsmkText } from '@ngxsmk/core/text';
+import { NgxsmkHeading } from '@ngxsmk/core/heading';
 import { NgxsmkDialog, NgxsmkDialogFooter } from '@ngxsmk/core/dialog';
 import { NgxsmkAlertDialog } from '@ngxsmk/core/alert-dialog';
 import { NgxsmkTooltip } from '@ngxsmk/core/tooltip';
@@ -13,15 +15,28 @@ import {
 } from '@ngxsmk/core/imperative-dialog';
 import { NgxsmkButton } from '@ngxsmk/core/button';
 import { NgxsmkCommandPalette, CommandItem } from '@ngxsmk/core/command-palette';
+import { NgxsmkPopover, NgxsmkPopoverTrigger } from '@ngxsmk/core/popover';
+import {
+  NgxsmkMorphModal,
+  NgxsmkMorphModalTrigger,
+  NgxsmkMorphModalContent,
+  NgxsmkMorphModalClose,
+} from '@ngxsmk/core/morph-modal';
+import { NgxsmkTour, type NgxsmkTourStep } from '@ngxsmk/core/tour';
 import { NgxsmkThemeService } from '@ngxsmk/theme';
-import { Component, signal, inject } from '@angular/core';
+import { viewChildren, Component, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { CategoryHeading } from '../../showcase/category-heading';
 import { ShowcaseExample } from '../../showcase/showcase-example';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'overlay-page',
   standalone: true,
   imports: [
+    NgxsmkText,
+    NgxsmkHeading,
+    CategoryHeading,
     ShowcaseExample,
     NgxsmkButton,
     NgxsmkDialog,
@@ -35,15 +50,22 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
     NgxsmkLightbox,
     NgxsmkThumbnail,
     NgxsmkCommandPalette,
+    NgxsmkPopover,
+    NgxsmkPopoverTrigger,
+    NgxsmkMorphModal,
+    NgxsmkMorphModalTrigger,
+    NgxsmkMorphModalContent,
+    NgxsmkMorphModalClose,
+    NgxsmkTour,
     TranslatePipe,
   ],
   template: `
-    <header class="category-intro">
+    <demo-category-heading [examples]="examples()">
       <h1 class="ngxsmk-page-title">{{ 'category.overlay' | translate }}</h1>
-      <p class="ngxsmk-page-desc">
+      <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-page-desc">
         {{ 'overlay.desc' | translate }}
-      </p>
-    </header>
+      </ngxsmk-text>
+    </demo-category-heading>
 
     <showcase-example
       anchor="dialog"
@@ -75,7 +97,7 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [title]="'overlay.alertDialog' | translate"
       [description]="'overlay.alertDialogDesc' | translate"
       [code]="codeAlertDialog"
-      [component]="NgxsmkButton"
+      [component]="NgxsmkAlertDialog"
     >
       <div class="ngxsmk-demo-row">
         <button ngxsmk-button variant="outline" (click)="infoAlertOpen.set(true)">
@@ -107,9 +129,9 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       />
 
       @if (lastAction()) {
-        <p class="ngxsmk-demo-hint">
+        <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint">
           {{ 'overlay.lastAction' | translate: { action: lastAction() } }}
-        </p>
+        </ngxsmk-text>
       }
     </showcase-example>
 
@@ -117,7 +139,8 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [title]="'overlay.tooltip' | translate"
       [description]="'overlay.tooltipDesc' | translate"
       [code]="codeTooltip"
-      [component]="NgxsmkButton"
+      [component]="NgxsmkTooltip"
+      apiSelector="[ngxsmkTooltip]"
     >
       <div class="ngxsmk-demo-row">
         <button
@@ -175,7 +198,7 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [title]="'overlay.sheet' | translate"
       [description]="'overlay.sheetDesc' | translate"
       [code]="codeSheet"
-      [component]="NgxsmkButton"
+      [component]="NgxsmkSheet"
     >
       <div class="ngxsmk-demo-row">
         <button ngxsmk-button variant="outline" (click)="openSheet('left')">
@@ -195,10 +218,12 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
         [title]="'overlay.settings' | translate"
       >
         <div class="ngxsmk-demo-stack">
-          <p>
+          <ngxsmk-text variant="inherit" color="inherit">
             {{ 'overlay.sheetBody' | translate: { side: sheetSide() } }}
-          </p>
-          <p class="ngxsmk-demo-hint">{{ 'overlay.dismissHint' | translate }}</p>
+          </ngxsmk-text>
+          <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint">{{
+            'overlay.dismissHint' | translate
+          }}</ngxsmk-text>
           <button ngxsmk-button (click)="sheetOpen.set(false)">
             {{ 'overlay.done' | translate }}
           </button>
@@ -220,9 +245,9 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       </ngxsmk-dropdown-menu>
 
       @if (lastAction()) {
-        <p class="ngxsmk-demo-hint">
+        <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint">
           {{ 'overlay.lastAction' | translate: { action: lastAction() } }}
-        </p>
+        </ngxsmk-text>
       }
     </showcase-example>
 
@@ -254,6 +279,9 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
         <div class="ngxsmk-demo-row">
           @for (image of galleryImages; track image.src; let i = $index) {
             <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
               type="button"
               class="ngxsmk-lightbox-thumb"
               [attr.aria-label]="image.alt ?? 'Open image ' + (i + 1)"
@@ -290,7 +318,9 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       </div>
 
       @if (imperativeStatus()) {
-        <p class="ngxsmk-demo-hint">{{ imperativeStatus() }}</p>
+        <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint">{{
+          imperativeStatus()
+        }}</ngxsmk-text>
       }
     </showcase-example>
 
@@ -307,7 +337,9 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       </div>
 
       @if (alertStatus()) {
-        <p class="ngxsmk-demo-hint">{{ alertStatus() }}</p>
+        <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint">{{
+          alertStatus()
+        }}</ngxsmk-text>
       }
     </showcase-example>
 
@@ -330,10 +362,95 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       />
 
       @if (lastCommand()) {
-        <p class="ngxsmk-demo-hint">
+        <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint">
           {{ 'overlay.executed' | translate: { command: lastCommand() } }}
-        </p>
+        </ngxsmk-text>
       }
+    </showcase-example>
+
+    <showcase-example
+      title="Popover"
+      description="Click-triggered anchored popover with pure CSS placement, focus trap, and Escape/outside-click dismissal."
+      [code]="codePopover"
+      [component]="NgxsmkPopover"
+    >
+      <div class="ngxsmk-demo-row" style="min-height: 48px;">
+        <ngxsmk-popover placement="bottom" align="start" [(open)]="popoverOpen">
+          <button ngxsmkPopoverTrigger ngxsmk-button variant="outline">Toggle Popover</button>
+          <div style="min-width: 220px; display:flex; flex-direction:column; gap:0.5rem;">
+            <strong>Quick Settings</strong>
+            <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint"
+              >Anchored via CSS without layout thrashing.</ngxsmk-text
+            >
+            <button ngxsmk-button size="sm" variant="primary" (click)="popoverOpen.set(false)">
+              Apply
+            </button>
+          </div>
+        </ngxsmk-popover>
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Morph Modal"
+      description="Modal dialog that unfolds smoothly from its center using clip-path transitions."
+      [code]="codeMorphModal"
+      [component]="NgxsmkMorphModal"
+    >
+      <div class="ngxsmk-demo-row">
+        <ngxsmk-morph-modal>
+          <button ngxsmkMorphModalTrigger ngxsmk-button variant="primary">Open Morph Modal</button>
+          <div
+            ngxsmkMorphModalContent
+            morphModalAriaLabel="Morph modal preview"
+            style="padding: 1.5rem; max-width: 420px;"
+          >
+            <ngxsmk-heading level="h4" style="margin: 0 0 0.5rem;"
+              >Clip-Path Morph Modal</ngxsmk-heading
+            >
+            <ngxsmk-text
+              variant="inherit"
+              color="inherit"
+              class="ngxsmk-demo-hint"
+              style="margin-bottom: 1rem;"
+            >
+              Smoothly unfolds outward from center and restores focus when dismissed.
+            </ngxsmk-text>
+            <button ngxsmkMorphModalClose ngxsmk-button variant="outline">Close</button>
+          </div>
+        </ngxsmk-morph-modal>
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Tour"
+      description="Guided product tour spotlight overlay that highlights target elements step-by-step."
+      [code]="codeTour"
+      [component]="NgxsmkTour"
+    >
+      <div class="ngxsmk-demo-row" style="flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+        <button id="tour-demo-start" ngxsmk-button variant="primary" (click)="startTour()">
+          Start Guided Tour
+        </button>
+        <span
+          id="tour-demo-target-1"
+          style="padding:0.4rem 0.75rem;border:1px solid var(--ngxsmk-color-outline);border-radius:6px;font-size:0.85rem;"
+        >
+          Step 1 Target: Workspace Controls
+        </span>
+        <span
+          id="tour-demo-target-2"
+          style="padding:0.4rem 0.75rem;border:1px solid var(--ngxsmk-color-outline);border-radius:6px;font-size:0.85rem;"
+        >
+          Step 2 Target: Publish Action
+        </span>
+      </div>
+
+      <ngxsmk-tour
+        [(active)]="tourActive"
+        [(currentStep)]="tourStep"
+        [steps]="tourSteps"
+        (completed)="setAction('Guided tour completed')"
+      />
     </showcase-example>
   `,
   styles: `
@@ -359,7 +476,11 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
   `,
 })
 export class OverlayPage {
+  protected readonly examples = viewChildren(ShowcaseExample);
   protected readonly NgxsmkDialog = NgxsmkDialog;
+  protected readonly NgxsmkAlertDialog = NgxsmkAlertDialog;
+  protected readonly NgxsmkTooltip = NgxsmkTooltip;
+  protected readonly NgxsmkSheet = NgxsmkSheet;
   protected readonly NgxsmkButton = NgxsmkButton;
   protected readonly NgxsmkCommandPalette = NgxsmkCommandPalette;
   protected readonly NgxsmkHoverCard = NgxsmkHoverCard;
@@ -613,4 +734,36 @@ async confirm() {
   [commands]="commandsList"
   (selected)="onCommandSelected($event)"
 />`;
+
+  protected readonly NgxsmkPopover = NgxsmkPopover;
+  protected readonly NgxsmkMorphModal = NgxsmkMorphModal;
+  protected readonly NgxsmkTour = NgxsmkTour;
+
+  protected readonly popoverOpen = signal(false);
+  protected readonly tourActive = signal(false);
+  protected readonly tourStep = signal(0);
+
+  protected readonly tourSteps: NgxsmkTourStep[] = [
+    {
+      targetId: 'tour-demo-target-1',
+      title: 'Workspace Controls',
+      description: 'Configure your design tokens and preview settings here.',
+      position: 'bottom',
+    },
+    {
+      targetId: 'tour-demo-target-2',
+      title: 'Publish Changes',
+      description: 'Ship your updated theme and components with one click.',
+      position: 'bottom',
+    },
+  ];
+
+  protected startTour(): void {
+    this.tourStep.set(0);
+    this.tourActive.set(true);
+  }
+
+  protected readonly codePopover = `<ngxsmk-popover placement="bottom" align="start" [(open)]="open">\n  <button ngxsmkPopoverTrigger ngxsmk-button>Toggle Popover</button>\n  <div>Popover content</div>\n</ngxsmk-popover>`;
+  protected readonly codeMorphModal = `<ngxsmk-morph-modal>\n  <button ngxsmkMorphModalTrigger ngxsmk-button>Open Morph Modal</button>\n  <div ngxsmkMorphModalContent morphModalAriaLabel="Preview">\n    <p>Unfolds from center.</p>\n    <button ngxsmkMorphModalClose ngxsmk-button>Close</button>\n  </div>\n</ngxsmk-morph-modal>`;
+  protected readonly codeTour = `<button ngxsmk-button (click)="tourActive.set(true)">Start Tour</button>\n<ngxsmk-tour [(active)]="tourActive" [(currentStep)]="step" [steps]="steps" />`;
 }

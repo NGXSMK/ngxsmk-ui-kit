@@ -245,7 +245,7 @@ import { NgxsmkCheckbox } from '@ngxsmk/core/checkbox';
 
     .ngxsmk-data-table__filters {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
       gap: var(--ngxsmk-space-2);
       padding: var(--ngxsmk-space-3);
       border: 1px solid var(--ngxsmk-data-table-border, var(--ngxsmk-color-outline));

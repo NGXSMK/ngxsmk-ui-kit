@@ -1,26 +1,90 @@
-import { Component, inject, signal, ViewChild, ElementRef, effect } from '@angular/core';
+import { NgxsmkInputDirective } from '@ngxsmk/core/input';
+import { NgxsmkButton } from '@ngxsmk/core/button';
+import { NgxsmkCode } from '@ngxsmk/core/code';
+import { NgxsmkKbd } from '@ngxsmk/core/kbd';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  ViewChild,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
-import { ComponentRegistry, SearchResult } from './component-registry';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ComponentRegistry, SearchResult } from './component-registry';
+import { CommandPaletteService } from './command-palette.service';
+
+interface QuickLink {
+  label: string;
+  description: string;
+  route: string;
+  tag: string;
+}
+
+const QUICK_LINKS: QuickLink[] = [
+  {
+    label: 'Component Explorer',
+    description: 'Browse all 260+ components',
+    route: '/showcase/explorer',
+    tag: 'Catalog',
+  },
+  {
+    label: 'Documentation',
+    description: 'Installation, signals, theming & SSR',
+    route: '/docs',
+    tag: 'Guide',
+  },
+  {
+    label: 'API Reference',
+    description: 'Full inputs, outputs & entry points',
+    route: '/api',
+    tag: 'Reference',
+  },
+  {
+    label: 'Interactive Playground',
+    description: 'Tweak props & copy code live',
+    route: '/playground/component',
+    tag: 'Live',
+  },
+  {
+    label: 'Theme Studio',
+    description: 'Customize tokens, presets & dark mode',
+    route: '/themes',
+    tag: 'Tokens',
+  },
+  {
+    label: 'Page Templates',
+    description: '14 responsive starter layouts',
+    route: '/templates',
+    tag: 'Starters',
+  },
+];
 
 @Component({
   selector: 'app-command-palette',
   standalone: true,
-  imports: [TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgxsmkInputDirective, NgxsmkButton, NgxsmkCode, NgxsmkKbd, TranslatePipe],
   template: `
     @if (isOpen()) {
-      <div class="cmd-overlay" (click)="close()" tabindex="0" (keydown.escape)="close()">
-        <div
-          class="cmd-dialog"
-          (click)="$event.stopPropagation()"
-          tabindex="0"
-          (keydown)="$event.stopPropagation()"
-        >
+      <div
+        class="cmd-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
+        (click)="close()"
+        tabindex="-1"
+        (keydown.escape)="close()"
+      >
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+        <div class="cmd-dialog" (click)="$event.stopPropagation()">
           <div class="cmd-header">
             <svg
               class="cmd-search-icon"
-              width="18"
-              height="18"
+              width="16"
+              height="16"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -32,6 +96,7 @@ import { TranslatePipe } from '@ngx-translate/core';
               <path d="m21 21-4.35-4.35" />
             </svg>
             <input
+              ngxsmkInput
               #searchInput
               type="text"
               class="cmd-input"
@@ -40,59 +105,96 @@ import { TranslatePipe } from '@ngx-translate/core';
               (input)="onInput(searchInput.value)"
               (keydown)="onKeydown($event)"
             />
-            <span class="cmd-esc-hint" (click)="close()" tabindex="0" (keydown.enter)="close()"
-              >ESC</span
+            <button
+              ngxsmk-button
+              variant="ghost"
+              size="sm"
+              type="button"
+              class="cmd-esc-hint"
+              (click)="close()"
             >
+              ESC
+            </button>
           </div>
 
           <div class="cmd-results">
-            @if (query().length > 0) {
-              @for (result of results(); track result.item.name; let idx = $index) {
-                <div
-                  class="cmd-item"
-                  [class.active]="idx === activeIndex()"
-                  tabindex="0"
-                  (mouseenter)="activeIndex.set(idx)"
-                  (click)="selectResult(result)"
-                  (keydown.enter)="selectResult(result)"
-                >
-                  <div class="cmd-item-left">
-                    <span class="cmd-item-icon">{{ categoryIcon(result.item.category) }}</span>
-                    <span class="cmd-item-name">{{ result.item.name }}</span>
-                  </div>
-                  <div class="cmd-item-right">
+            @if (query().trim().length > 0) {
+              @if (results().length > 0) {
+                <div class="cmd-section-label">Components ({{ results().length }})</div>
+                @for (result of results(); track result.item.name; let idx = $index) {
+                  <button
+                    ngxsmk-button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    class="cmd-item"
+                    [class.active]="idx === activeIndex()"
+                    (mouseenter)="activeIndex.set(idx)"
+                    (click)="selectResult(result)"
+                  >
+                    <div class="cmd-item-left">
+                      <span class="cmd-item-name">{{ displayName(result.item.name) }}</span>
+                      @if (result.item.selector) {
+                        <code ngxsmk-code class="cmd-item-selector">{{
+                          result.item.selector
+                        }}</code>
+                      }
+                    </div>
                     <span class="cmd-item-cat">{{ categoryLabel(result.item.category) }}</span>
-                    @if (result.score > 2) {
-                      <span class="cmd-item-score">{{ 'search.best' | translate }}</span>
-                    }
-                  </div>
-                </div>
-              }
-              @if (results().length === 0) {
+                  </button>
+                }
+              } @else {
                 <div class="cmd-empty">
                   {{ 'search.noResults' | translate: { query: query() } }}
                 </div>
               }
             } @else {
-              <div class="cmd-suggestions">
-                <div class="cmd-suggestions-header">{{ 'search.recent' | translate }}</div>
-                @for (recent of recentSearches(); track recent) {
-                  <div
-                    class="cmd-suggestion-item"
-                    (click)="query.set(recent); doSearch(recent)"
-                    tabindex="0"
-                    (keydown.enter)="query.set(recent); doSearch(recent)"
-                  >
-                    <span class="cmd-suggestion-text">{{ recent }}</span>
+              @if (recentSearches().length > 0) {
+                <div class="cmd-section-label">{{ 'search.recent' | translate }}</div>
+                <div class="cmd-recent-row">
+                  @for (recent of recentSearches(); track recent) {
+                    <button
+                      ngxsmk-button
+                      variant="ghost"
+                      size="sm"
+                      type="button"
+                      class="cmd-recent-chip"
+                      (click)="doSearch(recent)"
+                    >
+                      {{ recent }}
+                    </button>
+                  }
+                </div>
+              }
+
+              <div class="cmd-section-label">Quick Jump</div>
+              @for (link of quickLinks; track link.route; let idx = $index) {
+                <button
+                  ngxsmk-button
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  class="cmd-item"
+                  [class.active]="idx === activeIndex()"
+                  (mouseenter)="activeIndex.set(idx)"
+                  (click)="selectQuickLink(link)"
+                >
+                  <div class="cmd-item-left">
+                    <span class="cmd-item-name">{{ link.label }}</span>
+                    <span class="cmd-item-desc">{{ link.description }}</span>
                   </div>
-                }
-                @if (recentSearches().length === 0) {
-                  <div class="cmd-suggestion-empty">
-                    {{ 'search.suggestionEmpty' | translate }}
-                  </div>
-                }
-              </div>
+                  <span class="cmd-item-cat">{{ link.tag }}</span>
+                </button>
+              }
             }
+          </div>
+
+          <div class="cmd-footer">
+            <span class="cmd-footer-hint"
+              ><kbd ngxsmk-kbd>↑</kbd><kbd ngxsmk-kbd>↓</kbd> Navigate</span
+            >
+            <span class="cmd-footer-hint"><kbd ngxsmk-kbd>↵</kbd> Open</span>
+            <span class="cmd-footer-hint"><kbd ngxsmk-kbd>esc</kbd> Close</span>
           </div>
         </div>
       </div>
@@ -103,15 +205,17 @@ import { TranslatePipe } from '@ngx-translate/core';
       position: fixed;
       inset: 0;
       z-index: var(--ngxsmk-z-modal, 1400);
-      background: rgba(0, 0, 0, 0.4);
-      backdrop-filter: blur(8px);
+      background: rgba(9, 9, 11, 0.52);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      padding: 12vh 1rem 1rem;
-      animation: cmd-fade-in 0.12s ease-out;
+      padding: min(12vh, 5rem) 1rem 1rem;
+      animation: cmd-fade 0.12s ease-out;
     }
-    @keyframes cmd-fade-in {
+
+    @keyframes cmd-fade {
       from {
         opacity: 0;
       }
@@ -122,62 +226,77 @@ import { TranslatePipe } from '@ngx-translate/core';
 
     .cmd-dialog {
       width: 100%;
-      max-width: 560px;
-      background: var(--ngxsmk-color-surface, #fff);
-      border: 1px solid var(--ngxsmk-color-outline, #e4e4e7);
-      border-radius: var(--ngxsmk-radius-xl, 0.75rem);
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      max-width: 580px;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xl);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      max-height: 420px;
-      animation: cmd-scale-up 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+      max-height: min(480px, 76vh);
+      animation: cmd-scale 0.14s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    @keyframes cmd-scale-up {
+
+    @keyframes cmd-scale {
       from {
-        transform: scale(0.96) translateY(-8px);
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
       }
       to {
-        transform: scale(1) translateY(0);
+        opacity: 1;
+        transform: translateY(0) scale(1);
       }
     }
 
     .cmd-header {
       display: flex;
       align-items: center;
+      gap: 0.7rem;
       padding: 0 1rem;
-      height: 3.25rem;
-      border-bottom: 1px solid var(--ngxsmk-color-outline, #e4e4e7);
-      gap: 0.75rem;
+      height: 50px;
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-bg-card);
     }
+
     .cmd-search-icon {
-      color: var(--ngxsmk-color-on-surface-variant, #71717a);
+      color: var(--color-text-dim);
       flex-shrink: 0;
     }
+
     .cmd-input {
       flex: 1;
+      min-width: 0;
       height: 100%;
-      border: none;
-      outline: none;
-      background: transparent;
-      padding: 0;
-      font-size: var(--ngxsmk-text-body-md-size);
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      padding: 0 !important;
       font-family: inherit;
-      color: var(--ngxsmk-color-on-surface, #09090b);
+      font-size: 0.9rem;
+      color: var(--color-text-main);
     }
+
     .cmd-input::placeholder {
-      color: var(--ngxsmk-color-on-surface-variant, #71717a);
+      color: var(--color-text-dim);
     }
+
     .cmd-esc-hint {
-      font-size: var(--ngxsmk-text-body-xs-size);
-      font-weight: 700;
-      color: var(--ngxsmk-color-on-surface-variant, #71717a);
-      border: 1px solid var(--ngxsmk-color-outline, #e4e4e7);
-      padding: 0.15rem 0.4rem;
-      border-radius: var(--ngxsmk-radius-sm);
+      font-family: var(--font-family-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--color-text-dim);
+      border: 1px solid var(--color-border);
+      padding: 0.16rem 0.42rem;
+      border-radius: 5px;
+      background: var(--color-bg-sidebar);
       cursor: pointer;
-      user-select: none;
-      background: var(--ngxsmk-color-surface-variant, #f4f4f5);
+    }
+
+    .cmd-esc-hint:hover {
+      color: var(--color-text-main);
+      border-color: var(--color-border-light);
     }
 
     .cmd-results {
@@ -186,219 +305,261 @@ import { TranslatePipe } from '@ngx-translate/core';
       padding: 0.5rem;
       display: flex;
       flex-direction: column;
-      gap: 0.125rem;
+      gap: 0.12rem;
+    }
+
+    .cmd-section-label {
+      font-family: var(--font-family-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--color-text-dim);
+      padding: 0.45rem 0.6rem 0.3rem;
+    }
+
+    .cmd-recent-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      padding: 0.15rem 0.6rem 0.45rem;
+    }
+
+    .cmd-recent-chip {
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-sidebar);
+      color: var(--color-text-muted);
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .cmd-recent-chip:hover {
+      color: var(--color-text-main);
+      border-color: var(--color-border-light);
     }
 
     .cmd-item {
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.5rem 0.75rem;
-      border-radius: var(--ngxsmk-radius-md, 0.375rem);
+      gap: 0.75rem;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--color-text-main);
+      font-family: inherit;
+      font-size: 0.84rem;
+      text-align: left;
       cursor: pointer;
-      font-size: var(--ngxsmk-text-body-md-size);
-      color: var(--ngxsmk-color-on-surface, #09090b);
-      transition: background-color 0.1s;
+      transition:
+        background-color 0.1s ease,
+        border-color 0.1s ease;
     }
+
     .cmd-item.active {
-      background: var(--ngxsmk-color-primary-container, #ede9fe);
-      color: var(--ngxsmk-color-on-primary-container, #4c1d95);
+      background: var(--color-bg-elevated);
+      border-color: var(--color-border);
     }
+
     .cmd-item-left {
       display: flex;
       align-items: center;
-      gap: 0.625rem;
+      gap: 0.55rem;
+      min-width: 0;
+      overflow: hidden;
     }
-    .cmd-item-icon {
-      font-size: var(--ngxsmk-text-body-sm-size);
-      opacity: 0.7;
-    }
+
     .cmd-item-name {
-      font-weight: 500;
+      font-weight: 550;
+      color: var(--color-text-main);
+      white-space: nowrap;
     }
-    .cmd-item-right {
-      display: flex;
-      align-items: center;
-      gap: 0.375rem;
+
+    .cmd-item-selector {
+      font-family: var(--font-family-mono);
+      font-size: 0.7rem;
+      color: var(--color-text-dim);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
+
+    .cmd-item-desc {
+      font-size: 0.76rem;
+      color: var(--color-text-dim);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .cmd-item-cat {
-      font-size: var(--ngxsmk-text-body-sm-size);
-      color: var(--ngxsmk-color-on-surface-variant, #71717a);
-      background: var(--ngxsmk-color-surface-variant, #f4f4f5);
-      padding: 0.125rem 0.375rem;
-      border-radius: var(--ngxsmk-radius-sm);
+      flex-shrink: 0;
+      font-family: var(--font-family-mono);
+      font-size: 0.68rem;
+      color: var(--color-text-dim);
+      background: var(--color-bg-sidebar);
+      border: 1px solid var(--color-border);
+      padding: 0.1rem 0.42rem;
+      border-radius: 5px;
     }
+
     .cmd-item.active .cmd-item-cat {
-      background: rgba(255, 255, 255, 0.4);
-      color: var(--ngxsmk-color-on-primary-container, #4c1d95);
-    }
-    .cmd-item-score {
-      font-size: var(--ngxsmk-text-body-xs-size);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ngxsmk-color-primary, #7c3aed);
+      color: var(--brand-accent);
+      border-color: color-mix(in srgb, var(--brand-accent) 30%, transparent);
+      background: var(--brand-accent-soft);
     }
 
     .cmd-empty {
-      padding: 2rem 0;
+      padding: 2.25rem 1rem;
       text-align: center;
-      color: var(--ngxsmk-color-on-surface-variant, #71717a);
-      font-size: var(--ngxsmk-text-body-md-size);
+      color: var(--color-text-dim);
+      font-size: 0.84rem;
     }
 
-    .cmd-suggestions {
-      padding: 0.5rem;
+    .cmd-footer {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.5rem 0.9rem;
+      border-top: 1px solid var(--color-border);
+      background: var(--color-bg-sidebar);
+      font-size: 0.72rem;
+      color: var(--color-text-dim);
     }
-    .cmd-suggestions-header {
-      font-size: var(--ngxsmk-text-body-xs-size);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ngxsmk-color-on-surface-variant, #71717a);
-      padding: 0.25rem 0.5rem 0.5rem;
+
+    .cmd-footer-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
     }
-    .cmd-suggestion-item {
-      padding: 0.375rem 0.5rem;
-      border-radius: var(--ngxsmk-radius-sm);
-      cursor: pointer;
-      font-size: var(--ngxsmk-text-body-md-size);
-      color: var(--ngxsmk-color-on-surface-variant, #71717a);
-    }
-    .cmd-suggestion-item:hover {
-      background: var(--ngxsmk-color-surface-variant, #f4f4f5);
-      color: var(--ngxsmk-color-on-surface, #09090b);
-    }
-    .cmd-suggestion-empty {
-      padding: 1.5rem 0.5rem;
-      text-align: center;
-      font-size: var(--ngxsmk-text-body-sm-size);
-      color: var(--ngxsmk-color-on-surface-variant, #71717a);
+
+    .cmd-footer kbd {
+      font-family: var(--font-family-mono);
+      font-size: 0.66rem;
+      padding: 0.08rem 0.34rem;
+      border-radius: 4px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-card);
+      color: var(--color-text-muted);
     }
   `,
 })
 export class CommandPalette {
   private readonly registry = inject(ComponentRegistry);
   private readonly router = inject(Router);
+  private readonly paletteService = inject(CommandPaletteService);
 
-  @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('searchInput') searchInput?: ElementRef<HTMLInputElement>;
 
-  readonly isOpen = signal(false);
+  readonly isOpen = this.paletteService.isOpen;
   readonly query = signal('');
   readonly activeIndex = signal(0);
-
   readonly results = signal<SearchResult[]>([]);
   readonly recentSearches = signal<string[]>([]);
-
-  private readonly CATEGORY_ICONS: Record<string, string> = {
-    form: '▦',
-    layout: '▦',
-    navigation: '⊞',
-    'data-display': '☰',
-    feedback: '⚑',
-    overlay: '◇',
-    chart: '▤',
-    ai: '⚡',
-    enterprise: '⚙',
-    'content-typography': 'T',
-    utility: '🔧',
-    other: '◈',
-  };
+  protected readonly quickLinks = QUICK_LINKS;
 
   constructor() {
     effect(() => {
       if (this.isOpen()) {
+        void this.registry.initialize();
+        this.query.set('');
+        this.activeIndex.set(0);
+        this.results.set([]);
         this.recentSearches.set(this.registry.getRecentSearches());
+        setTimeout(() => this.searchInput?.nativeElement?.focus(), 30);
       }
     });
   }
 
   open(): void {
-    this.query.set('');
-    this.activeIndex.set(0);
-    this.results.set([]);
-    this.isOpen.set(true);
-    this.recentSearches.set(this.registry.getRecentSearches());
-    setTimeout(() => this.searchInput?.nativeElement?.focus(), 50);
+    this.paletteService.open();
   }
 
   close(): void {
-    this.isOpen.set(false);
+    this.paletteService.close();
   }
 
   onInput(value: string): void {
     this.query.set(value);
     this.activeIndex.set(0);
-
     if (!value.trim()) {
       this.results.set([]);
       return;
     }
-
-    const results = this.registry.searchWithScore({ query: value, limit: 12 });
-    this.results.set(results);
+    this.results.set(this.registry.searchWithScore({ query: value, limit: 14 }));
   }
 
   doSearch(value: string): void {
-    this.query.set(value);
     this.onInput(value);
   }
 
   onKeydown(event: KeyboardEvent): void {
-    const items = this.results();
-    if (items.length === 0) return;
+    const hasQuery = this.query().trim().length > 0;
+    const count = hasQuery ? this.results().length : this.quickLinks.length;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.close();
+      return;
+    }
+    if (count === 0) return;
 
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      this.activeIndex.set((this.activeIndex() + 1) % items.length);
+      this.activeIndex.set((this.activeIndex() + 1) % count);
       this.scrollActiveIntoView();
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      this.activeIndex.set((this.activeIndex() - 1 + items.length) % items.length);
+      this.activeIndex.set((this.activeIndex() - 1 + count) % count);
       this.scrollActiveIntoView();
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      this.selectResult(items[this.activeIndex()]);
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
-      this.close();
+      if (hasQuery) {
+        const hit = this.results()[this.activeIndex()];
+        if (hit) this.selectResult(hit);
+      } else {
+        const link = this.quickLinks[this.activeIndex()];
+        if (link) this.selectQuickLink(link);
+      }
     }
   }
-
-  private readonly CATEGORY_ROUTE: Record<string, string> = {
-    form: 'forms',
-    layout: 'layout',
-    navigation: 'navigation',
-    'data-display': 'data-display',
-    feedback: 'feedback',
-    overlay: 'overlay',
-    chart: 'charts',
-    ai: 'ai',
-    enterprise: 'enterprise',
-    utility: 'utilities',
-    other: 'content-typography',
-  };
 
   selectResult(result: SearchResult): void {
     this.close();
     this.registry.addToFavorites(result.item.name);
-    const path = this.CATEGORY_ROUTE[result.item.category] ?? 'content-typography';
-    const fragment = result.item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    this.router.navigate(['/showcase', path], { fragment });
+    const target = this.registry.showcaseTarget(result.item);
+    void this.router.navigate(
+      target.commands,
+      target.fragment ? { fragment: target.fragment } : undefined,
+    );
+  }
+
+  selectQuickLink(link: QuickLink): void {
+    this.close();
+    void this.router.navigateByUrl(link.route);
+  }
+
+  displayName(name: string): string {
+    return name
+      .replace(/^Ngxsmk/, '')
+      .replace(/Directive$|Component$/, '')
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/([A-Z])([A-Z][a-z])/g, '$1 $2');
   }
 
   categoryLabel(category: string): string {
-    return category.charAt(0).toUpperCase() + category.slice(1).replace(/-/g, ' ');
-  }
-
-  categoryIcon(category: string): string {
-    return this.CATEGORY_ICONS[category] || '◈';
+    return category
+      .split('-')
+      .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+      .join(' ');
   }
 
   private scrollActiveIntoView(): void {
     setTimeout(() => {
-      const active = document.querySelector('.cmd-item.active');
-      active?.scrollIntoView({ block: 'nearest' });
+      document.querySelector('.cmd-item.active')?.scrollIntoView({ block: 'nearest' });
     });
   }
 }

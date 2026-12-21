@@ -11,6 +11,7 @@ import {
   PLATFORM_ID,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { NgxsmkResizeObserverPool } from '@ngxsmk/cdk/resize-observer';
 import { ChartHover, ChartTheme, RGBA, easeOutCubic, resolveTheme, rgba } from './chart-engine';
 
 export interface YTick {
@@ -29,6 +30,7 @@ export abstract class AbstractCanvasChart implements AfterViewInit, OnDestroy {
   protected readonly hostRef = inject(ElementRef);
   private readonly zone = inject(NgZone);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly resizePool = inject(NgxsmkResizeObserverPool);
 
   readonly width = input(400);
   readonly height = input(200);
@@ -55,7 +57,7 @@ export abstract class AbstractCanvasChart implements AfterViewInit, OnDestroy {
   private ready = false;
   private rafId = 0;
   private destroyed = false;
-  private ro?: ResizeObserver;
+  private unobserveResize: (() => void) | null = null;
   private readonly padL = 44;
   private readonly padR = 16;
   private readonly padT = 14;
@@ -91,8 +93,10 @@ export abstract class AbstractCanvasChart implements AfterViewInit, OnDestroy {
     if (this.responsive() && typeof ResizeObserver !== 'undefined') {
       (this.hostRef.nativeElement as HTMLElement).style.width = '100%';
       this.measure();
-      this.ro = new ResizeObserver(() => this.onResize());
-      this.ro.observe(this.hostRef.nativeElement as HTMLElement);
+      this.unobserveResize = this.resizePool.observe(
+        this.hostRef.nativeElement as HTMLElement,
+        () => this.onResize(),
+      );
     }
     this.zone.runOutsideAngular(() => {
       this.resize();
@@ -106,7 +110,8 @@ export abstract class AbstractCanvasChart implements AfterViewInit, OnDestroy {
       return;
     }
     cancelAnimationFrame(this.rafId);
-    this.ro?.disconnect();
+    this.unobserveResize?.();
+    this.unobserveResize = null;
     const canvas = this.canvasRef()?.nativeElement;
     canvas?.removeEventListener('mousemove', this.onMove);
     canvas?.removeEventListener('mouseleave', this.onLeave);

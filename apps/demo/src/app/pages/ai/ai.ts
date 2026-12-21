@@ -1,3 +1,5 @@
+import { NgxsmkText } from '@ngxsmk/core/text';
+import { NgxsmkButton } from '@ngxsmk/core/button';
 import { NgxsmkChatWindow } from '@ngxsmk/core/chat-window';
 import { NgxsmkChatInput } from '@ngxsmk/core/chat-input';
 import { NgxsmkChatLayout } from '@ngxsmk/core/chat-layout';
@@ -30,14 +32,19 @@ import { NgxsmkTokenCounter } from '@ngxsmk/core/token-counter';
 import { NgxsmkPromptInput } from '@ngxsmk/core/prompt-input';
 import { NgxsmkPromptLibrary } from '@ngxsmk/core/prompt-library';
 import { NgxsmkAiThinkingIndicator } from '@ngxsmk/core/ai-thinking-indicator';
-import { Component, signal } from '@angular/core';
+import { viewChildren, Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { CategoryHeading } from '../../showcase/category-heading';
 import { ShowcaseExample } from '../../showcase/showcase-example';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'ai-page',
   standalone: true,
   imports: [
+    NgxsmkText,
+    NgxsmkButton,
+    CategoryHeading,
     ShowcaseExample,
     NgxsmkAgentCard,
     NgxsmkChatWindow,
@@ -75,12 +82,12 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
   ],
 
   template: `
-    <header class="category-intro">
+    <demo-category-heading [examples]="examples()">
       <h1 class="ngxsmk-page-title">{{ 'category.ai' | translate }}</h1>
-      <p class="ngxsmk-page-desc">
+      <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-page-desc">
         {{ 'ai.pageDesc' | translate }}
-      </p>
-    </header>
+      </ngxsmk-text>
+    </demo-category-heading>
 
     <showcase-example
       title="Agent Card"
@@ -175,6 +182,9 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
             <div style="display:flex;flex-direction:column;gap:var(--ngxsmk-space-1)">
               @for (thread of chatThreads; track thread.id) {
                 <button
+                  ngxsmk-button
+                  variant="ghost"
+                  size="sm"
                   type="button"
                   style="display:block;width:100%;padding:var(--ngxsmk-space-2) var(--ngxsmk-space-3);border:none;background:transparent;text-align:left;cursor:pointer;border-radius:var(--ngxsmk-radius-md);font-size:var(--ngxsmk-text-body-sm-size);color:var(--ngxsmk-color-on-surface);transition:background 100ms"
                   [style.background]="thread.active ? 'var(--ngxsmk-color-primary-container)' : ''"
@@ -268,7 +278,14 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [customize]="customizeNgxsmkChatComposerDrawer"
     >
       <div style="position:relative;padding-top:2.5rem;width:100%;max-width:520px">
-        <button type="button" class="ngxsmk-demo-toggle" (click)="drawerOpen.set(!drawerOpen())">
+        <button
+          ngxsmk-button
+          variant="ghost"
+          size="sm"
+          type="button"
+          class="ngxsmk-demo-toggle"
+          (click)="drawerOpen.set(!drawerOpen())"
+        >
           {{ drawerOpen() ? ('ai.closeComposer' | translate) : ('ai.openComposer' | translate) }}
         </button>
         <ngxsmk-chat-composer-drawer [open]="drawerOpen()" (closed)="drawerOpen.set(false)">
@@ -279,11 +296,13 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
               <ngxsmk-chat-composer-token-element label="query()" variant="tool" />
               <ngxsmk-chat-composer-token-element label="data.csv" variant="file" />
             </div>
-            <p
+            <ngxsmk-text
+              variant="inherit"
+              color="inherit"
               style="margin:0;font-size:var(--ngxsmk-text-body-sm-size);color:var(--ngxsmk-color-on-surface-variant)"
             >
               Attach files, pick a prompt, or summon a tool - then send.
-            </p>
+            </ngxsmk-text>
           </div>
         </ngxsmk-chat-composer-drawer>
       </div>
@@ -513,9 +532,14 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       <ngxsmk-prompt-carousel [prompts]="promptItemsList" (selected)="onPromptSelected($event)" />
 
       @if (selectedPromptText()) {
-        <p class="ngxsmk-demo-hint" style="margin-top: 1rem;">
+        <ngxsmk-text
+          variant="inherit"
+          color="inherit"
+          class="ngxsmk-demo-hint"
+          style="margin-top: 1rem;"
+        >
           {{ 'ai.activeSelection' | translate }} <strong>"{{ selectedPromptText() }}"</strong>
-        </p>
+        </ngxsmk-text>
       }
     </showcase-example>
 
@@ -640,6 +664,7 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
   `,
 })
 export class AiPage {
+  protected readonly examples = viewChildren(ShowcaseExample);
   protected readonly NgxsmkAgentCard = NgxsmkAgentCard;
   protected readonly customizeNgxsmkAgentCard = `/* Theme <ngxsmk-agent-card> via design tokens */
 ngxsmk-agent-card {

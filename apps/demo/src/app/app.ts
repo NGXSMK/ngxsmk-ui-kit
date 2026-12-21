@@ -1,35 +1,48 @@
-import { Component, inject, HostListener, viewChild, afterNextRender } from '@angular/core';
-import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs/operators';
+import { ViewportScroller } from '@angular/common';
+import { NgxsmkLink } from '@ngxsmk/core/link';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { NgxsmkToaster } from '@ngxsmk/core/toast';
-import { NgxsmkThemeService } from '@ngxsmk/theme';
+import { NgxsmkThemeModeService } from '@ngxsmk/theme/mode';
 import { SeoService } from './seo.service';
 import { CommandPalette } from './core/command-palette';
-import { ComponentRegistry } from './core/component-registry';
+import { CommandPaletteService } from './core/command-palette.service';
 import { ScrollToTop } from './core/scroll-to-top';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NgxsmkToaster, CommandPalette, ScrollToTop],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgxsmkLink, RouterOutlet, NgxsmkToaster, CommandPalette, ScrollToTop],
   template: `
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a ngxsmk-link class="skip-link" href="#main-content">Skip to content</a>
     <router-outlet />
     <ngxsmk-toaster />
-    <app-command-palette />
-    <app-scroll-to-top />
+    @defer (when paletteLoaded()) {
+      <app-command-palette />
+    }
+    @defer (on idle) {
+      <app-scroll-to-top />
+    }
   `,
   styles: `
     .skip-link {
       position: absolute;
       inset-inline-start: var(--ngxsmk-space-3, 0.75rem);
       top: var(--ngxsmk-space-3, 0.75rem);
-      z-index: 10000;
+      z-index: calc(var(--ngxsmk-z-tour, 1800) + 10);
       padding: 0.5rem 0.875rem;
-      border-radius: var(--ngxsmk-radius-md, 0.5rem);
-      background: var(--ngxsmk-color-primary, #0d9488);
-      color: var(--ngxsmk-color-on-primary, #fff);
-      font-family: var(--ngxsmk-font-sans, system-ui);
-      font-size: 0.875rem;
+      border-radius: var(--radius-md, 8px);
+      background: var(--brand-primary);
+      color: var(--brand-on-primary);
+      font-family: var(--font-family-body);
+      font-size: 0.84rem;
       font-weight: 600;
       text-decoration: none;
       transform: translateY(-200%);
@@ -37,25 +50,21 @@ import { ScrollToTop } from './core/scroll-to-top';
     }
     .skip-link:focus {
       transform: translateY(0);
-      outline: none;
-      box-shadow: var(--ngxsmk-focus-ring, 0 0 0 3px rgb(13 148 136 / 0.45));
+      outline: 2px solid var(--brand-accent);
+      outline-offset: 2px;
     }
   `,
 })
 export class App {
-  protected readonly theme = inject(NgxsmkThemeService);
+  protected readonly theme = inject(NgxsmkThemeModeService);
   private readonly seo = inject(SeoService);
-  private readonly registry = inject(ComponentRegistry);
+  private readonly paletteService = inject(CommandPaletteService);
 
-  readonly cmdPalette = viewChild(CommandPalette);
+  protected readonly paletteLoaded = signal(false);
 
   constructor() {
+    inject(ViewportScroller).setOffset([0, 76]);
     this.seo.init();
-    inject(Router)
-      .events.pipe(filter((e) => e instanceof NavigationEnd))
-      .subscribe(() => {
-        window.scrollTo(0, 0);
-      });
     let stored: string | null = null;
     try {
       stored = document.defaultView?.localStorage?.getItem('ngxsmk-theme-mode') ?? null;
@@ -66,23 +75,21 @@ export class App {
       this.theme.setMode('light');
     }
 
-    afterNextRender({
-      write: () => {
-        void this.registry.initialize();
-      },
+    effect(() => {
+      if (this.paletteService.openRequest() > 0 && !this.paletteLoaded()) {
+        this.paletteLoaded.set(true);
+      }
     });
   }
 
   @HostListener('window:keydown', ['$event'])
   protected handleGlobalShortcut(event: KeyboardEvent): void {
-    if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
-      const palette = this.cmdPalette();
-      if (palette?.isOpen()) {
-        palette.close();
-      } else {
-        palette?.open();
+      if (!this.paletteLoaded()) {
+        this.paletteLoaded.set(true);
       }
+      this.paletteService.toggle();
     }
   }
 }

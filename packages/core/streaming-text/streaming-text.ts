@@ -12,7 +12,7 @@ import {
   viewChild,
   untracked,
 } from '@angular/core';
-import { loadMotion, prefersReducedMotion } from '@ngxsmk/core/animation';
+import { loadMotion, prefersReducedMotion } from '@ngxsmk/core/animation-core';
 
 @Component({
   standalone: true,

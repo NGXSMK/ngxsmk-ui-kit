@@ -46,6 +46,11 @@ import { ChangeDetectionStrategy, Component, input, output, signal, inject } fro
         width: 100%;
       }
     }
+    :host([aria-disabled='true']),
+    :is(button, input, select, textarea):disabled {
+      opacity: var(--ngxsmk-opacity-disabled, 0.5);
+      cursor: not-allowed;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -164,6 +169,10 @@ export class NgxsmkSideNavHeading {}
       background: var(--ngxsmk-color-primary);
       color: var(--ngxsmk-color-on-primary);
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -248,6 +257,10 @@ export class NgxsmkSideNavSection {}
     }
     .ngxsmk-side-nav-collapse-btn svg.rotated {
       transform: rotate(180deg);
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

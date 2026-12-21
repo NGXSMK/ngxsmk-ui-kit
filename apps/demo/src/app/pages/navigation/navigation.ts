@@ -1,3 +1,5 @@
+import { NgxsmkText } from '@ngxsmk/core/text';
+import { NgxsmkLink } from '@ngxsmk/core/link';
 import {
   NgxsmkSideNavHeading,
   NgxsmkSideNavItem,
@@ -24,9 +26,13 @@ import { NgxsmkBreadcrumbItem } from '@ngxsmk/core/breadcrumb-item';
 import { NgxsmkBreadcrumb } from '@ngxsmk/core/breadcrumb';
 import { NgxsmkMenubar, type NgxsmkMenubarItem } from '@ngxsmk/core/menubar';
 import { NgxsmkStepper, type NgxsmkStep } from '@ngxsmk/core/stepper';
+import { NgxsmkPagination } from '@ngxsmk/core/pagination';
+import { NgxsmkDock, type DockItem } from '@ngxsmk/core/dock';
+import { NgxsmkScrollSpy, type NgxsmkScrollSpyItem } from '@ngxsmk/core/scroll-spy';
 import { NgxsmkButton } from '@ngxsmk/core/button';
-import { Component, signal } from '@angular/core';
+import { viewChildren, Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { CategoryHeading } from '../../showcase/category-heading';
 import { ShowcaseExample } from '../../showcase/showcase-example';
 
 interface AppOutlineItem {
@@ -36,9 +42,13 @@ interface AppOutlineItem {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'navigation-page',
   standalone: true,
   imports: [
+    NgxsmkText,
+    NgxsmkLink,
+    CategoryHeading,
     ShowcaseExample,
     NgxsmkBreadcrumb,
     NgxsmkBreadcrumbItem,
@@ -64,15 +74,18 @@ interface AppOutlineItem {
     NgxsmkTopNavMegaMenuFeaturedCard,
     NgxsmkMobileNav,
     NgxsmkMobileNavToggle,
+    NgxsmkPagination,
+    NgxsmkDock,
+    NgxsmkScrollSpy,
     TranslatePipe,
   ],
   template: `
-    <header class="category-intro">
+    <demo-category-heading [examples]="examples()">
       <h1 class="ngxsmk-page-title">{{ 'category.navigation' | translate }}</h1>
-      <p class="ngxsmk-page-desc">
+      <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-page-desc">
         {{ 'navigation.desc' | translate }}
-      </p>
-    </header>
+      </ngxsmk-text>
+    </demo-category-heading>
 
     <showcase-example
       [title]="'navigation.breadcrumbItem' | translate"
@@ -123,12 +136,14 @@ interface AppOutlineItem {
     >
       <div class="ngxsmk-sc-col" style="gap: var(--ngxsmk-space-4); width: 100%;">
         <ngxsmk-stepper [steps]="demoSteps" [(activeIndex)]="stepIndex" linear />
-        <p
+        <ngxsmk-text
+          variant="inherit"
+          color="inherit"
           class="ngxsmk-demo-hint"
           style="margin: 0; color: var(--ngxsmk-color-on-surface-variant);"
         >
           Step {{ stepIndex() + 1 }}: {{ demoSteps[stepIndex()].label }}
-        </p>
+        </ngxsmk-text>
         <div class="ngxsmk-demo-row">
           <button
             ngxsmk-button
@@ -168,6 +183,9 @@ interface AppOutlineItem {
     >
       <ngxsmk-tab-menu>
         <button
+          ngxsmk-button
+          variant="ghost"
+          size="sm"
           class="ngxsmk-tab-menu__tab"
           role="tab"
           [class.ngxsmk-tab-menu__tab--active]="tabActive() === 'overview'"
@@ -176,6 +194,9 @@ interface AppOutlineItem {
           {{ 'navigation.overview' | translate }}
         </button>
         <button
+          ngxsmk-button
+          variant="ghost"
+          size="sm"
           class="ngxsmk-tab-menu__tab"
           role="tab"
           [class.ngxsmk-tab-menu__tab--active]="tabActive() === 'activity'"
@@ -184,6 +205,9 @@ interface AppOutlineItem {
           {{ 'navigation.activity' | translate }}
         </button>
         <button
+          ngxsmk-button
+          variant="ghost"
+          size="sm"
           class="ngxsmk-tab-menu__tab"
           role="tab"
           [class.ngxsmk-tab-menu__tab--active]="tabActive() === 'settings'"
@@ -274,9 +298,9 @@ interface AppOutlineItem {
       <div class="ngxsmk-sc-surface" style="width: 16rem;">
         <ngxsmk-nav-heading-menu>
           {{ 'navigation.products' | translate }}
-          <a nav-item href="#">{{ 'navigation.overview' | translate }}</a>
-          <a nav-item href="#">{{ 'navigation.pricing' | translate }}</a>
-          <a nav-item href="#">{{ 'navigation.changelog' | translate }}</a>
+          <a ngxsmk-link nav-item href="#">{{ 'navigation.overview' | translate }}</a>
+          <a ngxsmk-link nav-item href="#">{{ 'navigation.pricing' | translate }}</a>
+          <a ngxsmk-link nav-item href="#">{{ 'navigation.changelog' | translate }}</a>
         </ngxsmk-nav-heading-menu>
       </div>
     </showcase-example>
@@ -428,18 +452,26 @@ interface AppOutlineItem {
     >
       <div class="ngxsmk-sc-surface" style="position: relative; overflow: hidden;">
         <ngxsmk-mobile-nav-toggle (toggled)="mobileNavOpen.set(!mobileNavOpen())" />
-        <p class="ngxsmk-demo-hint">
+        <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint">
           {{ 'navigation.tapHint' | translate }}
-        </p>
+        </ngxsmk-text>
         <ngxsmk-mobile-nav
           [open]="mobileNavOpen()"
           (openedChange)="mobileNavOpen.set($event)"
           label="Acme"
         >
-          <a href="#" class="ngxsmk-demo-mobile-link">{{ 'navigation.home' | translate }}</a>
-          <a href="#" class="ngxsmk-demo-mobile-link">{{ 'navigation.projects' | translate }}</a>
-          <a href="#" class="ngxsmk-demo-mobile-link">{{ 'navigation.settings' | translate }}</a>
-          <a href="#" class="ngxsmk-demo-mobile-link">{{ 'navigation.signOut' | translate }}</a>
+          <a ngxsmk-link href="#" class="ngxsmk-demo-mobile-link">{{
+            'navigation.home' | translate
+          }}</a>
+          <a ngxsmk-link href="#" class="ngxsmk-demo-mobile-link">{{
+            'navigation.projects' | translate
+          }}</a>
+          <a ngxsmk-link href="#" class="ngxsmk-demo-mobile-link">{{
+            'navigation.settings' | translate
+          }}</a>
+          <a ngxsmk-link href="#" class="ngxsmk-demo-mobile-link">{{
+            'navigation.signOut' | translate
+          }}</a>
         </ngxsmk-mobile-nav>
       </div>
     </showcase-example>
@@ -449,6 +481,7 @@ interface AppOutlineItem {
       [description]="'navigation.linkProviderDesc' | translate"
       [code]="codeLinkProvider"
       [component]="NgxsmkLinkProvider"
+      apiSelector="[ngxsmkLinkProvider]"
     >
       <nav
         class="ngxsmk-sc-wrap"
@@ -457,7 +490,7 @@ interface AppOutlineItem {
       >
         @for (item of linkItems; track item.href) {
           <a
-            class="ngxsmk-link"
+            ngxsmk-link
             [href]="item.href"
             [class.ngxsmk-link--active]="item.href === activeLink()"
             (click)="activeLink.set(item.href)"
@@ -466,7 +499,7 @@ interface AppOutlineItem {
         }
       </nav>
       <ng-template #linkTpl let-link>
-        <a class="ngxsmk-link" [href]="link.href">{{ link.label }}</a>
+        <a ngxsmk-link [href]="link.href">{{ link.label }}</a>
       </ng-template>
     </showcase-example>
 
@@ -548,6 +581,53 @@ interface AppOutlineItem {
         </div>
       </div>
     </showcase-example>
+
+    <showcase-example
+      title="Pagination"
+      description="Accessible page navigation bar with sibling/boundary windows and first/last controls."
+      [code]="codePagination"
+      [component]="NgxsmkPagination"
+    >
+      <div style="display:flex;flex-direction:column;gap:0.65rem;align-items:flex-start;">
+        <ngxsmk-pagination [(page)]="currentPage" [total]="180" [pageSize]="15" />
+        <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint"
+          >Showing page {{ currentPage() }} of 12</ngxsmk-text
+        >
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Dock"
+      description="Floating macOS-style action dock with hover magnification, badges, and tooltips."
+      [code]="codeDock"
+      [component]="NgxsmkDock"
+    >
+      <div
+        style="display:flex;flex-direction:column;align-items:center;gap:0.75rem;padding-top:1.75rem;"
+      >
+        <ngxsmk-dock [items]="dockItems" (itemClick)="lastDockItem.set($event.label)" />
+        @if (lastDockItem()) {
+          <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-demo-hint"
+            >Selected: {{ lastDockItem() }}</ngxsmk-text
+          >
+        }
+      </div>
+    </showcase-example>
+
+    <showcase-example
+      title="Scroll Spy"
+      description="Table-of-contents navigation tracker that follows the active heading as the page scrolls."
+      [code]="codeScrollSpy"
+      [component]="NgxsmkScrollSpy"
+    >
+      <div style="max-width: 280px;">
+        <ngxsmk-scroll-spy
+          title="On this page"
+          [items]="scrollSpyItems"
+          [(activeId)]="scrollSpyActive"
+        />
+      </div>
+    </showcase-example>
   `,
   styles: `
     :host {
@@ -613,6 +693,7 @@ interface AppOutlineItem {
   `,
 })
 export class NavigationPage {
+  protected readonly examples = viewChildren(ShowcaseExample);
   protected readonly NgxsmkBreadcrumbItem = NgxsmkBreadcrumbItem;
   protected readonly NgxsmkBreadcrumb = NgxsmkBreadcrumb;
   protected readonly NgxsmkMenubar = NgxsmkMenubar;
@@ -898,11 +979,11 @@ ngxsmk-top-nav-heading {
 
   protected readonly codeLinkProvider = `<nav [ngxsmkLinkProvider]="linkTpl" aria-label="Primary">
   @for (item of linkItems; track item.href) {
-    <a class="ngxsmk-link" [href]="item.href" [class.ngxsmk-link--active]="item.href === activeLink()">{{ item.label }}</a>
+    <a ngxsmk-link [href]="item.href" [class.ngxsmk-link--active]="item.href === activeLink()">{{ item.label }}</a>
   }
 </nav>
 <ng-template #linkTpl let-link>
-  <a class="ngxsmk-link" [href]="link.href">{{ link.label }}</a>
+  <a ngxsmk-link [href]="link.href">{{ link.label }}</a>
 </ng-template>`;
 
   protected readonly codeSideNavComposed = `<ngxsmk-side-nav>
@@ -927,4 +1008,32 @@ ngxsmk-top-nav-heading {
     <strong>What's new</strong>
   </ngxsmk-top-nav-mega-menu-featured-card>
 </div>`;
+
+  protected readonly NgxsmkPagination = NgxsmkPagination;
+  protected readonly NgxsmkDock = NgxsmkDock;
+  protected readonly NgxsmkScrollSpy = NgxsmkScrollSpy;
+
+  protected readonly currentPage = signal(2);
+  protected readonly lastDockItem = signal('');
+  protected readonly scrollSpyActive = signal('breadcrumb');
+
+  protected readonly dockItems: DockItem[] = [
+    { id: 'home', label: 'Home', icon: '⌂' },
+    { id: 'search', label: 'Search', icon: '⌕' },
+    { id: 'inbox', label: 'Inbox', icon: '✉', badge: 3 },
+    { id: 'terminal', label: 'Terminal', icon: '›_' },
+    { id: 'settings', label: 'Settings', icon: '⚙' },
+  ];
+
+  protected readonly scrollSpyItems: NgxsmkScrollSpyItem[] = [
+    { id: 'breadcrumb', label: 'Breadcrumb' },
+    { id: 'menubar', label: 'Menubar' },
+    { id: 'stepper', label: 'Stepper' },
+    { id: 'side-nav', label: 'Side Nav' },
+    { id: 'pagination', label: 'Pagination' },
+  ];
+
+  protected readonly codePagination = `<ngxsmk-pagination [(page)]="page" [total]="180" [pageSize]="15" />`;
+  protected readonly codeDock = `<ngxsmk-dock [items]="dockItems" (itemClick)="onSelect($event)" />`;
+  protected readonly codeScrollSpy = `<ngxsmk-scroll-spy title="On this page" [items]="sections" [(activeId)]="activeSection" />`;
 }

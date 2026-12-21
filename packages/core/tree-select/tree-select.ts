@@ -140,7 +140,7 @@ export type TreeNode = NgxsmkTreeSelectNode;
       top: calc(100% + 0.25rem);
       left: 0;
       right: 0;
-      z-index: 100;
+      z-index: var(--ngxsmk-z-dropdown, 1200);
       background: var(--ngxsmk-color-surface);
       border: 1px solid var(--ngxsmk-color-outline);
       border-radius: var(--ngxsmk-radius-md, 0.375rem);
@@ -173,6 +173,11 @@ export type TreeNode = NgxsmkTreeSelectNode;
 
     .ngxsmk-tree-sel__node-label:hover {
       background: var(--ngxsmk-color-surface-variant);
+    }
+    :host(:focus-visible),
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

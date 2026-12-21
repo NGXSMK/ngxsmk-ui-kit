@@ -97,9 +97,9 @@ export const inkPreset: ThemeConfig = {
   radiusScale: {
     sm: '0.1875rem', // 3px
     md: '0.375rem', // 6px — element base
-    lg: '0.5rem', // 8px — cards / popovers
-    xl: '0.625rem', // 10px
-    '2xl': '0.75rem', // 12px
+    lg: '0.625rem', // 10px — cards / popovers
+    xl: '0.75rem', // 12px
+    '2xl': '0.875rem', // 14px
     '3xl': '1rem', // 16px — page surfaces (was 28px in Classic)
   },
   shadowScale: {
@@ -113,7 +113,7 @@ export const inkPreset: ThemeConfig = {
   overrides: {
     light: {
       // Graphite canvas — quieter than Classic cool-blue wash.
-      '--ngxsmk-color-background': '#F4F5F7',
+      '--ngxsmk-color-background': '#F3F6F6',
       '--ngxsmk-color-surface': '#FFFFFF',
       '--ngxsmk-color-surface-elevated': '#FFFFFF',
       '--ngxsmk-color-surface-overlay': '#FFFFFF',
@@ -121,31 +121,37 @@ export const inkPreset: ThemeConfig = {
       '--ngxsmk-color-on-background': '#0A0B0E',
       '--ngxsmk-color-on-surface': '#0A0B0E',
       '--ngxsmk-color-on-surface-variant': '#5A606C',
-      '--ngxsmk-color-surface-hover': 'rgb(10 11 14 / 0.04)',
-      '--ngxsmk-color-surface-active': 'rgb(10 11 14 / 0.08)',
+      '--ngxsmk-color-surface-hover': 'rgb(15 118 110 / 0.07)',
+      '--ngxsmk-color-surface-active': 'rgb(15 118 110 / 0.13)',
       '--ngxsmk-color-outline': 'rgb(10 11 14 / 0.1)',
-      '--ngxsmk-color-outline-strong': '#D5D8DE',
+      '--ngxsmk-color-outline-strong': '#AAB8BA',
       '--ngxsmk-color-outline-variant': 'rgb(10 11 14 / 0.06)',
       '--ngxsmk-color-outline-subtle': 'rgb(10 11 14 / 0.05)',
       '--ngxsmk-color-backdrop': 'rgb(10 11 14 / 0.48)',
       '--ngxsmk-color-ring': '#0F766E',
       // Precision focus — tighter than Classic double ring.
       '--ngxsmk-shadow-focus':
-        '0 0 0 1px #FFFFFF, 0 0 0 3px color-mix(in srgb, #0F766E 55%, transparent)',
+        '0 0 0 1px #FFFFFF, 0 0 0 3px #0F766E',
+      '--ngxsmk-switch-width': '2.5rem',
+      '--ngxsmk-switch-height': '1.5rem',
+      '--ngxsmk-switch-thumb-size': '1.125rem',
+      '--ngxsmk-switch-bg': 'var(--ngxsmk-color-on-surface-muted)',
+      '--ngxsmk-checkbox-size': '1.25rem',
+      '--ngxsmk-checkbox-radius': 'var(--ngxsmk-radius-md)',
       // Density.
-      '--ngxsmk-control-height': '2.25rem',
-      '--ngxsmk-control-height-sm': '1.875rem',
-      '--ngxsmk-control-height-md': '2.25rem',
-      '--ngxsmk-control-height-lg': '2.75rem',
+      '--ngxsmk-control-height': '2.5rem',
+      '--ngxsmk-control-height-sm': '2rem',
+      '--ngxsmk-control-height-md': '2.5rem',
+      '--ngxsmk-control-height-lg': '3rem',
       // Component chrome — border-first, no float.
       '--ngxsmk-hover-lift': 'none',
       '--ngxsmk-button-font-weight': '600',
       '--ngxsmk-button-radius': 'var(--ngxsmk-radius-md)',
-      '--ngxsmk-input-border': 'var(--ngxsmk-color-outline)',
+      '--ngxsmk-input-border': 'var(--ngxsmk-color-outline-strong)',
       '--ngxsmk-input-height': 'var(--ngxsmk-control-height)',
-      '--ngxsmk-input-group-height': '2.25rem',
-      '--ngxsmk-input-group-border': 'var(--ngxsmk-color-outline)',
-      '--ngxsmk-card-shadow': 'none',
+      '--ngxsmk-input-group-height': '2.5rem',
+      '--ngxsmk-input-group-border': 'var(--ngxsmk-color-outline-strong)',
+      '--ngxsmk-card-shadow': 'var(--ngxsmk-shadow-sm)',
       '--ngxsmk-card-radius': 'var(--ngxsmk-radius-lg)',
       '--ngxsmk-card-border-width': '1px',
       '--ngxsmk-dialog-radius': 'var(--ngxsmk-radius-lg)',
@@ -153,7 +159,7 @@ export const inkPreset: ThemeConfig = {
       '--ngxsmk-sheet-radius': 'var(--ngxsmk-radius-lg)',
       '--ngxsmk-toast-radius': 'var(--ngxsmk-radius-md)',
       '--ngxsmk-toast-accent-width': '2px',
-      '--ngxsmk-select-border': 'var(--ngxsmk-color-outline)',
+      '--ngxsmk-select-border': 'var(--ngxsmk-color-outline-strong)',
       '--ngxsmk-menu-radius': 'var(--ngxsmk-radius-md)',
       '--ngxsmk-pagination-size': '2rem',
       '--ngxsmk-pagination-radius': 'var(--ngxsmk-radius-md)',
@@ -166,12 +172,12 @@ export const inkPreset: ThemeConfig = {
       '--ngxsmk-form-field-label-weight': '600',
       '--ngxsmk-input-group-radius': 'var(--ngxsmk-radius-md)',
       '--ngxsmk-input-group-padding': '0.625rem',
-      '--ngxsmk-radio-border': 'var(--ngxsmk-color-outline)',
+      '--ngxsmk-radio-border': 'var(--ngxsmk-color-outline-strong)',
       // Data table — ops density.
       '--ngxsmk-data-table-radius': 'var(--ngxsmk-radius-md)',
       '--ngxsmk-data-table-filter-bg':
         'color-mix(in srgb, var(--ngxsmk-color-surface-variant) 55%, transparent)',
-      '--ngxsmk-data-table-page-size': '1.875rem',
+      '--ngxsmk-data-table-page-size': '2rem',
       '--ngxsmk-data-table-loading-height': '2px',
       // AI surfaces — border-first console, no soft float.
       '--ngxsmk-ai-chat-radius': 'var(--ngxsmk-radius-lg)',
@@ -188,6 +194,14 @@ export const inkPreset: ThemeConfig = {
     },
     dark: {
       '--ngxsmk-color-background': '#0A0B0E',
+      '--ngxsmk-color-primary': '#5EEAD4',
+      '--ngxsmk-color-primary-hover': '#80F1DE',
+      '--ngxsmk-color-primary-active': '#A1F6E8',
+      '--ngxsmk-color-on-primary': '#042F2E',
+      '--ngxsmk-color-ring': '#5EEAD4',
+      '--ngxsmk-color-on-surface': '#EEF4F4',
+      '--ngxsmk-color-surface-hover': 'rgb(94 234 212 / 0.09)',
+      '--ngxsmk-color-surface-active': 'rgb(94 234 212 / 0.16)',
       '--ngxsmk-color-surface': '#12141A',
       '--ngxsmk-color-surface-elevated': '#1C1E24',
       '--ngxsmk-color-surface-overlay': '#1C1E24',
@@ -196,24 +210,24 @@ export const inkPreset: ThemeConfig = {
       '--ngxsmk-color-surface-1': '#12141A',
       '--ngxsmk-color-surface-2': '#1C1E24',
       '--ngxsmk-color-outline': 'rgb(246 247 248 / 0.12)',
-      '--ngxsmk-color-outline-strong': 'rgb(246 247 248 / 0.18)',
+      '--ngxsmk-color-outline-strong': 'rgb(222 239 238 / 0.34)',
       '--ngxsmk-color-outline-variant': 'rgb(246 247 248 / 0.08)',
       '--ngxsmk-color-backdrop': 'rgb(0 0 0 / 0.62)',
       '--ngxsmk-shadow-focus':
-        '0 0 0 1px #12141A, 0 0 0 3px color-mix(in srgb, #2DD4BF 50%, transparent)',
+        '0 0 0 1px #12141A, 0 0 0 3px #5EEAD4',
       '--ngxsmk-hover-lift': 'none',
-      '--ngxsmk-control-height': '2.25rem',
-      '--ngxsmk-control-height-sm': '1.875rem',
-      '--ngxsmk-control-height-md': '2.25rem',
-      '--ngxsmk-control-height-lg': '2.75rem',
+      '--ngxsmk-control-height': '2.5rem',
+      '--ngxsmk-control-height-sm': '2rem',
+      '--ngxsmk-control-height-md': '2.5rem',
+      '--ngxsmk-control-height-lg': '3rem',
       '--ngxsmk-button-font-weight': '600',
-      '--ngxsmk-card-shadow': 'none',
+      '--ngxsmk-card-shadow': 'var(--ngxsmk-shadow-sm)',
       '--ngxsmk-card-radius': 'var(--ngxsmk-radius-lg)',
       '--ngxsmk-dialog-radius': 'var(--ngxsmk-radius-lg)',
-      '--ngxsmk-input-border': 'var(--ngxsmk-color-outline)',
-      '--ngxsmk-select-border': 'var(--ngxsmk-color-outline)',
+      '--ngxsmk-input-border': 'var(--ngxsmk-color-outline-strong)',
+      '--ngxsmk-select-border': 'var(--ngxsmk-color-outline-strong)',
       '--ngxsmk-form-field-label-weight': '600',
-      '--ngxsmk-input-group-height': '2.25rem',
+      '--ngxsmk-input-group-height': '2.5rem',
       '--ngxsmk-ai-chat-radius': 'var(--ngxsmk-radius-lg)',
       '--ngxsmk-ai-chat-header-bg': 'var(--ngxsmk-color-surface)',
       '--ngxsmk-prompt-shadow': 'none',

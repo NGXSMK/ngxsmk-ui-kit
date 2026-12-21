@@ -56,6 +56,18 @@ describe('NgxsmkStepper', () => {
     expect(fixture.componentInstance.index()).toBe(0);
   });
 
+  it('moves focus past disabled steps with the arrow keys', () => {
+    const { fixture, host } = setup((h) => {
+      h.steps[1].disabled = true;
+    });
+    const buttons = host.querySelectorAll('button');
+    buttons[0].focus();
+    buttons[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.index()).toBe(2);
+    expect(document.activeElement).toBe(buttons[2]);
+  });
+
   it('next()/previous() move between steps', () => {
     const { fixture } = setup();
     const stepper = fixture.componentInstance.stepper();

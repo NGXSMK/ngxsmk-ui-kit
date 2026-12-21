@@ -53,7 +53,7 @@ export type DockPosition = 'bottom' | 'top' | 'left' | 'right';
     :host {
       display: inline-flex;
       font-family: var(--ngxsmk-font-sans, system-ui, sans-serif);
-      z-index: var(--ngxsmk-z-dock, 1000);
+      z-index: var(--ngxsmk-z-dock, var(--ngxsmk-z-sticky, 1000));
     }
 
     .ngxsmk-dock__container {
@@ -101,6 +101,7 @@ export type DockPosition = 'bottom' | 'top' | 'left' | 'right';
 
     .ngxsmk-dock__tooltip {
       position: absolute;
+      z-index: var(--ngxsmk-z-tooltip, 1700);
       top: -2.25rem;
       left: 50%;
       transform: translateX(-50%) translateY(0);
@@ -141,6 +142,10 @@ export type DockPosition = 'bottom' | 'top' | 'left' | 'right';
     .ngxsmk-dock__item:disabled {
       opacity: 0.4;
       cursor: not-allowed;
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
 })

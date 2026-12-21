@@ -1,6 +1,11 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
-import { NgxsmkButton } from '@ngxsmk/core/button';
-import { TranslatePipe } from '@ngx-translate/core';
+import { NgxsmkFieldLabel } from '@ngxsmk/core/field-label';
+import { NgxsmkSelect } from '@ngxsmk/core/select';
+import { NgxsmkInputDirective } from '@ngxsmk/core/input';
+import { NgxsmkColorPicker } from '@ngxsmk/core/color-picker';
+import { NgxsmkText } from '@ngxsmk/core/text';
+import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { NgxsmkSwitch } from '@ngxsmk/core/switch';
+import { NgxsmkVisuallyHidden } from '@ngxsmk/core/visually-hidden';
 
 export interface PropOption {
   value: string;
@@ -34,46 +39,46 @@ export interface PropDescriptor {
 @Component({
   selector: 'ngxsmk-prop-panel',
   standalone: true,
-  imports: [NgxsmkButton, TranslatePipe],
+  imports: [
+    NgxsmkFieldLabel,
+    NgxsmkSelect,
+    NgxsmkInputDirective,
+    NgxsmkColorPicker,
+    NgxsmkText,
+    NgxsmkSwitch,
+    NgxsmkVisuallyHidden,
+  ],
   template: `
     <div class="ngxsmk-prop-panel">
       @for (d of descriptors(); track d.name) {
         <div class="ngxsmk-prop-panel__row">
-          <label class="ngxsmk-prop-panel__label" [attr.for]="d.name">
+          <label
+            ngxsmkFieldLabel
+            [id]="d.name + '-label'"
+            class="ngxsmk-prop-panel__label"
+            [attr.for]="d.name"
+          >
             {{ d.label ?? d.name }}
           </label>
 
           <div class="ngxsmk-prop-panel__control">
             @switch (d.control ?? 'text') {
               @case ('boolean') {
-                <button
-                  type="button"
-                  ngxsmk-button
-                  size="sm"
-                  [variant]="values()[d.name] ? 'primary' : 'outline'"
-                  (click)="toggle(d.name)"
+                <ngxsmk-switch [checked]="!!values()[d.name]" (changed)="set(d.name, $event)"
+                  ><span ngxsmkVisuallyHidden>{{ d.label ?? d.name }}</span></ngxsmk-switch
                 >
-                  {{
-                    values()[d.name] ? ('propPanel.on' | translate) : ('propPanel.off' | translate)
-                  }}
-                </button>
               }
               @case ('select') {
-                <select
-                  [id]="d.name"
-                  class="ngxsmk-prop-panel__select"
+                <ngxsmk-select
+                  [ariaLabelledby]="d.name + '-label'"
+                  [options]="options()[d.name]"
                   [value]="values()[d.name]"
-                  (change)="set(d.name, $any($event.target).value)"
-                >
-                  @for (o of d.options ?? []; track o.value) {
-                    <option [value]="o.value" [disabled]="o.disabled">
-                      {{ o.label ?? o.value }}
-                    </option>
-                  }
-                </select>
+                  (changed)="set(d.name, $event)"
+                />
               }
               @case ('number') {
                 <input
+                  ngxsmkInput
                   [id]="d.name"
                   type="number"
                   class="ngxsmk-prop-panel__input"
@@ -83,6 +88,7 @@ export interface PropDescriptor {
               }
               @case ('textarea') {
                 <textarea
+                  ngxsmkInput
                   [id]="d.name"
                   class="ngxsmk-prop-panel__input"
                   [value]="values()[d.name]"
@@ -90,16 +96,15 @@ export interface PropDescriptor {
                 ></textarea>
               }
               @case ('color') {
-                <input
-                  [id]="d.name"
-                  type="color"
-                  class="ngxsmk-prop-panel__input ngxsmk-prop-panel__color"
+                <ngxsmk-color-picker
+                  [ariaLabel]="d.label ?? d.name"
                   [value]="values()[d.name]"
-                  (input)="set(d.name, $any($event.target).value)"
+                  (changed)="set(d.name, $event)"
                 />
               }
               @default {
                 <input
+                  ngxsmkInput
                   [id]="d.name"
                   type="text"
                   class="ngxsmk-prop-panel__input"
@@ -111,7 +116,9 @@ export interface PropDescriptor {
           </div>
 
           @if (d.description) {
-            <p class="ngxsmk-prop-panel__hint">{{ d.description }}</p>
+            <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-prop-panel__hint">{{
+              d.description
+            }}</ngxsmk-text>
           }
         </div>
       }
@@ -150,41 +157,26 @@ export interface PropDescriptor {
       color: var(--ngxsmk-color-on-surface-variant, #71717a);
       opacity: 0.85;
     }
-    .ngxsmk-prop-panel__input,
-    .ngxsmk-prop-panel__select {
+    .ngxsmk-prop-panel__input {
       width: 100%;
-      box-sizing: border-box;
-      padding: var(--ngxsmk-space-2, 0.5rem) var(--ngxsmk-space-3, 0.75rem);
-      border: 1px solid var(--ngxsmk-color-outline, #d4d4d8);
-      border-radius: var(--ngxsmk-radius-base, 0.375rem);
-      background: var(--ngxsmk-color-surface, #fff);
-      color: var(--ngxsmk-color-on-surface, #09090b);
-      font-family: var(--ngxsmk-font-sans, system-ui), sans-serif;
-      font-size: var(--ngxsmk-text-body-sm-size);
-    }
-    .ngxsmk-prop-panel__input:focus-visible,
-    .ngxsmk-prop-panel__select:focus-visible {
-      outline: none;
-      border-color: var(--ngxsmk-color-ring, #2563eb);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--ngxsmk-color-ring, #2563eb) 25%, transparent);
-    }
-    .ngxsmk-prop-panel__color {
-      padding: 0.15rem;
-      height: 2.25rem;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NgxsmkPropPanel {
   readonly descriptors = input.required<PropDescriptor[]>();
+  protected readonly options = computed(() =>
+    Object.fromEntries(
+      this.descriptors().map((d) => [
+        d.name,
+        (d.options ?? []).map((o) => ({ ...o, label: o.label ?? o.value })),
+      ]),
+    ),
+  );
   readonly values = model<Record<string, unknown>>({});
 
   set(name: string, value: unknown): void {
     this.values.update((v) => ({ ...v, [name]: value }));
-  }
-
-  toggle(name: string): void {
-    this.values.update((v) => ({ ...v, [name]: !v[name] }));
   }
 
   toNumber(raw: string): number | null {

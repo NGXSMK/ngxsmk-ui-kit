@@ -237,7 +237,7 @@ export interface NgxsmkSelectOption {
       border: 1px solid var(--ngxsmk-color-outline);
       border-radius: var(--ngxsmk-select-list-radius, var(--ngxsmk-radius-md));
       box-shadow: var(--ngxsmk-select-list-shadow, var(--ngxsmk-shadow-md));
-      z-index: var(--ngxsmk-z-dropdown, 1000);
+      z-index: var(--ngxsmk-z-dropdown, 1200);
       max-height: 14rem;
       overflow-y: auto;
       padding: var(--ngxsmk-space-1) 0;
@@ -351,9 +351,11 @@ export class NgxsmkSelect extends CvaBase<string> implements NgxsmkFormFieldCont
     return this.selected()?.label || this.placeholder() || 'Select';
   });
 
-  protected readonly activeDescendant = computed(() =>
-    this.activeIndex() === -1 ? `${this.id()}-placeholder` : `${this.id()}-${this.activeIndex()}`,
-  );
+  protected readonly activeDescendant = computed(() => {
+    const index = this.activeIndex();
+    if (index === -1) return this.placeholder() ? `${this.id()}-placeholder` : null;
+    return this.options()[index] ? `${this.id()}-${index}` : null;
+  });
 
   protected toggle(): void {
     if (this.isDisabled()) {
@@ -417,6 +419,13 @@ export class NgxsmkSelect extends CvaBase<string> implements NgxsmkFormFieldCont
         } else {
           this.move(event.key === 'ArrowDown' ? 1 : -1);
         }
+        break;
+      case 'Home':
+      case 'End':
+        event.preventDefault();
+        if (!this.open()) this.openNow();
+        this.activeIndex.set(event.key === 'Home' ? (this.placeholder() ? -1 : this.firstEnabled()) : this.lastEnabled());
+        this.scrollActiveIntoView();
         break;
       case 'Escape':
         if (this.open()) {
@@ -560,15 +569,8 @@ export class NgxsmkSelect extends CvaBase<string> implements NgxsmkFormFieldCont
 
   private scrollActiveIntoView(): void {
     requestAnimationFrame(() => {
-      const items = this.host.nativeElement.querySelectorAll<HTMLElement>('.ngxsmk-select__option');
-      // The placeholder item, when present, sits in the list before the options.
-      const idx =
-        this.activeIndex() === -1
-          ? 0
-          : this.placeholder()
-            ? this.activeIndex() + 1
-            : this.activeIndex();
-      items[idx]?.scrollIntoView({ block: 'nearest' });
+      const active = this.activeDescendant();
+      if (this.open() && active) this.document.getElementById(active)?.scrollIntoView({ block: 'nearest' });
     });
   }
 }

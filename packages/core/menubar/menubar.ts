@@ -8,8 +8,8 @@ import {
   model,
   signal,
 } from '@angular/core';
-import { NgxsmkClickOutside } from '@ngxsmk/cdk';
-import { NgxsmkAnimate, playExit } from '@ngxsmk/core/animation';
+import { NgxsmkClickOutside } from '@ngxsmk/cdk/click-outside';
+import { NgxsmkAnimate, playExit } from '@ngxsmk/core/animation-core';
 
 export interface NgxsmkMenubarItem {
   label: string;
@@ -145,7 +145,7 @@ const MENU_MOTION = {
       position: absolute;
       top: calc(100% + var(--ngxsmk-space-1));
       left: 0;
-      z-index: var(--ngxsmk-z-dropdown, 1000);
+      z-index: var(--ngxsmk-z-dropdown, 1200);
       min-width: 10rem;
       margin: 0;
       padding: var(--ngxsmk-space-1);

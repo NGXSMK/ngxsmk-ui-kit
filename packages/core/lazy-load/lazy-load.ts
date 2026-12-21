@@ -7,6 +7,7 @@ import {
   ElementRef,
   DestroyRef,
 } from '@angular/core';
+import { NgxsmkIntersectionObserverPool } from '@ngxsmk/cdk/intersection-observer';
 
 @Component({
   standalone: true,
@@ -28,21 +29,25 @@ export class NgxsmkLazyLoad {
   readonly rootMargin = input('200px');
   private readonly el = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly pool = inject(NgxsmkIntersectionObserverPool);
   protected readonly visible = signal(false);
 
   constructor() {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            this.visible.set(true);
-            io.disconnect();
-          }
+    let unobserve: (() => void) | null = null;
+    unobserve = this.pool.observe(
+      this.el.nativeElement,
+      { rootMargin: this.rootMargin() },
+      (entry) => {
+        if (entry.isIntersecting) {
+          this.visible.set(true);
+          unobserve?.();
+          unobserve = null;
         }
       },
-      { rootMargin: this.rootMargin() },
     );
-    io.observe(this.el.nativeElement);
-    this.destroyRef.onDestroy(() => io.disconnect());
+    this.destroyRef.onDestroy(() => {
+      unobserve?.();
+      unobserve = null;
+    });
   }
 }

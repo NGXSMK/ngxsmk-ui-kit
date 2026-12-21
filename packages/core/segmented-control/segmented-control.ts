@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   forwardRef,
   inject,
@@ -54,7 +55,7 @@ export type SegmentedOption = NgxsmkSegmentedOption;
           class="ngxsmk-segmented-control__item"
           role="radio"
           [attr.aria-checked]="value() === opt.value"
-          [tabindex]="value() === opt.value ? 0 : -1"
+          [tabindex]="tabStop() === i ? 0 : -1"
           [disabled]="isDisabled() || opt.disabled"
           (click)="select(opt.value)"
         >
@@ -71,15 +72,19 @@ export type SegmentedOption = NgxsmkSegmentedOption;
   styles: `
     :host {
       display: inline-flex;
+      max-width: 100%;
       font-family: var(--ngxsmk-font-sans);
     }
     .ngxsmk-segmented-control__group {
       display: flex;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       background: var(--ngxsmk-color-surface-variant);
       padding: var(--ngxsmk-space-1);
       border-radius: var(--ngxsmk-radius-lg);
       gap: var(--ngxsmk-space-1);
-      border: 1px solid transparent;
+      border: 1px solid var(--ngxsmk-color-outline-variant);
       transition: border-color var(--ngxsmk-duration-fast);
     }
     :host([data-invalid]) .ngxsmk-segmented-control__group {
@@ -87,6 +92,10 @@ export type SegmentedOption = NgxsmkSegmentedOption;
     }
     .ngxsmk-segmented-control__item {
       padding: var(--ngxsmk-space-1-5) var(--ngxsmk-space-3);
+      min-block-size: var(--ngxsmk-control-height-sm);
+      font-family: inherit;
+      white-space: nowrap;
+      flex-shrink: 0;
       border: none;
       border-radius: var(--ngxsmk-radius-md);
       background: transparent;
@@ -104,10 +113,12 @@ export type SegmentedOption = NgxsmkSegmentedOption;
     }
     .ngxsmk-segmented-control__item[aria-checked='true'] {
       background: var(--ngxsmk-color-surface);
-      color: var(--ngxsmk-color-on-surface);
+      color: var(--ngxsmk-color-primary);
+      font-weight: var(--ngxsmk-font-weight-semibold);
       box-shadow: var(--ngxsmk-shadow-sm);
     }
-    .ngxsmk-segmented-control__item:hover:not([disabled]) {
+    .ngxsmk-segmented-control__item[aria-checked='false']:enabled:hover {
+      background: var(--ngxsmk-color-surface-hover);
       color: var(--ngxsmk-color-on-surface);
     }
     .ngxsmk-segmented-control__item:focus-visible {
@@ -134,6 +145,13 @@ export class NgxsmkSegmentedControl extends CvaBase<string> implements NgxsmkFor
   readonly ariaInvalid = model(false);
   readonly ariaDescribedby = model<string | null>(null);
 
+  protected readonly tabStop = computed(() => {
+    if (this.isDisabled()) return -1;
+    const options = this.options();
+    const selected = options.findIndex((o) => !o.disabled && o.value === this.value());
+    return selected >= 0 ? selected : options.findIndex((o) => !o.disabled);
+  });
+
   readonly changed = output<string>();
 
   protected inputDisabled(): boolean {
@@ -157,7 +175,7 @@ export class NgxsmkSegmentedControl extends CvaBase<string> implements NgxsmkFor
     const opts = this.options().filter((o) => !o.disabled);
     if (!opts.length) return;
 
-    const currentIdx = opts.findIndex((o) => o.value === this.value());
+    const currentIdx = opts.indexOf(this.options()[this.tabStop()]);
     let nextIdx = currentIdx;
 
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
@@ -178,10 +196,7 @@ export class NgxsmkSegmentedControl extends CvaBase<string> implements NgxsmkFor
       const nextVal = opts[nextIdx].value;
       this.select(nextVal);
       const allIndex = this.options().findIndex((o) => o.value === nextVal);
-      const btn = this.el.nativeElement.querySelector<HTMLButtonElement>(
-        `#${this.id()}-${allIndex}`,
-      );
-      btn?.focus();
+      this.el.nativeElement.querySelectorAll<HTMLButtonElement>('[role="radio"]')[allIndex]?.focus();
     }
   }
 }

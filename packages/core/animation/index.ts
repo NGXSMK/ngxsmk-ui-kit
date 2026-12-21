@@ -1,6 +1,4 @@
-export * from './animate';
-export * from './animate.directive';
-export * from './presence.directive';
+export * from '@ngxsmk/core/animation-core';
 export * from './scroll-reveal.directive';
 export * from './text-reveal.directive';
 export * from './number-ticker.directive';

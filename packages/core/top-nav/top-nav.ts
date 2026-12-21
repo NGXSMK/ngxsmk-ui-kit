@@ -57,6 +57,10 @@ export class NgxsmkTopNav {}
     .ngxsmk-top-nav-heading__link:hover {
       color: var(--ngxsmk-color-primary);
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -104,6 +108,10 @@ export class NgxsmkTopNavHeading {
     }
     :host([data-active]) .ngxsmk-top-nav-item__link {
       color: var(--ngxsmk-color-primary);
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -180,7 +188,7 @@ export class NgxsmkTopNavMenu {}
       border: 1px solid var(--ngxsmk-color-outline);
       border-radius: var(--ngxsmk-radius-xl);
       box-shadow: var(--ngxsmk-shadow-lg);
-      z-index: var(--ngxsmk-z-dropdown, 1000);
+      z-index: var(--ngxsmk-z-dropdown, 1200);
       cursor: default;
       white-space: normal;
     }
@@ -190,7 +198,7 @@ export class NgxsmkTopNavMenu {}
     }
     .ngxsmk-top-nav-mega-menu__grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: var(--ngxsmk-space-4);
       flex: 1;
     }
@@ -212,7 +220,7 @@ export class NgxsmkTopNavMenu {}
         border-radius: 0;
       }
       .ngxsmk-top-nav-mega-menu__grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .ngxsmk-top-nav-mega-menu__featured {
         width: 100%;
@@ -274,6 +282,10 @@ export class NgxsmkTopNavMegaMenu {
     .ngxsmk-top-nav-mega-menu-item__icon {
       font-size: var(--ngxsmk-text-title-md-size);
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -306,6 +318,10 @@ export class NgxsmkTopNavMegaMenuItem {
     }
     .ngxsmk-top-nav-mega-menu-featured:hover {
       background: color-mix(in srgb, var(--ngxsmk-color-primary-container) 92%, black);
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

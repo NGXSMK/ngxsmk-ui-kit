@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from '@ngxsmk/core/animation';
+import { prefersReducedMotion } from '@ngxsmk/core/animation-core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -170,7 +170,7 @@ import {
   styles: `
     :host {
       display: grid;
-      grid-template-columns: var(--ngxsmk-chat-sidebar-width, 280px) 1fr;
+      grid-template-columns: var(--ngxsmk-chat-sidebar-width, 280px) minmax(0, 1fr);
       height: 100vh;
       font-family: var(--ngxsmk-font-sans);
       background: var(--ngxsmk-color-surface);
@@ -334,7 +334,7 @@ import {
     /* ── Mobile ── */
     @media (max-width: 768px) {
       :host {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .ngxsmk-chat-layout__sidebar {
@@ -342,7 +342,7 @@ import {
         top: 0;
         left: 0;
         bottom: 0;
-        z-index: var(--ngxsmk-z-banner);
+        z-index: var(--ngxsmk-z-modal, 1400);
         width: min(80vw, 320px);
         transform: translateX(-100%);
         transition: transform var(--ngxsmk-duration-normal) var(--ngxsmk-ease-out);
@@ -357,7 +357,7 @@ import {
         display: block;
         position: fixed;
         inset: 0;
-        z-index: calc(var(--ngxsmk-z-banner) - 1);
+        z-index: var(--ngxsmk-z-overlay, 1300);
         background: var(--ngxsmk-color-backdrop, rgb(0 0 0 / 0.4));
         animation: ngxsmk-chat-backdrop-in var(--ngxsmk-duration-normal) var(--ngxsmk-ease-out);
       }

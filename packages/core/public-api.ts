@@ -4,6 +4,7 @@
 
 export * from '@ngxsmk/core/accordion';
 export * from '@ngxsmk/core/alert-dialog';
+export * from '@ngxsmk/core/animation-core';
 export * from '@ngxsmk/core/animation';
 export * from '@ngxsmk/core/ai-chat';
 export * from '@ngxsmk/core/agent-card';
@@ -21,6 +22,7 @@ export * from '@ngxsmk/core/blockquote';
 export * from '@ngxsmk/core/breadcrumb';
 export * from '@ngxsmk/core/breadcrumb-item';
 export * from '@ngxsmk/core/button';
+export * from '@ngxsmk/core/button-ionic';
 export * from '@ngxsmk/core/button-group';
 export * from '@ngxsmk/core/fab';
 export * from '@ngxsmk/core/split-button';

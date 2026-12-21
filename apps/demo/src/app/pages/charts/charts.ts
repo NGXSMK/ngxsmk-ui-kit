@@ -1,3 +1,4 @@
+import { NgxsmkText } from '@ngxsmk/core/text';
 import { NgxsmkBarChart } from '@ngxsmk/core/chart-bar';
 import { NgxsmkPieChart } from '@ngxsmk/core/chart-pie';
 import { NgxsmkAreaChart } from '@ngxsmk/core/chart-area';
@@ -8,15 +9,19 @@ import { NgxsmkChartDashboard } from '@ngxsmk/core/chart-dashboard';
 import { NgxsmkLineChart } from '@ngxsmk/core/chart-line';
 import { NgxsmkSparkline } from '@ngxsmk/core/sparkline';
 import { NgxsmkGauge } from '@ngxsmk/core/gauge';
-import { Component } from '@angular/core';
+import { viewChildren, Component, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { CategoryHeading } from '../../showcase/category-heading';
 import { ShowcaseExample } from '../../showcase/showcase-example';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'charts-page',
   standalone: true,
   imports: [
+    NgxsmkText,
     TranslatePipe,
+    CategoryHeading,
     ShowcaseExample,
     NgxsmkLineChart,
     NgxsmkBarChart,
@@ -30,12 +35,12 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
     NgxsmkGauge,
   ],
   template: `
-    <header class="category-intro">
+    <demo-category-heading [examples]="examples()">
       <h1 class="ngxsmk-page-title">{{ 'category.charts' | translate }}</h1>
-      <p class="ngxsmk-page-desc">
+      <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-page-desc">
         {{ 'charts.intro' | translate }}
-      </p>
-    </header>
+      </ngxsmk-text>
+    </demo-category-heading>
 
     <showcase-example
       title="Line Chart"
@@ -79,12 +84,16 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [customize]="customizeNgxsmkPieChart"
     >
       <div class="ngxsmk-sc-col ngxsmk-sc-wrap">
-        <div class="ngxsmk-sc-surface" style="height:240px;">
-          <ngxsmk-chart-pie [data]="traffic" [size]="200" />
-        </div>
-        <div class="ngxsmk-sc-surface" style="height:240px;">
-          <ngxsmk-chart-pie [data]="traffic" [size]="200" [donut]="true" />
-        </div>
+        @defer (on viewport) {
+          <div class="ngxsmk-sc-surface" style="height:240px;">
+            <ngxsmk-chart-pie [data]="traffic" [size]="200" />
+          </div>
+          <div class="ngxsmk-sc-surface" style="height:240px;">
+            <ngxsmk-chart-pie [data]="traffic" [size]="200" [donut]="true" />
+          </div>
+        } @placeholder {
+          <div style="height:240px;"></div>
+        }
       </div>
     </showcase-example>
 
@@ -95,12 +104,16 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [component]="NgxsmkAreaChart"
     >
       <div class="ngxsmk-sc-surface" style="width:100%;max-width:520px;height:260px;">
-        <ngxsmk-chart-area
-          [data]="activeUsers"
-          [width]="480"
-          [height]="240"
-          color="var(--ngxsmk-color-tertiary)"
-        />
+        @defer (on viewport) {
+          <ngxsmk-chart-area
+            [data]="activeUsers"
+            [width]="480"
+            [height]="240"
+            color="var(--ngxsmk-color-tertiary)"
+          />
+        } @placeholder {
+          <div style="height:240px;"></div>
+        }
       </div>
     </showcase-example>
 
@@ -112,7 +125,11 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [customize]="customizeNgxsmkScatterChart"
     >
       <div class="ngxsmk-sc-surface" style="width:100%;max-width:520px;height:260px;">
-        <ngxsmk-chart-scatter [data]="correlation" [width]="480" [height]="240" />
+        @defer (on viewport) {
+          <ngxsmk-chart-scatter [data]="correlation" [width]="480" [height]="240" />
+        } @placeholder {
+          <div style="height:240px;"></div>
+        }
       </div>
     </showcase-example>
 
@@ -124,7 +141,11 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [customize]="customizeNgxsmkCandlestickChart"
     >
       <div class="ngxsmk-sc-surface" style="width:100%;max-width:520px;height:260px;">
-        <ngxsmk-chart-candlestick [data]="ohlc" [width]="480" [height]="240" />
+        @defer (on viewport) {
+          <ngxsmk-chart-candlestick [data]="ohlc" [width]="480" [height]="240" />
+        } @placeholder {
+          <div style="height:240px;"></div>
+        }
       </div>
     </showcase-example>
 
@@ -209,6 +230,7 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
   `,
 })
 export class ChartsPage {
+  protected readonly examples = viewChildren(ShowcaseExample);
   protected readonly NgxsmkSparkline = NgxsmkSparkline;
   protected readonly NgxsmkGauge = NgxsmkGauge;
   protected readonly NgxsmkLineChart = NgxsmkLineChart;

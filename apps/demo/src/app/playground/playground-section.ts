@@ -1,3 +1,4 @@
+import { NgxsmkCodeBlock } from '@ngxsmk/core/code-block';
 import {
   NgxsmkCardContent,
   NgxsmkCardHeader,
@@ -35,6 +36,7 @@ export interface PlaygroundEntry {
   selector: 'playground-section',
   standalone: true,
   imports: [
+    NgxsmkCodeBlock,
     NgComponentOutlet,
     NgxsmkPropPanel,
     NgxsmkCard,
@@ -66,7 +68,7 @@ export interface PlaygroundEntry {
 
         <ngxsmk-prop-panel [descriptors]="entry().descriptors" [(values)]="values" />
 
-        <pre class="ngxsmk-pg__code"><code>{{ codeText() }}</code></pre>
+        <ngxsmk-code-block language="html" [code]="codeText()" />
       </div>
     </ngxsmk-card>
   `,
@@ -93,18 +95,6 @@ export interface PlaygroundEntry {
       padding: var(--ngxsmk-space-5, 1.25rem);
       background: var(--ngxsmk-color-surface-variant, #f4f4f5);
       border-radius: var(--ngxsmk-radius-md, 0.375rem);
-    }
-    .ngxsmk-pg__code {
-      margin: 0;
-      padding: var(--ngxsmk-space-4, 1rem);
-      background: var(--ngxsmk-color-surface-variant, #f4f4f5);
-      border-radius: var(--ngxsmk-radius-md, 0.375rem);
-      font-family: var(--ngxsmk-font-mono);
-      font-size: var(--ngxsmk-text-body-sm-size);
-      line-height: 1.6;
-      overflow-x: auto;
-      white-space: pre;
-      color: var(--ngxsmk-color-on-surface, #09090b);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

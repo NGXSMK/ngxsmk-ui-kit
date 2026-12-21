@@ -16,6 +16,17 @@ import { NgxsmkPlayground } from './playground';
 class HostComponent {}
 
 describe('NgxsmkPlayground', () => {
+  it('reads the bound initial theme and allows a local toggle', () => {
+    const fixture = TestBed.createComponent(NgxsmkPlayground);
+    fixture.componentRef.setInput('initialDark', true);
+    fixture.detectChanges();
+    const frame = fixture.nativeElement.querySelector('.ngxsmk-playground');
+    expect(frame.classList.contains('dark')).toBe(true);
+    frame.querySelector('button').click();
+    fixture.detectChanges();
+    expect(frame.classList.contains('dark')).toBe(false);
+  });
+
   it('renders preview and knobs content', () => {
     const fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();

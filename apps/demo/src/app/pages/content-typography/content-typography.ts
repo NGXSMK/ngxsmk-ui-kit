@@ -9,15 +9,18 @@ import { NgxsmkToken } from '@ngxsmk/core/token';
 import { NgxsmkCitation } from '@ngxsmk/core/citation';
 import { NgxsmkMarkdown } from '@ngxsmk/core/markdown';
 import { NgxsmkHeading } from '@ngxsmk/core/heading';
-import { Component } from '@angular/core';
+import { viewChildren, Component, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { CategoryHeading } from '../../showcase/category-heading';
 import { ShowcaseExample } from '../../showcase/showcase-example';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'content-typography-page',
   standalone: true,
   imports: [
     TranslatePipe,
+    CategoryHeading,
     ShowcaseExample,
     NgxsmkHeading,
     NgxsmkText,
@@ -32,12 +35,12 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
     NgxsmkMarkdown,
   ],
   template: `
-    <header class="category-intro">
+    <demo-category-heading [examples]="examples()">
       <h1 class="ngxsmk-page-title">{{ 'category.content-typography' | translate }}</h1>
-      <p class="ngxsmk-page-desc">
+      <ngxsmk-text variant="inherit" color="inherit" class="ngxsmk-page-desc">
         {{ 'contentTypography.intro' | translate }}
-      </p>
-    </header>
+      </ngxsmk-text>
+    </demo-category-heading>
 
     <showcase-example
       title="Heading"
@@ -84,8 +87,14 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [component]="NgxsmkCode"
       [customize]="customizeNgxsmkCode"
     >
-      <p>Install with <code ngxsmk-code>npm i @ngxsmk/core</code> and import a component.</p>
-      <p>Larger snippet: <code ngxsmk-code size="lg">ng generate @ngxsmk/core:button</code></p>
+      <ngxsmk-text variant="inherit" color="inherit"
+        >Install with <code ngxsmk-code>npm i @ngxsmk/core</code> and import a
+        component.</ngxsmk-text
+      >
+      <ngxsmk-text variant="inherit" color="inherit"
+        >Larger snippet:
+        <code ngxsmk-code size="lg">ng generate @ngxsmk/core:button</code></ngxsmk-text
+      >
     </showcase-example>
 
     <showcase-example
@@ -184,11 +193,11 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
       [component]="NgxsmkCitation"
       [customize]="customizeNgxsmkCitation"
     >
-      <p>
+      <ngxsmk-text variant="inherit" color="inherit">
         Design systems improve consistency across teams
         <ngxsmk-citation [index]="1" url="https://example.com/ds" /> and reduce rework
         <ngxsmk-citation [index]="2" />
-      </p>
+      </ngxsmk-text>
     </showcase-example>
 
     <showcase-example
@@ -203,6 +212,7 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
   `,
 })
 export class ContentTypographyPage {
+  protected readonly examples = viewChildren(ShowcaseExample);
   protected readonly NgxsmkHeading = NgxsmkHeading;
   protected readonly customizeNgxsmkHeading = `/* Theme <ngxsmk-heading> via design tokens */
 ngxsmk-heading {

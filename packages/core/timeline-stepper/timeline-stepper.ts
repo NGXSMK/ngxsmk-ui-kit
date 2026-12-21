@@ -89,7 +89,7 @@ export type TimelineStep = NgxsmkTimelineStep;
     .ngxsmk-timeline__node {
       width: 1.35rem;
       height: 1.35rem;
-      border-radius: 9999px;
+      border-radius: var(--ngxsmk-radius-full, 9999px);
       display: flex;
       align-items: center;
       justify-content: center;

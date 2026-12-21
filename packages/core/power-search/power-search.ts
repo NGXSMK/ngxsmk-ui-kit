@@ -80,6 +80,10 @@ export interface PowerSearchFilter {
       color: var(--ngxsmk-color-on-surface);
       outline: none;
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

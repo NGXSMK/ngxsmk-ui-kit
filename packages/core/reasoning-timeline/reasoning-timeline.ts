@@ -210,6 +210,10 @@ export type ReasoningStep = NgxsmkReasoningStep;
       white-space: pre-wrap;
       word-break: break-word;
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

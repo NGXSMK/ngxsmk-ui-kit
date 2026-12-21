@@ -283,6 +283,11 @@ export interface UploadedFileItem {
       opacity: 0.5;
       pointer-events: none;
     }
+    :host([aria-disabled='true']),
+    :is(button, input, select, textarea):disabled {
+      opacity: var(--ngxsmk-opacity-disabled, 0.5);
+      cursor: not-allowed;
+    }
   `,
 })
 export class NgxsmkFileUpload extends CvaBase<File[]> implements NgxsmkFormFieldControl {

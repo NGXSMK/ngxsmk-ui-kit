@@ -1,12 +1,31 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { NgxsmkFlex } from '@ngxsmk/core/flex';
+import { NgxsmkButtonGroup } from '@ngxsmk/core/button-group';
+import { NgxsmkStatusDot } from '@ngxsmk/core/status-dot';
+import { NgxsmkText } from '@ngxsmk/core/text';
+import { NgxsmkCode } from '@ngxsmk/core/code';
+import { NgxsmkCard } from '@ngxsmk/core/card';
+import { NgxsmkHeading } from '@ngxsmk/core/heading';
+import { NgxsmkLink } from '@ngxsmk/core/link';
+import {
+  Component,
+  inject,
+  signal,
+  computed,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { DemoPreset } from '../../core/demo-preset';
 import { AppNav } from '../../nav/nav';
-import { NgxsmkThemeService, presets, type ThemeConfig } from '@ngxsmk/theme';
+import { DemoFooter } from '../../core/demo-footer';
+import { SHOWCASE_GROUPS } from '../../core/showcase-catalog';
+import { NgxsmkThemeService } from '@ngxsmk/theme';
 import { APP_VERSION } from '../../core/version';
 
 import { NgxsmkButton } from '@ngxsmk/core/button';
 import { NgxsmkBadge } from '@ngxsmk/core/badge';
+import { NgxsmkSparkline } from '@ngxsmk/core/sparkline';
 import { NgxsmkStat } from '@ngxsmk/core/stat';
 import { NgxsmkSwitch } from '@ngxsmk/core/switch';
 import { NgxsmkCheckbox } from '@ngxsmk/core/checkbox';
@@ -14,15 +33,26 @@ import { NgxsmkInputDirective } from '@ngxsmk/core/input';
 import { NgxsmkToast } from '@ngxsmk/core/toast';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'home-page',
   standalone: true,
   imports: [
+    NgxsmkFlex,
+    NgxsmkButtonGroup,
+    NgxsmkStatusDot,
+    NgxsmkText,
+    NgxsmkCode,
+    NgxsmkCard,
+    NgxsmkHeading,
+    NgxsmkLink,
     FormsModule,
     RouterLink,
     AppNav,
+    DemoFooter,
     NgxsmkButton,
     NgxsmkBadge,
     NgxsmkStat,
+    NgxsmkSparkline,
     NgxsmkSwitch,
     NgxsmkCheckbox,
     NgxsmkInputDirective,
@@ -36,303 +66,182 @@ export class HomePage implements OnInit {
   private readonly toast = inject(NgxsmkToast);
 
   protected readonly installCommand = 'npm install @ngxsmk/core @ngxsmk/theme';
-  protected readonly copied = signal(false);
   protected readonly hasCopiedInstall = signal(false);
   protected readonly hasCopiedSnippet = signal(false);
-  protected readonly notifyEmail = signal(true);
-  protected readonly selectedSku = signal(true);
-  protected readonly selectedIds = signal<(string | number)[]>([1, 3]);
-  protected readonly shippingId = signal('standard');
 
-  copyInstallCommand(): void {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText('npm i @ngxsmk/core @ngxsmk/theme');
-      this.hasCopiedInstall.set(true);
-      this.copied.set(true);
-      this.toast.success('Copied to clipboard', 'npm i @ngxsmk/core @ngxsmk/theme');
-      setTimeout(() => {
-        this.hasCopiedInstall.set(false);
-        this.copied.set(false);
-      }, 2000);
-    }
-  }
-
-  copySnippet(): void {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(this.sandboxSnippet());
-      this.hasCopiedSnippet.set(true);
-      this.toast.success('Snippet Copied', 'Paste directly into your Angular template');
-      setTimeout(() => this.hasCopiedSnippet.set(false), 2000);
-    }
-  }
-
-  // Active theme preset
-  protected readonly activePreset = signal<string>('ink');
+  protected readonly preset = inject(DemoPreset);
+  protected readonly activePreset = this.preset.active;
   protected readonly presetList = [
-    { name: 'emerald', label: 'Emerald', primary: '#059669', bg: '#DEF1E7' },
-    { name: 'ink', label: 'Ink', primary: '#0D9488', bg: '#18181B' },
-    { name: 'violet', label: 'Violet', primary: '#7C3AED', bg: '#EDE9FE' },
-    { name: 'rose', label: 'Rose', primary: '#E11D48', bg: '#FFE4E6' },
-    { name: 'neutral', label: 'Graphite', primary: '#27272A', bg: '#F4F4F5' },
+    { name: 'ink', label: 'Ink', primary: '#0F766E' },
+    { name: 'emerald', label: 'Emerald', primary: '#059669' },
+    { name: 'violet', label: 'Violet', primary: '#7C3AED' },
+    { name: 'rose', label: 'Rose', primary: '#E11D48' },
+    { name: 'neutral', label: 'Graphite', primary: '#52525B' },
   ];
 
-  protected applyPreset(name: string): void {
-    this.activePreset.set(name);
-    const p = (presets as Record<string, ThemeConfig | undefined>)[name];
-    if (p) {
-      this.theme.applyTheme(p);
-      this.toast.success('Preset Applied', `Switched theme to ${name.toUpperCase()}`);
-    }
-  }
+  protected readonly categoryCards = SHOWCASE_GROUPS.flatMap((g) =>
+    g.categories.map((c) => ({
+      path: c.path,
+      label: c.label,
+      count: c.items.length,
+      preview: c.items.slice(0, 4).join(' · '),
+    })),
+  );
 
-  // Interactive Component Sandbox
-  protected readonly sandboxTab = signal<
-    'button' | 'badge' | 'switch' | 'stat' | 'checkbox' | 'input'
-  >('button');
+  protected readonly previewTabs = [
+    'chart',
+    'button',
+    'badge',
+    'switch',
+    'checkbox',
+    'input',
+    'stat',
+  ] as const;
+  protected readonly chartStyles = ['area', 'bar'] as const;
+  protected readonly sandboxTab = signal<(typeof this.previewTabs)[number]>('chart');
+  protected readonly sandboxInput = signal('');
+  protected readonly chartVariant = signal<'area' | 'bar'>('area');
+  protected readonly visits = [
+    164, 196, 180, 236, 220, 284, 312, 288, 246, 275, 254, 330, 358, 346, 411, 388, 343, 380, 407,
+    383, 420, 496, 464, 510, 458, 472, 530, 504, 586, 622,
+  ];
+  protected readonly visitTotal = this.visits.reduce((a, b) => a + b, 0).toLocaleString('en-US');
   protected readonly sandboxVariant = signal<'primary' | 'secondary' | 'outline' | 'ghost'>(
     'primary',
   );
+  protected readonly badgeVariant = signal<'primary' | 'outline'>('primary');
   protected readonly sandboxSize = signal<'sm' | 'md' | 'lg'>('md');
   protected readonly sandboxSwitchVal = signal(true);
   protected readonly sandboxCheckboxVal = signal(true);
-  protected readonly sandboxCopied = signal(false);
 
   protected readonly sandboxSnippet = computed(() => {
     const tab = this.sandboxTab();
+    if (tab === 'chart') {
+      return `<ngxsmk-sparkline variant="${this.chartVariant()}" [data]="[${this.visits.join(', ')}]" />`;
+    }
     const variant = this.sandboxVariant();
     const size = this.sandboxSize();
     if (tab === 'button') {
-      return `<button ngxsmk-button variant="${variant}" size="${size}">\n  Explore Signals\n</button>`;
+      return `<button ngxsmk-button variant="${variant}" size="${size}">Deploy Signals</button>`;
     } else if (tab === 'badge') {
-      return `<ngxsmk-badge variant="${variant === 'outline' ? 'outline' : 'primary'}">\n  Production Ready\n</ngxsmk-badge>`;
+      return `<ngxsmk-badge variant="${this.badgeVariant()}">Signals Native</ngxsmk-badge>`;
     } else if (tab === 'switch') {
-      return `<ngxsmk-switch [(checked)]="isEnabled">\n  Enable Zoneless Mode\n</ngxsmk-switch>`;
+      return `<ngxsmk-switch [(checked)]="enabled">Zoneless Change Detection</ngxsmk-switch>`;
     } else if (tab === 'checkbox') {
-      return `<ngxsmk-checkbox [(checked)]="isZoneless">\n  100% Zoneless Signals\n</ngxsmk-checkbox>`;
+      return `<ngxsmk-checkbox [(checked)]="standalone">Standalone Imports</ngxsmk-checkbox>`;
     } else if (tab === 'input') {
-      return `<input ngxsmkInput placeholder="Search 150+ components..." />`;
+      return `<input ngxsmkInput aria-label="Sample input" placeholder="Type to update the signal" />`;
     } else {
-      return `<ngxsmk-stat\n  label="Render Latency"\n  value="0.4ms"\n  trend="up"\n/>`;
+      return `<ngxsmk-stat label="Signal Throughput" value="7.4M/s" trend="up" />`;
     }
   });
 
   protected readonly liveState = computed(() => {
     const tab = this.sandboxTab();
+    if (tab === 'chart') return `variant="${this.chartVariant()}", points=${this.visits.length}`;
     if (tab === 'button') {
       return `variant="${this.sandboxVariant()}", size="${this.sandboxSize()}"`;
     } else if (tab === 'badge') {
-      return `variant="${this.sandboxVariant()}"`;
+      return `variant="${this.badgeVariant()}"`;
     } else if (tab === 'switch') {
       return `checked=${this.sandboxSwitchVal()}`;
     } else if (tab === 'stat') {
-      return `trend="up", value="0.4ms"`;
+      return `trend="up", value="7.4M/s"`;
     } else if (tab === 'checkbox') {
       return `checked=${this.sandboxCheckboxVal()}`;
     } else {
-      return `value="ngxsmk"`;
+      return `value=${JSON.stringify(this.sandboxInput())}`;
     }
   });
+
+  protected readonly trustBadges = [
+    { id: 'components', label: 'Components', value: '260+', detail: 'Secondary entry points' },
+    { id: 'zoneless', label: 'Zoneless', value: 'CI gated', detail: 'Zero Zone.js chunks' },
+    { id: 'a11y', label: 'Accessibility', value: 'WCAG AA', detail: 'Keyboard + ARIA 1.2' },
+    { id: 'bundles', label: 'Bundle size', value: '1.2 kB', detail: 'Per-primitive Brotli' },
+    { id: 'tokens', label: 'Theming', value: '150+ vars', detail: 'Pure CSS custom props' },
+    { id: 'agents', label: 'AI & MCP', value: '@ngxsmk/mcp', detail: 'Agent-ready registry' },
+  ];
 
   protected readonly features = [
     {
       key: 'signals',
       tag: 'Reactivity',
       title: 'Signals-Native Reactivity',
-      desc: 'Built exclusively with Angular signals (input, model, output, and computed). Zero Zone.js patching and clean reactive data flow.',
+      desc: 'Built exclusively with Angular signals (input, model, output, computed). Predictable reactive state without Zone.js patching.',
     },
     {
       key: 'zoneless',
       tag: 'Performance',
       title: '100% Zoneless Architecture',
-      desc: 'Completely eliminates Zone.js overhead from your production app. Micro-task change detection and sub-millisecond render frames.',
+      desc: 'CI-verified zero Zone.js references across every FESM bundle. Sub-millisecond updates with fine-grained DOM bindings.',
     },
     {
       key: 'tokens',
       tag: 'Design Tokens',
       title: 'Universal Token Engine',
-      desc: '150+ pure CSS custom properties (--ngxsmk-*). Switch themes dynamically between Emerald, Ink, Violet, Rose, and Graphite without rebuilding.',
+      desc: 'Every color, radius, elevation, and z-index layer is driven by --ngxsmk-* CSS custom properties. Switch presets live without rebuilding.',
     },
     {
       key: 'a11y',
-      tag: 'WCAG 2.1 AAA',
-      title: 'Accessibility By Default',
-      desc: 'Every primitive is keyboard navigable, screen-reader announced, focus-trapped, and Axe-core verified with ARIA 1.2 compliant semantics.',
+      tag: 'WCAG 2.2',
+      title: 'Accessible By Default',
+      desc: 'Focus traps, roving tabindex, live-region announcements, reduced-motion respect, and full keyboard semantics built into every primitive.',
     },
     {
       key: 'enterprise',
-      tag: 'Enterprise Ready',
-      title: 'Enterprise Data Grid & Tools',
-      desc: 'Heavy-duty virtualized data tables, Kanban boards, Gantt charts, audio players, signature pads, and docking bars ready out of the box.',
+      tag: 'Enterprise',
+      title: 'Data Grids & Workbenches',
+      desc: 'Virtualized tables, Kanban boards, Gantt timelines, spreadsheets, pivot tables, flow editors, and query builders ready out of the box.',
     },
     {
       key: 'ai',
-      tag: 'AI & MCP Native',
-      title: 'Built-in MCP Server & AI Tools',
-      desc: 'Includes a stdio MCP server for Claude Code, Cursor, and Windsurf. Autonomous coding agents can search components and write idiomatic templates directly.',
+      tag: 'AI & MCP',
+      title: 'Built-In MCP & AI UI Kit',
+      desc: '30 AI interface primitives (streaming text, reasoning timeline, tool calls, citations) plus a stdio MCP server for coding agents.',
     },
   ];
 
   protected readonly comparisonRows = [
     {
       capability: 'Signals & Zoneless Native',
-      ngxsmk: '✅ 100% Signals (0 Zone.js)',
-      material: '⚠️ Hybrid / Zone.js dependent',
-      primeng: '⚠️ Legacy CD & Partial',
+      ngxsmk: '100% Signals · 0 Zone.js',
+      material: 'Hybrid · Zone.js dependent',
+      primeng: 'Legacy CD · Partial signals',
     },
     {
       capability: 'Design Token Engine',
-      ngxsmk: '✅ 150+ Pure CSS Tokens',
-      material: '⚠️ Heavy Sass / M3 mixins',
-      primeng: '⚠️ Sass theme files',
+      ngxsmk: '150+ Pure CSS Tokens',
+      material: 'Sass / M3 mixins',
+      primeng: 'Sass theme files',
     },
     {
       capability: 'AI Coding Tools & MCP',
-      ngxsmk: '✅ Built-in MCP Server (@ngxsmk/mcp)',
-      material: '❌ None',
-      primeng: '❌ None',
+      ngxsmk: 'Built-in MCP (@ngxsmk/mcp)',
+      material: 'None',
+      primeng: 'None',
     },
     {
       capability: 'Secondary Entry Points',
-      ngxsmk: '✅ 100% Tree-Shakeable (@ngxsmk/core/*)',
-      material: '⚠️ Deep imports',
-      primeng: '⚠️ Monolithic bundles',
+      ngxsmk: 'Per-component (@ngxsmk/core/*)',
+      material: 'Module-level entries',
+      primeng: 'Coarse bundles',
     },
     {
       capability: 'Cross-Platform Ionic Sync',
-      ngxsmk: '✅ provideNgxsmkIonicTheme()',
-      material: '❌ Incompatible styling',
-      primeng: '❌ Web only',
+      ngxsmk: 'provideNgxsmkIonicTheme()',
+      material: 'Not supported',
+      primeng: 'Web only',
     },
     {
-      capability: 'Bundle Size Per Primitive',
-      ngxsmk: '✅ < 15kB chunk',
-      material: '⚠️ 45kB+ per module',
-      primeng: '⚠️ 60kB+ per module',
+      capability: 'Core Primitive Footprint',
+      ngxsmk: '1.2 kB Brotli (Button)',
+      material: '~14+ kB per module',
+      primeng: '~20+ kB per module',
     },
   ];
-
-  protected copySandboxCode(): void {
-    document.defaultView?.navigator?.clipboard?.writeText(this.sandboxSnippet()).then(() => {
-      this.sandboxCopied.set(true);
-      this.toast.success('Snippet Copied', 'Paste directly into your Angular template');
-      setTimeout(() => this.sandboxCopied.set(false), 2000);
-    });
-  }
-
-  protected readonly inventoryColumns = [
-    { key: 'item', label: 'Item' },
-    { key: 'available', label: 'Available' },
-    { key: 'location', label: 'Location' },
-    { key: 'tag', label: 'Tag' },
-  ];
-
-  protected readonly inventoryRows = [
-    { id: 1, item: 'Signal Kit', available: 64, location: 'Case 1', tag: 'Fresh' },
-    { id: 2, item: 'Theme Pack', available: 38, location: 'Shelf B', tag: 'Popular' },
-    { id: 3, item: 'AI Console', available: 51, location: 'Aisle 3', tag: 'New' },
-    { id: 4, item: 'Ops Table', available: 12, location: 'Case 2', tag: 'Classic' },
-    { id: 5, item: 'Form Bundle', available: 27, location: 'Cooler', tag: 'Staple' },
-  ];
-
-  protected readonly products = [
-    {
-      title: 'Minimalist watch',
-      desc: 'Clean design, everyday durability.',
-      badge: 'Limited',
-      price: '$248',
-      tone: 'stone',
-    },
-    {
-      title: 'Canvas backpack',
-      desc: 'Water-resistant daily carry.',
-      badge: 'New',
-      price: '$128',
-      tone: 'teal',
-    },
-    {
-      title: 'Linen throw',
-      desc: 'Soft layers for quiet spaces.',
-      badge: 'Popular',
-      price: '$89',
-      tone: 'sand',
-    },
-  ];
-
-  protected readonly shipping = [
-    { id: 'economy', label: 'Economy Shipping', eta: '5–7 business days', price: '$12.00' },
-    { id: 'standard', label: 'Standard Shipping', eta: '3–5 business days', price: '$16.00' },
-    { id: 'express', label: 'Express Shipping', eta: '1–2 business days', price: '$24.00' },
-  ];
-
-  protected readonly activity = [
-    { id: 'Order #1043', meta: 'Placed · 1:59 pm', amount: '+$248' },
-    { id: 'Order #1041', meta: 'Refunded · 12:40 pm', amount: '−$89' },
-    { id: 'Order #1040', meta: 'Placed · 10:30 am', amount: '+$156' },
-    { id: 'Order #1038', meta: 'Placed · 9:11 am', amount: '+$412' },
-  ];
-
-  protected readonly trustBadges = [
-    {
-      id: 'components',
-      label: 'Components',
-      value: '260+',
-      detail: 'Signals-native secondary entries',
-    },
-    {
-      id: 'zoneless',
-      label: 'Zoneless',
-      value: 'CI gated',
-      detail: 'npm run check:zoneless',
-    },
-    {
-      id: 'a11y',
-      label: 'A11y',
-      value: 'Top-20 axe',
-      detail: 'A11Y top-20 + runtime axe host',
-    },
-    {
-      id: 'bundles',
-      label: 'Bundle size',
-      value: 'CI gated',
-      detail: 'Baseline growth check',
-    },
-    {
-      id: 'visual',
-      label: 'Visual',
-      value: 'Playwright',
-      detail: 'Light + dark baselines',
-    },
-    {
-      id: 'agents',
-      label: 'Agents',
-      value: 'MCP',
-      detail: 'Scaffold with correct imports',
-    },
-  ];
-
-  protected readonly motionHero = {
-    initial: { opacity: 0, y: 12 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.55, easing: 'ease-out' },
-  };
-  protected readonly motionTitle = {
-    initial: { opacity: 0, y: 16 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, delay: 0.05, easing: 'ease-out' },
-  };
-  protected readonly motionCta = {
-    initial: { opacity: 0, y: 10 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.5, delay: 0.12, easing: 'ease-out' },
-  };
-  protected readonly motionStage = {
-    initial: { opacity: 0, y: 22 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.7, delay: 0.18, easing: 'ease-out' },
-  };
 
   ngOnInit(): void {
-    // Title / description / OG tags come from route data via SeoService.
     try {
       const stored = document.defaultView?.localStorage?.getItem('ngxsmk-theme-mode') ?? null;
       if (!stored) this.theme.setMode('light');
@@ -341,18 +250,27 @@ export class HomePage implements OnInit {
     }
   }
 
-  protected onHeroSend(text: string): void {
-    this.toast.info('Demo only', text.slice(0, 80));
+  protected async copyInstallCommand(): Promise<void> {
+    await this.copy(this.installCommand, this.hasCopiedInstall);
   }
 
-  protected copyInstall(): void {
-    document.defaultView?.navigator?.clipboard
-      ?.writeText(this.installCommand)
-      .then(() => {
-        this.copied.set(true);
-        this.toast.success('Copied to clipboard', this.installCommand);
-        setTimeout(() => this.copied.set(false), 2500);
-      })
-      .catch(() => this.toast.error('Copy failed', 'Clipboard is unavailable.'));
+  protected async copySnippet(): Promise<void> {
+    await this.copy(this.sandboxSnippet(), this.hasCopiedSnippet);
+  }
+
+  private async copy(text: string, copied: typeof this.hasCopiedInstall): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied.set(true);
+      this.toast.success('Copied to clipboard');
+      setTimeout(() => copied.set(false), 1800);
+    } catch {
+      this.toast.error('Clipboard unavailable', 'Allow clipboard access and try again.');
+    }
+  }
+
+  protected applyPreset(name: string): void {
+    this.preset.apply(name);
+    this.toast.success('Theme updated', `Applied ${name} token preset`);
   }
 }

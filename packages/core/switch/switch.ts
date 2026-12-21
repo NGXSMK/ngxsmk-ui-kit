@@ -82,7 +82,8 @@ import { CvaBase } from '@ngxsmk/cdk/cva-base';
       width: var(--ngxsmk-switch-width, 2.25rem);
       height: var(--ngxsmk-switch-height, 1.25rem);
       flex-shrink: 0;
-      padding: 2px;
+      --inset: calc((var(--ngxsmk-switch-height) - var(--ngxsmk-switch-thumb-size)) / 2);
+      padding: var(--inset);
       box-sizing: border-box;
       border-radius: var(--ngxsmk-switch-radius, var(--ngxsmk-radius-full));
       background: var(--ngxsmk-switch-bg, var(--ngxsmk-color-outline-strong));
@@ -102,9 +103,11 @@ import { CvaBase } from '@ngxsmk/cdk/cva-base';
       background: var(--ngxsmk-switch-checked-bg, var(--ngxsmk-color-primary));
     }
     :host([data-checked]) .ngxsmk-switch__thumb {
-      transform: translateX(
-        calc(var(--ngxsmk-switch-width, 2.25rem) - var(--ngxsmk-switch-thumb-size, 0.875rem) - 4px)
-      );
+      transform: translateX(calc(var(--ngxsmk-switch-width) - var(--ngxsmk-switch-height)));
+    }
+
+    :host([data-checked]) .ngxsmk-switch__thumb:dir(rtl) {
+      transform: translateX(calc(var(--ngxsmk-switch-height) - var(--ngxsmk-switch-width)));
     }
 
     @media (hover: hover) {
@@ -124,6 +127,17 @@ import { CvaBase } from '@ngxsmk/cdk/cva-base';
     .ngxsmk-switch__native:focus-visible ~ .ngxsmk-switch__track {
       outline: none;
       box-shadow: var(--ngxsmk-focus-ring);
+    }
+    :host([aria-disabled='true']),
+    :is(button, input, select, textarea):disabled {
+      opacity: var(--ngxsmk-opacity-disabled, 0.5);
+      cursor: not-allowed;
+    }
+    :host([aria-invalid='true']),
+    :host(.ng-invalid.ng-touched) {
+      --ngxsmk-color-outline-strong: var(--ngxsmk-color-error);
+      --ngxsmk-color-outline: var(--ngxsmk-color-error);
+      --ngxsmk-focus-ring: var(--ngxsmk-focus-ring-error);
     }
   `,
   providers: [

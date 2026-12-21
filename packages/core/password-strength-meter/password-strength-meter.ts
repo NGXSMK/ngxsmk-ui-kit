@@ -100,7 +100,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model, signal } fr
       margin: 0.25rem 0 0;
       padding: 0;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.25rem 0.5rem;
       font-size: 0.75rem;
       color: var(--ngxsmk-color-on-surface-variant);

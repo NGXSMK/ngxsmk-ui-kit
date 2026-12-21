@@ -1,25 +1,53 @@
-import { Component, computed, ElementRef, HostListener, inject, signal } from '@angular/core';
+import { NgxsmkButton } from '@ngxsmk/core/button';
+import {
+  Component,
+  computed,
+  ElementRef,
+  HostListener,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LangService } from './lang.service';
 import { isRtl } from './langs';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-language-switcher',
   standalone: true,
-  imports: [TranslatePipe, UpperCasePipe],
+  imports: [NgxsmkButton, TranslatePipe, UpperCasePipe],
   template: `
     <div class="lang" [class.lang--rtl]="isRtl()">
       <button
+        ngxsmk-button
+        variant="ghost"
+        size="sm"
         class="lang__btn"
         type="button"
         [attr.aria-label]="'language.select' | translate"
         [attr.aria-expanded]="open()"
         (click)="open.set(!open())"
       >
-        <span class="lang__globe" aria-hidden="true">🌐</span>
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <line x1="2" y1="12" x2="22" y2="12" />
+          <path
+            d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+          />
+        </svg>
         <span class="lang__code">{{ active().code | uppercase }}</span>
-        <span class="lang__caret" aria-hidden="true">▾</span>
       </button>
 
       @if (open()) {
@@ -27,6 +55,9 @@ import { isRtl } from './langs';
           @for (l of langs; track l.code) {
             <li role="option" [attr.aria-selected]="l.code === active().code">
               <button
+                ngxsmk-button
+                variant="ghost"
+                size="sm"
                 class="lang__item"
                 type="button"
                 [class.lang__item--active]="l.code === active().code"
@@ -50,97 +81,81 @@ import { isRtl } from './langs';
     .lang__btn {
       display: inline-flex;
       align-items: center;
-      gap: 0.375rem;
-      height: 2rem;
+      gap: 0.35rem;
+      height: 30px;
       padding: 0 0.5rem;
-      border: 1px solid var(--ngxsmk-color-outline, #e4e4e7);
-      border-radius: var(--ngxsmk-radius-md, 0.375rem);
+      border: 1px solid var(--color-border);
+      border-radius: 7px;
       background: transparent;
-      color: var(--ngxsmk-color-on-surface-variant, #71717a);
+      color: var(--color-text-muted);
       cursor: pointer;
-      font-size: var(--ngxsmk-text-body-sm-size);
+      font-family: var(--font-family-mono);
+      font-size: 0.72rem;
       font-weight: 600;
       transition:
-        color 0.15s,
-        border-color 0.15s,
-        background 0.15s;
-    }
-    .lang__btn:hover {
-      color: var(--ngxsmk-color-on-surface, #09090b);
-      border-color: color-mix(
-        in srgb,
-        var(--ngxsmk-color-outline) 60%,
-        var(--ngxsmk-color-primary)
-      );
+        color 0.14s ease,
+        border-color 0.14s ease,
+        background-color 0.14s ease;
     }
 
-    .lang__globe {
-      font-size: var(--ngxsmk-text-body-md-size);
-      line-height: 1;
-    }
-    .lang__caret {
-      font-size: var(--ngxsmk-text-body-xs-size);
-      opacity: 0.7;
+    .lang__btn:hover {
+      color: var(--color-text-main);
+      background: var(--color-bg-elevated);
+      border-color: var(--color-border-light);
     }
 
     .lang__menu {
       position: absolute;
-      top: calc(100% + 0.375rem);
+      top: calc(100% + 0.35rem);
       inset-inline-end: 0;
-      z-index: var(--ngxsmk-z-dropdown, 1000);
+      z-index: var(--ngxsmk-z-dropdown, 1200);
       margin: 0;
       padding: 0.25rem;
       list-style: none;
-      min-width: 11rem;
-      background: var(--ngxsmk-color-surface, #fff);
-      border: 1px solid var(--ngxsmk-color-outline, #e4e4e7);
-      border-radius: var(--ngxsmk-radius-lg, 0.5rem);
-      box-shadow: var(--ngxsmk-shadow-lg, 0 20px 25px -5px rgba(0, 0, 0, 0.1));
+      min-width: 10.5rem;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
       display: flex;
       flex-direction: column;
-      gap: 0.125rem;
-      animation: lang-pop 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+      gap: 0.1rem;
     }
+
     .lang--rtl .lang__menu {
       inset-inline-end: auto;
       inset-inline-start: 0;
     }
 
-    @keyframes lang-pop {
-      from {
-        opacity: 0;
-        transform: translateY(-4px) scale(0.98);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
     .lang__item {
       display: flex;
       align-items: center;
-      gap: 0.625rem;
+      gap: 0.55rem;
       width: 100%;
-      padding: 0.5rem 0.625rem;
+      padding: 0.42rem 0.6rem;
       border: none;
-      border-radius: var(--ngxsmk-radius-md, 0.375rem);
+      border-radius: 6px;
       background: transparent;
-      color: var(--ngxsmk-color-on-surface, #09090b);
+      color: var(--color-text-main);
       cursor: pointer;
-      font-size: var(--ngxsmk-text-body-md-size);
+      font-family: inherit;
+      font-size: 0.8rem;
       text-align: start;
+      transition: background-color 0.12s ease;
     }
+
     .lang__item:hover {
-      background: color-mix(in srgb, var(--ngxsmk-color-on-surface, #09090b) 4%, transparent);
+      background: var(--color-bg-elevated);
     }
+
     .lang__item--active {
-      background: var(--ngxsmk-color-primary-container, #ede9fe);
-      color: var(--ngxsmk-color-on-primary-container, #4c1d95);
+      background: var(--brand-accent-soft);
+      color: var(--brand-accent);
+      font-weight: 600;
     }
 
     .lang__flag {
-      font-size: var(--ngxsmk-text-body-lg-size);
+      font-size: 0.9rem;
       line-height: 1;
     }
   `,

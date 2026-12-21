@@ -57,6 +57,10 @@ export interface SelectorOption {
     .ngxsmk-selector__chip:hover:not([data-selected]) {
       border-color: var(--ngxsmk-color-primary);
     }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

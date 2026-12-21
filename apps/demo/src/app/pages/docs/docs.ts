@@ -1,7 +1,15 @@
+import { NgxsmkText } from '@ngxsmk/core/text';
+import { NgxsmkCard } from '@ngxsmk/core/card';
+import { NgxsmkCode } from '@ngxsmk/core/code';
+import { NgxsmkLink } from '@ngxsmk/core/link';
+import { NgxsmkFieldLabel } from '@ngxsmk/core/field-label';
+import { NgxsmkSlider } from '@ngxsmk/core/slider';
 import { RouterLink } from '@angular/router';
-import { Component, signal, inject, computed } from '@angular/core';
+import { Component, signal, inject, computed, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PageHeading } from '../../core/page-heading';
 import { AppNav } from '../../nav/nav';
+import { DemoFooter } from '../../core/demo-footer';
 import { APP_VERSION } from '../../core/version';
 import { NgxsmkButton } from '@ngxsmk/core/button';
 import { NgxsmkHeading } from '@ngxsmk/core/heading';
@@ -13,11 +21,19 @@ import { ShowcaseExample } from '../../showcase/showcase-example';
 import { NgxsmkThemeService } from '@ngxsmk/theme';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'docs-page',
   standalone: true,
   imports: [
+    NgxsmkText,
+    NgxsmkCard,
+    NgxsmkCode,
+    NgxsmkLink,
+    NgxsmkFieldLabel,
+    NgxsmkSlider,
     RouterLink,
     TranslatePipe,
+    PageHeading,
     AppNav,
     NgxsmkButton,
     NgxsmkHeading,
@@ -27,55 +43,54 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
     NgxsmkSwitch,
     NgxsmkProgress,
     ShowcaseExample,
+    DemoFooter,
   ],
   template: `
     <app-nav />
 
-    <div class="d">
+    <main id="main-content" tabindex="-1" class="d">
       <!-- ═══════════════════════ HERO ═══════════════════════ -->
-      <header class="d-hero">
-        <div class="d-hero__inner">
-          <div class="version-badge">
-            <span class="pulse-dot"></span>
-            <span class="badge-tag">v{{ version }}</span>
-            <span class="badge-divider">·</span>
-            <span class="badge-text">Interactive Documentation</span>
-          </div>
-          <h1 class="d-hero__title">Build your first Angular interface</h1>
-          <p class="d-hero__sub">
-            Install the kit, connect the theme, and add a standalone component to your app.
-          </p>
-          <nav class="d-guide-links" aria-label="Documentation shortcuts">
-            <a class="btn btn-primary" routerLink="/docs" fragment="installation"
-              >Install the kit</a
-            >
-            <a class="btn btn-outline" routerLink="/showcase/explorer">Browse components</a>
-            <a class="btn btn-ghost" routerLink="/api">API reference</a>
-          </nav>
-        </div>
-      </header>
+      <demo-page-heading
+        icon="docs"
+        heading="Getting started"
+        eyebrow="Documentation &middot; v{{ version }}"
+        >Install the kit, connect the theme, and add your first standalone Angular component.
+        <nav actions class="d-guide-links" aria-label="Documentation shortcuts">
+          <a
+            ngxsmk-button
+            variant="primary"
+            class="btn btn-primary"
+            routerLink="/docs"
+            fragment="installation"
+            >Install the kit</a
+          >
+          <a ngxsmk-button variant="outline" class="btn btn-outline" routerLink="/showcase/explorer"
+            >Browse components</a
+          >
+          <a ngxsmk-button variant="ghost" class="btn btn-ghost" routerLink="/api">API reference</a>
+        </nav></demo-page-heading
+      >
 
       <!-- ═══════════════════════ GETTING STARTED (4-STEP ONBOARDING) ═══════════════════════ -->
       <section id="installation" class="d-card d-card--highlight">
         <div class="d-card__header-box">
-          <ngxsmk-heading level="h2">Getting Started</ngxsmk-heading>
-          <p class="d-body">
-            Follow this 4-step guide to integrate NGXSMK UI Kit into any modern Angular 17.3+
-            standalone application in under 2 minutes.
-          </p>
+          <ngxsmk-heading level="h2">Installation</ngxsmk-heading>
+          <ngxsmk-text variant="inherit" color="inherit" class="d-body"
+            >Set up a standalone Angular application in four steps.</ngxsmk-text
+          >
         </div>
 
         <div class="d-steps-grid">
           <!-- Step 1 -->
-          <div class="d-step-card">
+          <ngxsmk-card class="d-step-card">
             <div class="d-step-card__head">
               <span class="d-step-number">1</span>
-              <h3 class="d-step-title">Install Core Packages</h3>
+              <ngxsmk-heading level="h3" class="d-step-title">Install Core Packages</ngxsmk-heading>
             </div>
-            <p class="d-step-desc">
+            <ngxsmk-text variant="inherit" color="inherit" class="d-step-desc">
               Install the component library and theme engine. Heavy peers (datepicker, tel-input,
               motion, CDK) are optional — only install them for the entry points you use.
-            </p>
+            </ngxsmk-text>
             <div class="d-terminal">
               <div class="d-terminal__head">
                 <div class="d-terminal__dots"><i></i><i></i><i></i></div>
@@ -83,8 +98,13 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
               </div>
               <div class="d-terminal__body">
                 <span class="d-terminal__prompt">$</span>
-                <code class="d-terminal__code">npm install &#64;ngxsmk/core &#64;ngxsmk/theme</code>
+                <code ngxsmk-code class="d-terminal__code"
+                  >npm install &#64;ngxsmk/core &#64;ngxsmk/theme</code
+                >
                 <button
+                  ngxsmk-button
+                  variant="ghost"
+                  size="sm"
                   class="d-terminal__copy"
                   (click)="copy('npm')"
                   [attr.aria-label]="'Copy command'"
@@ -121,28 +141,31 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
                 </button>
               </div>
             </div>
-          </div>
+          </ngxsmk-card>
 
           <!-- Step 2 -->
-          <div class="d-step-card">
+          <ngxsmk-card class="d-step-card">
             <div class="d-step-card__head">
               <span class="d-step-number">2</span>
-              <h3 class="d-step-title">Include Design Tokens</h3>
+              <ngxsmk-heading level="h3" class="d-step-title">Include Design Tokens</ngxsmk-heading>
             </div>
-            <p class="d-step-desc">
+            <ngxsmk-text variant="inherit" color="inherit" class="d-step-desc">
               Import the design tokens (and base button/input styles) in your global
-              <code>styles.scss</code> or <code>angular.json</code>.
-            </p>
+              <code ngxsmk-code>styles.scss</code> or <code ngxsmk-code>angular.json</code>.
+            </ngxsmk-text>
             <div class="d-terminal">
               <div class="d-terminal__head">
                 <div class="d-terminal__dots"><i></i><i></i><i></i></div>
                 <span class="d-terminal__label">styles.scss</span>
               </div>
               <div class="d-terminal__body">
-                <code class="d-terminal__code"
+                <code ngxsmk-code class="d-terminal__code"
                   >&#64;import '&#64;ngxsmk/theme/styles/ngxsmk.css';</code
                 >
                 <button
+                  ngxsmk-button
+                  variant="ghost"
+                  size="sm"
                   class="d-terminal__copy"
                   (click)="copy('theme')"
                   [attr.aria-label]="'Copy theme import'"
@@ -179,27 +202,32 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
                 </button>
               </div>
             </div>
-          </div>
+          </ngxsmk-card>
 
           <!-- Step 3 -->
-          <div class="d-step-card">
+          <ngxsmk-card class="d-step-card">
             <div class="d-step-card__head">
               <span class="d-step-number">3</span>
-              <h3 class="d-step-title">Import Standalone Components</h3>
+              <ngxsmk-heading level="h3" class="d-step-title"
+                >Import Standalone Components</ngxsmk-heading
+              >
             </div>
-            <p class="d-step-desc">
+            <ngxsmk-text variant="inherit" color="inherit" class="d-step-desc">
               Every component is standalone. Import only what you use with secondary entry points.
-            </p>
+            </ngxsmk-text>
             <div class="d-terminal">
               <div class="d-terminal__head">
                 <div class="d-terminal__dots"><i></i><i></i><i></i></div>
                 <span class="d-terminal__label">app.component.ts</span>
               </div>
               <div class="d-terminal__body">
-                <code class="d-terminal__code"
+                <code ngxsmk-code class="d-terminal__code"
                   >import &#123; NgxsmkButton &#125; from '&#64;ngxsmk/core/button';</code
                 >
                 <button
+                  ngxsmk-button
+                  variant="ghost"
+                  size="sm"
                   class="d-terminal__copy"
                   (click)="copy('import')"
                   [attr.aria-label]="'Copy import'"
@@ -236,28 +264,31 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
                 </button>
               </div>
             </div>
-          </div>
+          </ngxsmk-card>
 
           <!-- Step 4 -->
-          <div class="d-step-card">
+          <ngxsmk-card class="d-step-card">
             <div class="d-step-card__head">
               <span class="d-step-number">4</span>
-              <h3 class="d-step-title">Build &amp; Render UI</h3>
+              <ngxsmk-heading level="h3" class="d-step-title">Build &amp; Render UI</ngxsmk-heading>
             </div>
-            <p class="d-step-desc">
+            <ngxsmk-text variant="inherit" color="inherit" class="d-step-desc">
               Apply component directives or elements in your template with signals and OnPush change
               detection.
-            </p>
+            </ngxsmk-text>
             <div class="d-terminal">
               <div class="d-terminal__head">
                 <div class="d-terminal__dots"><i></i><i></i><i></i></div>
                 <span class="d-terminal__label">template.html</span>
               </div>
               <div class="d-terminal__body">
-                <code class="d-terminal__code"
+                <code ngxsmk-code class="d-terminal__code"
                   >&lt;button ngxsmk-button&gt;Get Started&lt;/button&gt;</code
                 >
                 <button
+                  ngxsmk-button
+                  variant="ghost"
+                  size="sm"
                   class="d-terminal__copy"
                   (click)="copy('template')"
                   [attr.aria-label]="'Copy template'"
@@ -294,76 +325,80 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
                 </button>
               </div>
             </div>
-          </div>
+          </ngxsmk-card>
         </div>
 
         <div class="d-peers">
-          <h3 class="d-peers__title">Optional peers (install only if you use them)</h3>
-          <p class="d-peers__lead">
-            <code>npm install &#64;ngxsmk/core</code> alone installs cleanly — no peer warnings for
-            datepicker, tel-input, or motion.
-          </p>
+          <ngxsmk-heading level="h3" class="d-peers__title"
+            >Optional peers (install only if you use them)</ngxsmk-heading
+          >
+          <ngxsmk-text variant="inherit" color="inherit" class="d-peers__lead">
+            <code ngxsmk-code>npm install &#64;ngxsmk/core</code> alone installs cleanly — no peer
+            warnings for datepicker, tel-input, or motion.
+          </ngxsmk-text>
           <div class="d-peers__grid">
             <div class="d-peers__row">
-              <code>&#64;ngxsmk/core/select</code>
-              <span><code>npm i &#64;angular/cdk</code></span>
+              <code ngxsmk-code>&#64;ngxsmk/core/select</code>
+              <span><code ngxsmk-code>npm i &#64;angular/cdk</code></span>
             </div>
             <div class="d-peers__row">
-              <code>&#64;ngxsmk/core/datepicker</code>
-              <span><code>npm i ngxsmk-datepicker luxon</code></span>
+              <code ngxsmk-code>&#64;ngxsmk/core/datepicker</code>
+              <span><code ngxsmk-code>npm i ngxsmk-datepicker luxon</code></span>
             </div>
             <div class="d-peers__row">
-              <code>&#64;ngxsmk/core/tel-input</code>
+              <code ngxsmk-code>&#64;ngxsmk/core/tel-input</code>
               <span
-                ><code
+                ><code ngxsmk-code
                   >npm i ngxsmk-tel-input intl-tel-input libphonenumber-js &#64;angular/cdk
                   &#64;angular/material</code
                 ></span
               >
             </div>
             <div class="d-peers__row">
-              <code>&#64;ngxsmk/core/animation</code>
-              <span><code>npm i motion</code> (v12–v14, lazy-loaded)</span>
+              <code ngxsmk-code>&#64;ngxsmk/core/animation</code>
+              <span><code ngxsmk-code>npm i motion</code> (v12–v14, lazy-loaded)</span>
             </div>
           </div>
-          <p class="d-peers__foot">
+          <ngxsmk-text variant="inherit" color="inherit" class="d-peers__foot">
             Prefer hardened primitives first — see the
             <a
+              ngxsmk-link
+              [external]="true"
               class="d-link"
               href="https://github.com/NGXSMK/ngxsmk-ui-kit/blob/main/docs/COMPONENT_TIERS.md"
-              target="_blank"
-              rel="noopener"
               >component tiers</a
             >
             (Core / Extended / Experimental) and try the
             <a
+              ngxsmk-link
+              [external]="true"
               class="d-link"
               href="https://stackblitz.com/github/NGXSMK/ngxsmk-ui-kit/tree/main/examples/quickstart?file=src%2Fapp%2Fapp.ts"
-              target="_blank"
-              rel="noopener"
               >StackBlitz quickstart</a
             >.
-          </p>
+          </ngxsmk-text>
         </div>
       </section>
 
       <!-- ═══════════════════════ ARCHITECTURE ═══════════════════════ -->
       <section class="d-arch">
         <ngxsmk-heading level="h2" class="d-heading">Architecture</ngxsmk-heading>
-        <p class="d-body d-body--center">
+        <ngxsmk-text variant="inherit" color="inherit" class="d-body d-body--center">
           Three layers, each independently usable. The CDK is pure TypeScript, Core adds the Angular
           shell, and Theme provides the design-token engine.
-        </p>
+        </ngxsmk-text>
         <div class="d-arch__grid">
           <div class="d-arch__layer d-arch__layer--cdk">
             <div class="d-arch__layer-tag">CDK</div>
-            <h3 class="d-arch__layer-name">Behavior Primitives</h3>
-            <p class="d-arch__layer-desc">
+            <ngxsmk-heading level="h3" class="d-arch__layer-name"
+              >Behavior Primitives</ngxsmk-heading
+            >
+            <ngxsmk-text variant="inherit" color="inherit" class="d-arch__layer-desc">
               Pure TypeScript. CVA base, form models, focus management, keyboard navigation, and
               animation helpers — no Angular dependency.
-            </p>
+            </ngxsmk-text>
             <div class="d-arch__layer-pkg">
-              <code>@ngxsmk/cdk</code>
+              <code ngxsmk-code>@ngxsmk/cdk</code>
             </div>
           </div>
           <div class="d-arch__connector">
@@ -379,13 +414,15 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
           </div>
           <div class="d-arch__layer d-arch__layer--core">
             <div class="d-arch__layer-tag">Core</div>
-            <h3 class="d-arch__layer-name">Angular Components</h3>
-            <p class="d-arch__layer-desc">
+            <ngxsmk-heading level="h3" class="d-arch__layer-name"
+              >Angular Components</ngxsmk-heading
+            >
+            <ngxsmk-text variant="inherit" color="inherit" class="d-arch__layer-desc">
               150+ standalone components. Signal inputs, template outlets via InjectionTokens,
               token-driven styling, and optional motion.dev integration.
-            </p>
+            </ngxsmk-text>
             <div class="d-arch__layer-pkg">
-              <code>@ngxsmk/core/*</code>
+              <code ngxsmk-code>@ngxsmk/core/*</code>
             </div>
           </div>
           <div class="d-arch__connector">
@@ -401,13 +438,16 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
           </div>
           <div class="d-arch__layer d-arch__layer--theme">
             <div class="d-arch__layer-tag">Theme</div>
-            <h3 class="d-arch__layer-name">Design-Token Engine</h3>
-            <p class="d-arch__layer-desc">
+            <ngxsmk-heading level="h3" class="d-arch__layer-name"
+              >Design-Token Engine</ngxsmk-heading
+            >
+            <ngxsmk-text variant="inherit" color="inherit" class="d-arch__layer-desc">
               HSL coordinates → CSS custom properties. Supports vanilla CSS, SCSS, Tailwind v3
-              preset, v4 theme, and Ionic adapter. Dark mode via <code>.dark</code> class.
-            </p>
+              preset, v4 theme, and Ionic adapter. Dark mode via
+              <code ngxsmk-code>.dark</code> class.
+            </ngxsmk-text>
             <div class="d-arch__layer-pkg">
-              <code>@ngxsmk/theme</code>
+              <code ngxsmk-code>@ngxsmk/theme</code>
             </div>
           </div>
         </div>
@@ -429,11 +469,11 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
                 />
               </svg>
             </div>
-            <h3 class="d-pillar__title">Zoneless Reactivity</h3>
-            <p class="d-pillar__desc">
+            <ngxsmk-heading level="h3" class="d-pillar__title">Zoneless Reactivity</ngxsmk-heading>
+            <ngxsmk-text variant="inherit" color="inherit" class="d-pillar__desc">
               Fully decoupled from Zone.js. Native signal notification trees for fine-grained change
               detection — smaller bundles, faster runtime.
-            </p>
+            </ngxsmk-text>
           </div>
           <div class="d-pillar">
             <div class="d-pillar__icon d-pillar__icon--copy">
@@ -454,11 +494,13 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
                 />
               </svg>
             </div>
-            <h3 class="d-pillar__title">Copy-Paste Scaffolding</h3>
-            <p class="d-pillar__desc">
+            <ngxsmk-heading level="h3" class="d-pillar__title"
+              >Copy-Paste Scaffolding</ngxsmk-heading
+            >
+            <ngxsmk-text variant="inherit" color="inherit" class="d-pillar__desc">
               CLI copies component source into your workspace. You own the code — zero bloated
               node_modules, full control over every line.
-            </p>
+            </ngxsmk-text>
           </div>
           <div class="d-pillar">
             <div class="d-pillar__icon d-pillar__icon--theme">
@@ -472,11 +514,13 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
                 />
               </svg>
             </div>
-            <h3 class="d-pillar__title">Universal Token Engine</h3>
-            <p class="d-pillar__desc">
+            <ngxsmk-heading level="h3" class="d-pillar__title"
+              >Universal Token Engine</ngxsmk-heading
+            >
+            <ngxsmk-text variant="inherit" color="inherit" class="d-pillar__desc">
               HSL coordinates → CSS custom properties. Outputs for vanilla CSS, SCSS, Tailwind v3
               preset, v4 theme, and Ionic adapter.
-            </p>
+            </ngxsmk-text>
           </div>
           <div class="d-pillar">
             <div class="d-pillar__icon d-pillar__icon--ai">
@@ -494,11 +538,11 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
                 />
               </svg>
             </div>
-            <h3 class="d-pillar__title">AI-First Tooling</h3>
-            <p class="d-pillar__desc">
+            <ngxsmk-heading level="h3" class="d-pillar__title">AI-First Tooling</ngxsmk-heading>
+            <ngxsmk-text variant="inherit" color="inherit" class="d-pillar__desc">
               MCP component database, LLM-readable docs, and a Claude Code skill. Every component
               ships with JSDoc-powered AI context.
-            </p>
+            </ngxsmk-text>
           </div>
         </div>
       </section>
@@ -508,16 +552,20 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
         <div class="d-card__split">
           <div class="d-card__left">
             <ngxsmk-heading level="h2">Token Theming</ngxsmk-heading>
-            <p class="d-body">
-              Every component reads from <code>--ngxsmk-*</code> CSS custom properties. Switch the
-              accent below and watch the entire sandbox update in real time — zero rebuild needed.
-            </p>
+            <ngxsmk-text variant="inherit" color="inherit" class="d-body">
+              Every component reads from <code ngxsmk-code>--ngxsmk-*</code> CSS custom properties.
+              Switch the accent below and watch the entire sandbox update in real time — zero
+              rebuild needed.
+            </ngxsmk-text>
 
             <div class="d-accent-row">
               <span class="d-accent-label">Accent</span>
               <div class="d-accent-pills">
                 @for (c of accentList; track c.name) {
                   <button
+                    ngxsmk-button
+                    variant="ghost"
+                    size="sm"
                     class="d-accent-pill"
                     [class.d-accent-pill--active]="activeAccent() === c.name"
                     [style.--pill-bg]="c.hex"
@@ -531,16 +579,10 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
             </div>
 
             <div class="d-control">
-              <label class="d-control__label" for="d-progress">Progress: {{ progress() }}%</label>
-              <input
-                id="d-progress"
-                class="d-control__range"
-                type="range"
-                min="0"
-                max="100"
-                [value]="progress()"
-                (input)="onProgress($event)"
-              />
+              <label ngxsmkFieldLabel class="d-control__label" for="d-progress"
+                >Progress: {{ progress() }}%</label
+              >
+              <ngxsmk-slider id="d-progress" ariaLabel="Progress" [(value)]="progress" />
             </div>
           </div>
 
@@ -575,10 +617,10 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       <!-- ═══════════════════════ CODE EXAMPLE ═══════════════════════ -->
       <section class="d-code-example">
         <ngxsmk-heading level="h2" class="d-heading">Component Usage</ngxsmk-heading>
-        <p class="d-body d-body--center">
+        <ngxsmk-text variant="inherit" color="inherit" class="d-body d-body--center">
           Every component is a standalone Angular import. Signal inputs, template-driven, and
           token-customizable. Copy any example directly into your template.
-        </p>
+        </ngxsmk-text>
         <showcase-example
           title="Button"
           description="Primary action trigger with variant and disabled support."
@@ -594,15 +636,15 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
           <ngxsmk-heading level="h2" class="d-heading"
             >Built for AI-Assisted Development</ngxsmk-heading
           >
-          <p class="d-body d-body--center">
+          <ngxsmk-text variant="inherit" color="inherit" class="d-body d-body--center">
             Connect the NGXSMK MCP server to give your AI assistant direct access to component
             search, API lookup, and LLM-readable documentation.
-          </p>
+          </ngxsmk-text>
         </div>
 
         <div class="d-ai__grid">
           <!-- MCP Server -->
-          <div class="d-ai-card">
+          <ngxsmk-card class="d-ai-card">
             <div class="d-ai-card__icon">
               <svg viewBox="0 0 24 24" fill="none" width="24" height="24">
                 <rect
@@ -622,16 +664,24 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
                 />
               </svg>
             </div>
-            <h3 class="d-ai-card__title">MCP Server</h3>
-            <p class="d-ai-card__desc">
+            <ngxsmk-heading level="h3" class="d-ai-card__title">MCP Server</ngxsmk-heading>
+            <ngxsmk-text variant="inherit" color="inherit" class="d-ai-card__desc">
               Component search, API lookup, and layout recommendations over stdio. Works with Claude
               Code, Cursor, VS Code, Cline, Roo Code, and Windsurf.
-            </p>
+            </ngxsmk-text>
             <div class="d-terminal d-terminal--compact">
               <div class="d-terminal__body">
                 <span class="d-terminal__prompt">$</span>
-                <code class="d-terminal__code">claude mcp add ngxsmk -- npx &#64;ngxsmk/mcp</code>
-                <button class="d-terminal__copy" (click)="copy('mcp')">
+                <code ngxsmk-code class="d-terminal__code"
+                  >claude mcp add ngxsmk -- npx &#64;ngxsmk/mcp</code
+                >
+                <button
+                  ngxsmk-button
+                  variant="ghost"
+                  size="sm"
+                  class="d-terminal__copy"
+                  (click)="copy('mcp')"
+                >
                   @if (copiedMCP()) {
                     <svg viewBox="0 0 16 16" fill="none">
                       <path
@@ -664,10 +714,10 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
                 </button>
               </div>
             </div>
-          </div>
+          </ngxsmk-card>
 
           <!-- llms.txt -->
-          <div class="d-ai-card">
+          <ngxsmk-card class="d-ai-card">
             <div class="d-ai-card__icon">
               <svg viewBox="0 0 24 24" fill="none" width="24" height="24">
                 <path
@@ -704,22 +754,22 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
                 />
               </svg>
             </div>
-            <h3 class="d-ai-card__title">LLM Documentation</h3>
-            <p class="d-ai-card__desc">
+            <ngxsmk-heading level="h3" class="d-ai-card__title">LLM Documentation</ngxsmk-heading>
+            <ngxsmk-text variant="inherit" color="inherit" class="d-ai-card__desc">
               Machine-readable component index and API reference, generated from source. Feeds any
               LLM that supports structured context.
-            </p>
+            </ngxsmk-text>
             <div class="d-ai-card__links">
-              <a href="/llms.txt" target="_blank" rel="noopener" class="d-link">llms.txt</a>
+              <a ngxsmk-link [external]="true" href="/llms.txt" class="d-link">llms.txt</a>
               <span class="d-ai-card__sep">·</span>
-              <a href="/llms-full.txt" target="_blank" rel="noopener" class="d-link"
+              <a ngxsmk-link [external]="true" href="/llms-full.txt" class="d-link"
                 >llms-full.txt</a
               >
             </div>
-          </div>
+          </ngxsmk-card>
 
           <!-- Claude Code Skill -->
-          <div class="d-ai-card">
+          <ngxsmk-card class="d-ai-card">
             <div class="d-ai-card__icon">
               <svg viewBox="0 0 24 24" fill="none" width="24" height="24">
                 <path
@@ -731,18 +781,20 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
                 />
               </svg>
             </div>
-            <h3 class="d-ai-card__title">Claude Code Skill</h3>
-            <p class="d-ai-card__desc">
+            <ngxsmk-heading level="h3" class="d-ai-card__title">Claude Code Skill</ngxsmk-heading>
+            <ngxsmk-text variant="inherit" color="inherit" class="d-ai-card__desc">
               Canonical skill file for generating correct NGXSMK components. Covers imports, signal
               APIs, token usage, and dark mode conventions.
-            </p>
+            </ngxsmk-text>
             <div class="d-terminal d-terminal--compact">
               <div class="d-terminal__body">
                 <span class="d-terminal__prompt">$</span>
-                <code class="d-terminal__code">/plugin marketplace add NGXSMK/ngxsmk-ui-kit</code>
+                <code ngxsmk-code class="d-terminal__code"
+                  >/plugin marketplace add NGXSMK/ngxsmk-ui-kit</code
+                >
               </div>
             </div>
-          </div>
+          </ngxsmk-card>
         </div>
       </section>
 
@@ -763,58 +815,52 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
             {{ 'docs.faqAiAnswer' | translate }}
           </ngxsmk-accordion-item>
           <ngxsmk-accordion-item label="How does dark mode work?">
-            Dark mode uses a <code>.dark</code> class on the <code>&lt;html&gt;</code> element. All
-            tokens are overridden under <code>:root.dark</code>. Components never hardcode colors —
-            they always reference <code>--ngxsmk-*</code> custom properties, so dark mode is
+            Dark mode uses a <code ngxsmk-code>.dark</code> class on the
+            <code ngxsmk-code>&lt;html&gt;</code> element. All tokens are overridden under
+            <code ngxsmk-code>:root.dark</code>. Components never hardcode colors — they always
+            reference <code ngxsmk-code>--ngxsmk-*</code> custom properties, so dark mode is
             automatic.
           </ngxsmk-accordion-item>
           <ngxsmk-accordion-item label="What about motion and animations?">
-            NGXSMK supports <code>motion.dev</code> as an optional peer dependency (v12–v14). Every
-            animation parameter is exposed as a signal input with smart defaults. When
-            <code>motion</code> is not installed, directives no-op or fall back to CSS/manual JS.
-            CSS easing keywords like <code>ease-out</code> are normalised for Motion automatically.
+            NGXSMK supports <code ngxsmk-code>motion.dev</code> as an optional peer dependency
+            (v12–v14). Every animation parameter is exposed as a signal input with smart defaults.
+            When <code ngxsmk-code>motion</code> is not installed, directives no-op or fall back to
+            CSS/manual JS. CSS easing keywords like <code ngxsmk-code>ease-out</code> are normalised
+            for Motion automatically.
           </ngxsmk-accordion-item>
           <ngxsmk-accordion-item label="Do I need all the peer dependencies?">
-            No. Only <code>&#64;angular/common</code>, <code>&#64;angular/core</code>,
-            <code>&#64;angular/forms</code>, and <code>&#64;ngxsmk/cdk</code> are required.
-            Datepicker, tel-input, <code>&#64;angular/cdk</code> (for select), and
-            <code>motion</code> are marked optional in <code>package.json</code> — install them only
-            for the entry points you import.
+            No. Only <code ngxsmk-code>&#64;angular/common</code>,
+            <code ngxsmk-code>&#64;angular/core</code>, <code ngxsmk-code>&#64;angular/forms</code>,
+            and <code ngxsmk-code>&#64;ngxsmk/cdk</code> are required. Datepicker, tel-input,
+            <code ngxsmk-code>&#64;angular/cdk</code> (for select), and
+            <code ngxsmk-code>motion</code> are marked optional in
+            <code ngxsmk-code>package.json</code> — install them only for the entry points you
+            import.
           </ngxsmk-accordion-item>
           <ngxsmk-accordion-item label="Can I use it with Ionic?">
-            Yes. Use <code>provideNgxsmkIonicTheme()</code> from <code>@ngxsmk/theme</code> next to
-            <code>provideIonicAngular()</code>. It maps NGXSMK tokens to Ionic
-            <code>--ion-*</code> CSS variables (via <code>ionicVarsAdapter</code>) so web and mobile
-            shells share one palette. Prefer Ionic for navigation shells; use NGXSMK for dense
-            product UI (tables, forms, AI chat).
+            Yes. Use <code ngxsmk-code>provideNgxsmkIonicTheme()</code> from
+            <code ngxsmk-code>@ngxsmk/theme</code> next to
+            <code ngxsmk-code>provideIonicAngular()</code>. It maps NGXSMK tokens to Ionic
+            <code ngxsmk-code>--ion-*</code> CSS variables (via
+            <code ngxsmk-code>ionicVarsAdapter</code>) so web and mobile shells share one palette.
+            Prefer Ionic for navigation shells; use NGXSMK for dense product UI (tables, forms, AI
+            chat).
           </ngxsmk-accordion-item>
           <ngxsmk-accordion-item label="How do I contribute?">
             Fork the repo, create a branch, and follow the component convention: single-file
             component, secondary entry point, token-driven styles, signal inputs, and JSDoc summary.
-            Run <code>npm run lint</code> and <code>npm test</code> before opening a PR.
+            Run <code ngxsmk-code>npm run lint</code> and <code ngxsmk-code>npm test</code> before
+            opening a PR.
           </ngxsmk-accordion-item>
         </ngxsmk-accordion>
       </section>
-
-      <!-- ═══════════════════════ FOOTER ═══════════════════════ -->
-      <footer class="d-footer">
-        <p class="d-footer__text">
-          NGXSMK v{{ version }} · MIT License ·
-          <a
-            href="https://github.com/ngxsmk/ngxsmk-ui-kit"
-            target="_blank"
-            rel="noopener"
-            class="d-link"
-            >GitHub</a
-          >
-        </p>
-      </footer>
-    </div>
+    </main>
+    <demo-footer />
   `,
   styles: `
     :host {
       display: block;
-      background: var(--ngxsmk-color-background, #fafafa);
+      background: var(--color-bg-page);
       min-height: calc(100vh - 3.5rem);
     }
 
@@ -827,7 +873,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
     }
 
     /* ──── SHARED ──── */
-    .d-heading {
+    ngxsmk-heading.d-heading {
       font-family: var(--ngxsmk-font-sans), system-ui, sans-serif;
       font-size: var(--ngxsmk-text-headline-sm-size);
       font-weight: 700;
@@ -858,60 +904,12 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
     }
 
     /* ──── HERO ──── */
-    .d-hero {
-      position: relative;
-      padding: clamp(3.5rem, 8vw, 5.5rem) 0 clamp(2.5rem, 5vw, 3.5rem);
-      text-align: center;
-    }
-    .d-hero::before {
-      content: '';
-      position: absolute;
-      inset: -8% -30% auto;
-      height: 18rem;
-      pointer-events: none;
-      background: radial-gradient(
-        50% 60% at 50% 0%,
-        color-mix(in srgb, var(--ngxsmk-color-primary) 14%, transparent),
-        transparent 72%
-      );
-    }
-    .d-hero__inner {
-      position: relative;
-      max-width: 42rem;
-      margin: 0 auto;
-    }
-    .d-hero__eyebrow {
-      margin: 0;
-      font-size: 0.75rem;
-      font-weight: 650;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ngxsmk-color-primary);
-    }
-    .d-hero__title {
-      font-family: var(--font-family-display, sans-serif);
-      font-size: clamp(2.2rem, 5vw, 3.5rem);
-      font-weight: 750;
-      letter-spacing: -0.038em;
-      line-height: 1.1;
-      margin: 1rem 0 0.85rem;
-      color: var(--color-text-main, #0f172a);
-    }
-    .d-hero__title-accent {
-      color: var(--brand-primary, #6366f1);
-    }
-    .d-hero__sub {
-      font-size: 1.0625rem;
-      color: var(--color-text-muted, #334155);
-      line-height: 1.65;
-      margin: 0 auto 2rem;
-      max-width: 36rem;
-    }
     .d-guide-links {
       display: flex;
       flex-wrap: wrap;
       gap: var(--ngxsmk-space-3);
-      justify-content: center;
+      justify-content: flex-start;
+      margin-block-start: var(--ngxsmk-space-5);
     }
     #installation {
       scroll-margin-block-start: 6rem;
@@ -933,7 +931,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       box-shadow: var(--shadow-md);
     }
     .d-card--highlight {
-      border-color: rgba(99, 102, 241, 0.4);
+      border-color: color-mix(in srgb, var(--brand-accent) 40%, transparent);
     }
     .d-card__header-box {
       max-width: 600px;
@@ -945,7 +943,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       gap: 1.5rem;
 
       @media (max-width: 768px) {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
     .d-peers {
@@ -958,7 +956,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       flex-direction: column;
       gap: 0.75rem;
     }
-    .d-peers__title {
+    ngxsmk-heading.d-peers__title {
       margin: 0;
       font-size: 1rem;
       font-weight: 650;
@@ -987,7 +985,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       font-size: 0.82rem;
 
       @media (max-width: 720px) {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       code {
@@ -1010,7 +1008,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
     .d-step-card:hover {
       transform: translateY(-2px);
       box-shadow: var(--shadow-sm);
-      border-color: rgba(99, 102, 241, 0.35);
+      border-color: color-mix(in srgb, var(--brand-accent) 35%, transparent);
     }
     .d-step-card__head {
       display: flex;
@@ -1018,24 +1016,21 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       gap: 0.75rem;
     }
     .d-step-number {
+      outline: 4px solid var(--brand-accent-soft);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       width: 1.85rem;
       height: 1.85rem;
       border-radius: 50%;
-      background: linear-gradient(
-        135deg,
-        var(--brand-primary, #6366f1) 0%,
-        var(--brand-primary-dark, #4f46e5) 100%
-      );
-      color: #fff;
-      font-size: 0.8125rem;
-      font-weight: 800;
+      background: var(--brand-primary);
+      color: var(--brand-on-primary);
+      font-family: var(--font-family-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
     }
-    .d-step-title {
+    ngxsmk-heading.d-step-title {
       margin: 0;
       font-family: var(--font-family-display, sans-serif);
       font-size: 1.05rem;
@@ -1056,7 +1051,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       align-items: center;
 
       @media (max-width: 860px) {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
@@ -1130,7 +1125,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       gap: 0.75rem;
     }
     .d-terminal__prompt {
-      color: #818cf8;
+      color: var(--brand-accent);
       font-weight: 700;
       user-select: none;
       font-family: var(--font-family-mono, monospace);
@@ -1141,8 +1136,9 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       font-size: 0.82rem;
       color: #f8fafc;
       flex: 1;
-      white-space: nowrap;
-      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      min-width: 0;
     }
     .d-terminal__copy {
       background: #1e293b;
@@ -1165,7 +1161,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
     .d-terminal__copy:hover {
       background: #334155;
       color: #fff;
-      border-color: #6366f1;
+      border-color: var(--brand-accent);
     }
 
     /* ──── ARCHITECTURE ──── */
@@ -1194,7 +1190,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       transform: translateY(-1px);
     }
     .d-arch__layer--cdk {
-      border-left: 3px solid #6366f1;
+      border-left: 3px solid var(--brand-accent);
     }
     .d-arch__layer--core {
       border-left: 3px solid var(--ngxsmk-color-primary);
@@ -1211,7 +1207,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       margin-bottom: 0.5rem;
     }
     .d-arch__layer--cdk .d-arch__layer-tag {
-      color: #6366f1;
+      color: var(--brand-accent);
     }
     .d-arch__layer--core .d-arch__layer-tag {
       color: var(--ngxsmk-color-primary);
@@ -1219,7 +1215,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
     .d-arch__layer--theme .d-arch__layer-tag {
       color: #10b981;
     }
-    .d-arch__layer-name {
+    ngxsmk-heading.d-arch__layer-name {
       font-size: var(--ngxsmk-text-title-lg-size);
       font-weight: 700;
       margin: 0 0 0.5rem;
@@ -1278,7 +1274,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
     .d-pillar:hover {
       box-shadow: var(--shadow-md);
       transform: translateY(-3px);
-      border-color: rgba(99, 102, 241, 0.35);
+      border-color: color-mix(in srgb, var(--brand-accent) 35%, transparent);
     }
     .d-pillar__icon {
       width: 44px;
@@ -1294,8 +1290,8 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       height: 22px;
     }
     .d-pillar__icon--zoneless {
-      background: rgba(99, 102, 241, 0.12);
-      color: #6366f1;
+      background: color-mix(in srgb, var(--brand-accent) 12%, transparent);
+      color: var(--brand-accent);
     }
     .d-pillar__icon--copy {
       background: rgba(245, 158, 11, 0.12);
@@ -1309,7 +1305,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       background: rgba(6, 182, 212, 0.12);
       color: #06b6d4;
     }
-    .d-pillar__title {
+    ngxsmk-heading.d-pillar__title {
       font-family: var(--font-family-display, sans-serif);
       font-size: 1.1rem;
       font-weight: 700;
@@ -1358,12 +1354,12 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       transition: all 0.15s ease;
     }
     .d-accent-pill:hover {
-      border-color: var(--brand-primary, #6366f1);
+      border-color: var(--brand-primary);
     }
     .d-accent-pill--active {
-      border-color: var(--brand-primary, #6366f1);
-      background: rgba(99, 102, 241, 0.1);
-      color: var(--brand-primary, #6366f1);
+      border-color: var(--brand-primary);
+      background: color-mix(in srgb, var(--brand-accent) 10%, transparent);
+      color: var(--brand-primary);
     }
     .d-accent-pill__dot {
       width: 8px;
@@ -1398,7 +1394,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
     .d-ai-card:hover {
       box-shadow: var(--shadow-md);
       transform: translateY(-3px);
-      border-color: rgba(99, 102, 241, 0.35);
+      border-color: color-mix(in srgb, var(--brand-accent) 35%, transparent);
     }
     .d-ai-card__icon {
       width: 44px;
@@ -1408,14 +1404,14 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       align-items: center;
       justify-content: center;
       margin-bottom: 1rem;
-      background: rgba(99, 102, 241, 0.12);
-      color: var(--brand-primary, #6366f1);
+      background: color-mix(in srgb, var(--brand-accent) 12%, transparent);
+      color: var(--brand-primary);
     }
     .d-ai-card__icon svg {
       width: 22px;
       height: 22px;
     }
-    .d-ai-card__title {
+    ngxsmk-heading.d-ai-card__title {
       font-family: var(--font-family-display, sans-serif);
       font-size: 1.1rem;
       font-weight: 700;
@@ -1439,7 +1435,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       color: var(--color-border, #e2e8f0);
     }
     .d-link {
-      color: var(--brand-primary, #6366f1);
+      color: var(--brand-primary);
       text-decoration: none;
       font-weight: 600;
     }
@@ -1457,11 +1453,6 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       font-size: var(--ngxsmk-text-body-sm-size);
       font-weight: 500;
       color: var(--ngxsmk-color-on-surface-variant);
-    }
-    .d-control__range {
-      width: 100%;
-      accent-color: var(--ngxsmk-color-primary);
-      cursor: pointer;
     }
 
     /* ──── SANDBOX ──── */
@@ -1550,7 +1541,7 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       width: 20px;
       height: 20px;
     }
-    .d-ai-card__title {
+    ngxsmk-heading.d-ai-card__title {
       font-size: var(--ngxsmk-text-body-lg-size);
       font-weight: 700;
       margin: 0 0 0.5rem;
@@ -1607,19 +1598,19 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
         padding: var(--ngxsmk-space-5, 1.25rem);
       }
       .d-card__split {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1.75rem;
       }
       .d-steps-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1rem;
       }
       .d-pillars__grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1rem;
       }
       .d-ai__grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1rem;
       }
       .d-hero {
@@ -1664,10 +1655,6 @@ export class DocsPage {
 
   protected setAccent(name: 'violet' | 'emerald' | 'rose' | 'amber' | 'blue'): void {
     this.activeAccent.set(name);
-  }
-
-  protected onProgress(e: Event): void {
-    this.progress.set(Number((e.target as HTMLInputElement).value));
   }
 
   protected readonly buttonExampleCode = `<button ngxsmk-button>

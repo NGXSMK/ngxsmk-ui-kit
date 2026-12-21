@@ -7,8 +7,8 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { createPresence } from '@ngxsmk/cdk';
-import { NgxsmkAnimate, NgxsmkMotionState, playExit } from '@ngxsmk/core/animation';
+import { createPresence } from '@ngxsmk/cdk/state-machine';
+import { NgxsmkAnimate, NgxsmkMotionState, playExit } from '@ngxsmk/core/animation-core';
 
 /**
  * Hover / focus card that reveals rich content next to a trigger.
@@ -63,8 +63,8 @@ import { NgxsmkAnimate, NgxsmkMotionState, playExit } from '@ngxsmk/core/animati
       left: 50%;
       transform: translateX(-50%);
       z-index: var(--ngxsmk-z-popover, 1500);
-      min-width: 14rem;
-      max-width: 20rem;
+      min-width: min(14rem, calc(100vw - 1.5rem));
+      max-width: min(20rem, calc(100vw - 1.5rem));
       padding: var(--ngxsmk-space-4);
       border: 1px solid var(--ngxsmk-color-outline);
       border-radius: var(--ngxsmk-radius-lg);

@@ -14,7 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { loadMotion, prefersReducedMotion } from '@ngxsmk/core/animation';
+import { loadMotion, prefersReducedMotion } from '@ngxsmk/core/animation-core';
 
 let nextSlideId = 0;
 
@@ -192,6 +192,10 @@ export class NgxsmkCarouselSlide {
       .ngxsmk-carousel__track {
         transition: none;
       }
+    }
+    :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -34,6 +34,10 @@
     :host(:hover:not([disabled])) {
       opacity: 0.9;
     }
+    :host(:focus-visible) {
+      outline: none;
+      box-shadow: var(--ngxsmk-focus-ring);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

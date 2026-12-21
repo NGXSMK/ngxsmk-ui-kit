@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NgxsmkButton } from '@ngxsmk/core/button';
 import { NgxsmkBadge } from '@ngxsmk/core/badge';
@@ -88,6 +88,7 @@ const SELECT_OPTIONS = [
 ];
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'playground-demo-host',
   standalone: true,
   imports: [...CURATED_COMPONENTS, TranslatePipe],
@@ -366,10 +367,12 @@ const SELECT_OPTIONS = [
         @default {
           <div class="pg-demo-unavailable">
             <span class="pg-demo-unavailable-icon">◈</span>
-            <p>{{ 'iplayground.demo.unavailable' | translate }}</p>
-            <p class="pg-demo-unavailable-hint">
+            <ngxsmk-text variant="inherit" color="inherit">{{
+              'iplayground.demo.unavailable' | translate
+            }}</ngxsmk-text>
+            <ngxsmk-text variant="inherit" color="inherit" class="pg-demo-unavailable-hint">
               {{ 'iplayground.demo.unavailableHint' | translate }}
-            </p>
+            </ngxsmk-text>
           </div>
         }
       }

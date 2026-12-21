@@ -30,17 +30,17 @@ Usage rules for generated code:
 - NgxsmkAiThinkingIndicator (`ngxsmk-ai-thinking-indicator`) — @ngxsmk/core/ai-thinking-indicator — Animated glowing orb, pulse wave, and skeleton indicator for active AI reasoning
 - NgxsmkAlert (`ngxsmk-alert`) — @ngxsmk/core/alert — Inline notification
 - NgxsmkAlertDialog (`ngxsmk-alert-dialog`) — @ngxsmk/core/alert-dialog — Confirm / cancel modal built on the native `<dialog>` element
-- NgxsmkAnimate (`[ngxsmkAnimate]`) — @ngxsmk/core/animation — Plays an enter animation on the host element once it is rendered
 - NgxsmkDrag (`[ngxsmkDrag]`) — @ngxsmk/core/animation — Enables drag gestures on the host element using `motion`'s drag system
 - NgxsmkHover (`[ngxsmkHover]`) — @ngxsmk/core/animation — Animates the host element on hover using `motion.hover()`
 - NgxsmkMarquee (`[ngxsmkMarquee]`) — @ngxsmk/core/animation — Creates a continuous scrolling marquee animation from the host element's content
 - NgxsmkNumberTicker (`[ngxsmkNumberTicker]`) — @ngxsmk/core/animation — Animates the host element's text content from a start number to a target number
-- NgxsmkPresence (`[ngxsmkPresence]`) — @ngxsmk/core/animation — Structural directive that mounts its template and plays an enter animation, then plays an exit animation before detaching when the `show` input flips to `false`
 - NgxsmkPress (`[ngxsmkPress]`) — @ngxsmk/core/animation — Animates the host element on press (pointer down) using `motion.press()`
 - NgxsmkScrollLinked (`[ngxsmkScrollLinked]`) — @ngxsmk/core/animation — Links animation progress to scroll position using `motion.scroll()`
 - NgxsmkScrollReveal (`[ngxsmkScrollReveal]`) — @ngxsmk/core/animation — Animates an element when it enters the viewport
 - NgxsmkTextReveal (`[ngxsmkTextReveal]`) — @ngxsmk/core/animation — Splits the host element's text content into words or letters and staggers an animation on each unit
 - NgxsmkTiltCard (`[ngxsmkTiltCard]`) — @ngxsmk/core/animation — Applies a 3D tilt transform to the host element based on the pointer position
+- NgxsmkAnimate (`[ngxsmkAnimate]`) — @ngxsmk/core/animation-core — Plays an enter animation on the host element once it is rendered
+- NgxsmkPresence (`[ngxsmkPresence]`) — @ngxsmk/core/animation-core — Structural directive that mounts its template and plays an enter animation, then plays an exit animation before detaching when the `show` input flips to `false`
 - NgxsmkAppShell (`ngxsmk-app-shell`) — @ngxsmk/core/app-shell
 - NgxsmkAspectRatio (`ngxsmk-aspect-ratio`) — @ngxsmk/core/aspect-ratio
 - NgxsmkAudioPlayer (`ngxsmk-audio-player`) — @ngxsmk/core/audio-player
