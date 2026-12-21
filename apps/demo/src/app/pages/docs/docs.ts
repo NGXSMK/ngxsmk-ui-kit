@@ -1132,6 +1132,9 @@ import { NgxsmkThemeService } from '@ngxsmk/theme';
       font-size: 0.85rem;
     }
     .d-terminal__code {
+      background: transparent;
+      border: 0;
+      padding: 0;
       font-family: var(--font-family-mono, monospace);
       font-size: 0.82rem;
       color: #f8fafc;
