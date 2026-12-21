@@ -1,5 +1,7 @@
 # @ngxsmk/cli
 
+## 4.0.0
+
 ## 3.3.0
 
 - CLI version bumped to 3.3.0 in sync with the monorepo release.

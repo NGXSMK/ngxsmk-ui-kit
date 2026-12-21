@@ -1,5 +1,11 @@
 # @ngxsmk/core
 
+## 4.0.0
+
+### Major Changes
+
+- Move `NgxsmkIonicButtonRenderer` from `@ngxsmk/core/button` to `@ngxsmk/core/button-ionic`. Update imports to the new entry point.
+
 ## 3.3.0
 
 ### Minor Changes

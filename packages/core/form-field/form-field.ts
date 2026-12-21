@@ -6,6 +6,7 @@ import {
   contentChild,
   effect,
   input,
+  untracked,
 } from '@angular/core';
 import { NGXSMK_FORM_FIELD_CONTROL } from './form-field-control';
 
@@ -97,8 +98,12 @@ export class NgxsmkFormField {
         return;
       }
       const describedBy = this.error() || this.hint() ? this.messageId() : null;
-      control.ariaDescribedby.set(describedBy);
-      control.ariaInvalid.set(this.error() ? true : false);
+      const invalid = !!this.error();
+      // Angular 17/18 disallow signal writes inside an effect's reactive context.
+      untracked(() => {
+        control.ariaDescribedby.set(describedBy);
+        control.ariaInvalid.set(invalid);
+      });
     });
   }
 }

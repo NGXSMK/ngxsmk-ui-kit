@@ -48,7 +48,7 @@ function extractRoutesFromAppRoutes() {
   // Top-level paths: path: 'docs'
   for (const match of source.matchAll(/\bpath:\s*'([^']*)'/g)) {
     const p = match[1];
-    if (!p || p === '**') continue;
+    if (!p || p.includes(':') || p.includes('*')) continue;
     // Skip empty showcase redirect leaf — handled via full child paths below
     paths.add(p);
   }
@@ -91,7 +91,7 @@ function extractRoutesFromAppRoutes() {
 
 function locFor(path) {
   if (!path) return `${BASE_URL}/`;
-  return `${BASE_URL}/${path.replace(/^\/+/, '')}`;
+  return `${BASE_URL}/${path.replace(/^\/+|\/+$/g, '')}${path.endsWith('.txt') ? '' : '/'}`;
 }
 
 console.log('🗺️  Generating NGXSMK XML Sitemap...');

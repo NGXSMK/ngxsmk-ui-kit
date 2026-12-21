@@ -6,7 +6,7 @@ import {
   ElementRef,
   afterNextRender,
   booleanAttribute,
-  effect,
+  computed,
   inject,
   input,
   output,
@@ -418,7 +418,13 @@ export class NgxsmkChatLayout {
   // ── Internal state ──
   protected readonly showScrollFab = signal(false);
   protected readonly _isMobile = signal(false);
-  protected readonly _resolvedSidebarWidth = signal<string>('280px');
+  protected readonly _resolvedSidebarWidth = computed(() =>
+    this._isMobile()
+      ? '0px'
+      : this.sidebarOpen()
+        ? `${this.sidebarWidth()}px`
+        : `${this.collapsedWidth()}px`,
+  );
 
   private _userScrolledUp = false;
   private _resizeObserver: ResizeObserver | null = null;
@@ -430,15 +436,6 @@ export class NgxsmkChatLayout {
       this._setupResponsive();
       this._setupScrollTracking();
       this._setupAutoScroll();
-    });
-
-    // Respond to sidebarOpen changes
-    effect(() => {
-      const open = this.sidebarOpen();
-      const mobile = this._isMobile();
-      this._resolvedSidebarWidth.set(
-        mobile ? '0px' : open ? `${this.sidebarWidth()}px` : `${this.collapsedWidth()}px`,
-      );
     });
   }
 

@@ -51,7 +51,7 @@ export class SeoService {
         const description =
           (snapshot.data['description'] as string | undefined) ?? DEFAULT_DESCRIPTION;
         const path = this.cleanPath(this.router.url);
-        const url = `${SITE_ORIGIN}${path === '/' ? '/' : path}`;
+        const url = `${SITE_ORIGIN}${path}${path.endsWith('/') ? '' : '/'}`;
 
         this.seo.update({
           title,
@@ -90,7 +90,7 @@ export class SeoService {
     pageTitle = SITE_NAME,
     pageDescription = DEFAULT_DESCRIPTION,
   ): Record<string, unknown>[] {
-    const pageUrl = `${SITE_ORIGIN}${path === '/' ? '/' : path}`;
+    const pageUrl = SITE_ORIGIN + path + (path.endsWith('/') ? '' : '/');
     const crumbs = this.breadcrumbs(path);
 
     return [

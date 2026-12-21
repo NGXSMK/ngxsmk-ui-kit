@@ -341,8 +341,10 @@ export class NgxsmkCommandPalette {
           this.searchInput()?.nativeElement.focus();
         }, 50);
       } else {
-        this.searchQuery.set('');
-        this.activeIndex.set(0);
+        untracked(() => {
+          this.searchQuery.set('');
+          this.activeIndex.set(0);
+        });
       }
     });
   }
