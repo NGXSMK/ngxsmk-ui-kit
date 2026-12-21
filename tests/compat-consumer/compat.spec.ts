@@ -7,6 +7,8 @@ test('release artifact runs in Angular 17.3', async ({ page }) => {
     if (message.type() === 'error') errors.push(message.text());
   });
   await page.goto('/');
+  await expect(page.locator('ngxsmk-code-block code').nth(0)).toHaveText('Angular compatibility');
+  await expect(page.locator('ngxsmk-code-block code').nth(1)).toHaveText('Streaming example');
   const chat = page.locator('ngxsmk-chat-layout');
   await expect(chat).toHaveCSS('--ngxsmk-chat-sidebar-width', '72px');
   await page.getByRole('button', { name: 'Toggle chat sidebar' }).click();
