@@ -8,6 +8,7 @@ import {
   model,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { NgxsmkTable, NgxsmkTableColumn, NgxsmkCellDef } from '@ngxsmk/core/table';
 import { NgxsmkCheckbox } from '@ngxsmk/core/checkbox';
@@ -440,12 +441,12 @@ export class NgxsmkDataTable {
   constructor() {
     effect(() => {
       const total = this.totalPages();
-      if (this.currentPage() > total) this.currentPage.set(total);
+      if (this.currentPage() > total) untracked(() => this.currentPage.set(total));
     });
     effect(() => {
       // Reset local order when the parent columns input identity changes.
       this.columns();
-      this.orderedColumns.set(null);
+      untracked(() => this.orderedColumns.set(null));
     });
   }
 

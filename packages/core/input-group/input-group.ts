@@ -4,7 +4,7 @@ import {
   ChangeDetectorRef,
   Component,
   DestroyRef,
-  effect,
+  effect as angularEffect,
   ElementRef,
   forwardRef,
   inject,
@@ -13,6 +13,7 @@ import {
   output,
   signal,
   untracked,
+  VERSION,
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
@@ -40,6 +41,8 @@ import {
   INPUT_GROUP_LABEL_TEMPLATE,
   INPUT_GROUP_LOADING_TEMPLATE,
 } from './input-group.api';
+// Angular 17/18 require an explicit opt-in for signal writes in effects.
+const effect: typeof angularEffect = (fn, options) => angularEffect(fn, Number(VERSION.major) < 19 ? { ...options, allowSignalWrites: true } : options);
 
 export * from './input-group.api';
 

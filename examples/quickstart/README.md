@@ -41,3 +41,17 @@ to the checked track. The unchecked track still uses the active theme.
 Next steps: browse the [live demo](https://ngxsmk.github.io/ngxsmk-ui-kit),
 the [component API reference](https://ngxsmk.github.io/ngxsmk-ui-kit/api), or
 run `ng add @ngxsmk/core` in an existing project.
+
+## Test unpublished local packages
+
+From the repository root, build the libraries, then install the built packages into this example:
+
+```bash
+npm run theme:css
+npm run build:libs
+cd examples/quickstart
+npm install --no-save --package-lock=false --install-links ../../dist/ngxsmk/core ../../dist/ngxsmk/cdk ../../dist/ngxsmk/theme
+npm start
+```
+
+Repeat the local package install after rebuilding the libraries. The normal `npm install` above uses the published versions.

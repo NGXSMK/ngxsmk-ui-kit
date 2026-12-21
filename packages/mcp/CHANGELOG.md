@@ -1,5 +1,7 @@
 # @ngxsmk/mcp
 
+## 4.0.0
+
 ## 3.3.0
 
 - MCP server version bumped to 3.3.0 in sync with the monorepo release.

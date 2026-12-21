@@ -6,6 +6,8 @@
 
 **176+ free Angular components. Signals-native. Zoneless. Token-themed. Dark mode built in.**
 
+**Version on this branch: 4.0.0**
+
 The modern Angular component library & design system for Angular 17.3 → 22 —
 forms, data tables, charts, AI chat UI, and enterprise widgets that ship as
 tree-shakable standalone components.

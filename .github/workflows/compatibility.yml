@@ -1,14 +1,7 @@
 name: Compatibility
 
-# Proves the publishable libraries (@ngxsmk/theme, @ngxsmk/cdk, @ngxsmk/core)
-# compile against every supported Angular major (17.3+). Each job installs the
-# target Angular toolchain, derives the matching TypeScript version from
-# @angular/compiler-cli's peer range, generates a libs-only angular.json, and
-# builds the three packages with that major's Angular CLI. Partial-Ivy output
-# built with an older major is forward-compatible, so building with the lowest
-# supported major (17) already guarantees runtime compatibility across 17 -> 22;
-# the full matrix is run for extra confidence.
-#
+# Builds library source with each supported Angular major (17.3+).
+# This checks source compilation, not artifact or runtime compatibility.
 # Node is selected per Angular major because the Angular CLI enforces a Node
 # range: 17/18 require Node 18.13–20.x (Node 22 is rejected), while 19+ support
 # Node 22 (and 22 itself needs Node >= 22.22.3).
@@ -102,3 +95,29 @@ jobs:
       - name: Smoke-import built packages (oldest major)
         if: matrix.ng == '17'
         run: node tools/scripts/smoke-import-built.mjs
+  artifact-consumer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Build and pack release artifacts
+        run: |
+          for p in theme cdk core; do node node_modules/@angular/cli/bin/ng.js build "@ngxsmk/$p" --configuration production; done
+          mkdir -p "$RUNNER_TEMP/compat"
+          cp -R tests/compat-consumer/fixture "$RUNNER_TEMP/compat/consumer"
+          for p in theme cdk core; do npm pack "./dist/ngxsmk/$p" --pack-destination "$RUNNER_TEMP/compat"; mv "$RUNNER_TEMP/compat/ngxsmk-$p-"*.tgz "$RUNNER_TEMP/compat/ngxsmk-$p.tgz"; done
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '20'
+      - name: Build Angular 17 consumer
+        working-directory: ${{ runner.temp }}/compat/consumer
+        run: |
+          npm install --no-audit --no-fund
+          npx ng build --configuration production
+      - name: Exercise packed artifacts in Chrome
+        env:
+          COMPAT_CONSUMER_DIR: ${{ runner.temp }}/compat/consumer
+        run: npx playwright test -c tests/compat-consumer/playwright.config.ts

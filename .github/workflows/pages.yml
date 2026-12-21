@@ -35,7 +35,10 @@ jobs:
 
       - name: Build demo (production)
         run: npm run build:demo -- --base-href /ngxsmk-ui-kit/
-
+      - name: Generate route pages
+        run: node tools/generate-route-pages.mjs
+      - name: Verify route pages
+        run: node --test tools/test-route-pages.mjs
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:

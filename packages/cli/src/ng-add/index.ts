@@ -36,9 +36,9 @@ function ensureDeps(tree: Tree, context: SchematicContext): void {
       context.logger.info(`Queued dependency ${name}@${version}`);
     }
   };
-  add('@ngxsmk/core', '^3.3.0');
-  add('@ngxsmk/theme', '^3.3.0');
-  add('@ngxsmk/cdk', '^3.3.0');
+  add('@ngxsmk/core', '^4.0.0');
+  add('@ngxsmk/theme', '^4.0.0');
+  add('@ngxsmk/cdk', '^4.0.0');
   tree.overwrite('package.json', JSON.stringify(pkg, null, 2) + '\n');
 }
 

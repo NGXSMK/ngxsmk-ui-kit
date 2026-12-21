@@ -545,7 +545,7 @@ export class RoadmapPage implements OnInit {
         {
           text: 'MCP server for coding assistants',
           detail:
-            'Already shipped in v3.2.0+ (current v3.3.0). Will expand with component generation tools and theme-aware prompts.',
+            'Already shipped in v3.2.0+ (current v4.0.0). Will expand with component generation tools and theme-aware prompts.',
         },
         {
           text: 'Agent guardrails & evaluations',
