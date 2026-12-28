@@ -107,7 +107,7 @@
     "ng-packagr": "^22.2.6",
     "prettier": "^3.9.10",
     "tsx": "^4.23.15",
-    "turbo": "^2.11.10",
+    "turbo": "^2.11.17",
     "typescript": "~6.0.3",
     "typescript-eslint": "8.72.2",
     "vitest": "^5.1.0"
